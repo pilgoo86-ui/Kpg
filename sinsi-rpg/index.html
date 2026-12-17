@@ -117,6 +117,7 @@ input{font-family:inherit}
 .clscard .nm{font-family:Hahmlet,serif;font-size:16px;letter-spacing:.06em;color:#f4e7c6;display:flex;align-items:baseline;gap:6px}
 .clscard .nm small{font-family:Galmuri11,monospace;font-size:9px;color:#a89471;letter-spacing:0}
 .clscard .wep{font-size:10px;color:#b3a181;line-height:1.4}
+.clscard .motto{font-family:Hahmlet,serif;font-size:10px;color:#d8c089;opacity:.85;margin-top:3px;line-height:1.45}
 .clscard .sk{font-family:Galmuri11,monospace;font-size:9px;color:#e0c88f;background:rgba(230,190,110,.12);
   border:1px solid rgba(230,190,110,.22);border-radius:6px;padding:3px 5px;align-self:flex-start}
 .clscard .role{position:absolute;top:6px;left:6px;font-family:Galmuri11,monospace;font-size:8px;letter-spacing:.06em;
@@ -314,6 +315,9 @@ input{font-family:inherit}
 .cx{border-radius:10px;border:1px solid #cbb68e;padding:5px;text-align:center;background:rgba(255,255,255,.45);position:relative}
 .cx img{height:56px;object-fit:contain;display:block;margin:0 auto}
 .cx span{font-family:Galmuri11,monospace;font-size:8px;color:#5a4322;display:block;margin-top:3px}
+.cx .cxq{display:block;font-family:Hahmlet,serif;font-size:8px;line-height:1.35;color:#7a6648;margin-top:2px;font-style:normal}
+.mrow .tx .rlore{margin:3px 0 0;font-family:Hahmlet,serif;font-size:10px;color:#7a6648;line-height:1.5}
+.itip .myth{margin-top:6px;padding-top:5px;border-top:1px dashed rgba(120,90,50,.35);font-family:Hahmlet,serif;font-size:10px;color:#b8834a;line-height:1.5}
 .cx.lock img{filter:grayscale(1) brightness(.5);opacity:.45}
 .cx.lock span{opacity:.6}
 /* cutscene */
@@ -647,6 +651,7 @@ function el(tag, cls, html) {
 const CLASSES = {
   hwarang: {
     id: 'hwarang', name: '화랑', hanja: '花郞', role: '근접 딜러', weapon: '환도 · 검무',
+    motto: '세 번 벨 수 있으면 한 번은 남긴다. 남긴 칼이 길을 만든다.',
     sprite: 'hero_hwarang', color: '#e0784f', hp: 210, atk: 25, spd: 128, range: 62, atkSpeed: 0.42,
     intro: '바람처럼 파고들어 세 번 벤다. 가장 빠른 칼.',
     skills: [
@@ -658,6 +663,7 @@ const CLASSES = {
   },
   jangsa: {
     id: 'jangsa', name: '장사', hanja: '壯士', role: '방어 · 탱커', weapon: '철퇴 · 방패',
+    motto: '한 발 물러서는 것이 이기는 일이다. 뒤에 선 자가 먼저 본다.',
     sprite: 'hero_jangsa', color: '#d9b34a', hp: 330, atk: 19, spd: 100, range: 66, atkSpeed: 0.62,
     intro: '씨름판의 주인. 앞에 서서 모두를 지킨다.',
     skills: [
@@ -669,6 +675,7 @@ const CLASSES = {
   },
   singung: {
     id: 'singung', name: '신궁', hanja: '神弓', role: '원거리 딜러', weapon: '각궁 · 편전',
+    motto: '숨을 멈추면 길이 보인다. 쏘기 전에 이미 맞았다.',
     sprite: 'hero_singung', color: '#6fbf9a', hp: 180, atk: 27, spd: 120, range: 330, atkSpeed: 0.55,
     intro: '숨을 멈추고 한 발. 멀리서 급소를 꿰뚫는다.',
     skills: [
@@ -680,6 +687,7 @@ const CLASSES = {
   },
   mudang: {
     id: 'mudang', name: '무당', hanja: '巫堂', role: '치유 · 강화', weapon: '방울 · 부채',
+    motto: '울음과 노래는 같은 것이다. 원혼도 그렇게 부르면 온다.',
     sprite: 'hero_mudang', color: '#e2b5c8', hp: 195, atk: 21, spd: 112, range: 90, atkSpeed: 0.5,
     intro: '신을 부르고 원혼을 달랜다. 파티의 마지막 버팀목.',
     skills: [
@@ -691,6 +699,7 @@ const CLASSES = {
   },
   dosa: {
     id: 'dosa', name: '도사', hanja: '道士', role: '광역 마법', weapon: '부적 · 오행',
+    motto: '오행에는 저마다 제때가 있다. 사람도 그렇다.',
     sprite: 'hero_dosa', color: '#8ea8e0', hp: 190, atk: 24, spd: 110, range: 300, atkSpeed: 0.7,
     intro: '오행의 진을 펼쳐 한 번에 쓸어버린다.',
     skills: [
@@ -702,6 +711,7 @@ const CLASSES = {
   },
   jagaek: {
     id: 'jagaek', name: '자객', hanja: '刺客', role: '기동 · 암살', weapon: '쌍단검 · 탈춤',
+    motto: '그림자에 이름을 두고 오면, 칼은 가볍다.',
     sprite: 'hero_jagaek', color: '#a888c8', hp: 175, atk: 29, spd: 138, range: 54, atkSpeed: 0.34,
     intro: '그림자에 숨었다가 한 번에 목숨을 가져간다.',
     skills: [
@@ -742,49 +752,55 @@ const MOBS = {
 const BOSSES = {
   chasa: {
     id: 'chasa', name: '저승차사', sprite: 'boss_chasa', hp: 2400, atk: 26, spd: 78, size: .95, spirit: 'haetae',
+    epithet: '삿대를 내려놓은 차사',
     title: '이름 없는 자', story: '차사는 명부를 펼쳤다. 이름이 지워진 자리만 남은 종이를 오래 들여다보더니, 삿대를 내려놓았다.\n"네 이름을 지운 것은 내가 아니다. 다만 명부가 너를 부르지 않으니, 씻겨야 할 것은 오히려 나였구나."\n차사의 사연을 씻어 내자, 신단수 아래에서 해태 한 마리가 걸어 나왔다.'
   },
   dokkaebi: {
     id: 'dokkaebi', name: '도깨비 대장', sprite: 'boss_dokkaebi', hp: 4200, atk: 33, spd: 90, size: 1.0, spirit: 'bulgasari',
+    epithet: '내기를 잊지 못한 장터 주인',
     title: '도깨비 장터', story: '도깨비 대장은 내기에서 진 것을 인정하지 않았다. 방망이를 빼앗긴 원한이 등불마다 매달려 있었다.\n"네가 이겼으니 방망이는 가져라. 대신 이 장터의 밤을 지워 주지 마라."\n씻김 끝에 장터의 등불이 잠시 환해졌고, 쇠를 먹는 불가사리가 뛰어나왔다.'
   },
   gumiho: {
     id: 'gumiho', name: '천년 구미호', sprite: 'boss_gumiho', hp: 6000, atk: 40, spd: 96, size: .9, spirit: 'gumiho',
+    epithet: '이름을 얻지 못한 여우',
     title: '천 년의 여우', story: '구미호는 사람이 되려고 천 년을 기다렸다. 그러나 이름을 얻지 못한 것은 그녀도 마찬가지였다.\n"무명객, 우리 둘 다 명부에 없는 몸이네. 이름 대신 이 꼬리 하나를 나눠 주마."\n여우 고개의 안개가 걷히고, 아홉 꼬리가 곁을 따라왔다.'
   },
   imugi: {
     id: 'imugi', name: '가뭄 이무기', sprite: 'boss_imugi', hp: 8200, atk: 46, spd: 74, size: 1.05, spirit: 'cheongryong',
+    epithet: '구슬 하나를 기다린 뱀',
     title: '용이 되지 못한 뱀', story: '이무기는 여의주를 얻지 못해 용이 되지 못했다. 원한이 하늘을 덮어 비가 오지 않았다.\n"천 년을 기다렸는데, 그놈의 구슬 하나가 없어서 나는 아직 뱀이다."\n비가 내리자 용소의 물이 맑아졌고, 물속에서 청룡의 새끼가 올라와 손등에 앉았다.'
   },
   jangsan: {
     id: 'jangsan', name: '설원 산군', sprite: 'boss_jangsan', hp: 10500, atk: 54, spd: 104, size: 1.1, spirit: 'baekho',
+    epithet: '문을 닫지 못한 호랑이',
     title: '해와 달의 문', story: '호랑이는 남매를 쫓은 것이 아니라, 동굴에서 나온 뒤로도 계속 쫓기고 있었다. 약속이 불공평했다고 믿는 마음이 눈보라가 되었다.\n"내가 사람이 되지 못한 것을 아직도 탓한다. 네가 그 문을 닫아 줄 수 있겠느냐."\n눈보라가 그치자 해와 달이 함께 떠올랐고, 백호가 눈밭에서 고개를 조아렸다.'
   },
   siwang: {
     id: 'siwang', name: '황천 시왕', sprite: 'boss_siwang', hp: 14000, atk: 62, spd: 82, size: 1.05, spirit: 'samjogo',
+    epithet: '저울을 들고 앉은 자',
     title: '신시', story: '시왕의 재판장 끝에 천부인의 마지막 조각이 놓여 있었다. 세 조각이 모이자 신단수 아래 빛이 내려왔다.\n"이름을 되찾은 자야, 천부는 네 것이 아니다. 네가 씻긴 모든 사연의 것이다."\n이승과 저승의 틈이 봉합되고, 삼족오가 태양처럼 날아올랐다.'
   }
 };
 
 /* ---------------- 신수 ---------------- */
 const SPIRITS = {
-  haetae: { id: 'haetae', name: '해태', hanja: '海陀', sprite: 'spirit_haetae', glyph: '수', unlock: 'chasa', desc: '수호의 화신 — 파티가 받는 피해 18% 감소', passive: { defMul: .82 }, active: { type: 'shield', cd: 18, dur: 6 } },
-  bulgasari: { id: 'bulgasari', name: '불가사리', hanja: '不可射里', sprite: 'spirit_bulgasari', glyph: '철', unlock: 'dokkaebi', desc: '쇠를 먹는 짐승 — 장비 강화 비용 20% 감소', passive: { smith: .8 }, active: { type: 'aoe', cd: 14, mult: 2.2, radius: 150 } },
-  gumiho: { id: 'gumiho', name: '구미호', hanja: '九尾狐', sprite: 'spirit_gumiho', glyph: '혹', unlock: 'gumiho', desc: '여우 홀림 — 적을 잠시 홀려 멈춘다', passive: { crit: .06 }, active: { type: 'charm', cd: 16, dur: 3, radius: 220 } },
-  cheongryong: { id: 'cheongryong', name: '청룡', hanja: '靑龍', sprite: 'spirit_cheongryong', glyph: '뢰', unlock: 'imugi', desc: '비를 부르는 용 — 경험치 10% 추가', passive: { expMul: 1.1 }, active: { type: 'chain', cd: 15, mult: 2.4, targets: 4 } },
-  baekho: { id: 'baekho', name: '백호', hanja: '白虎', sprite: 'spirit_baekho', glyph: '질', unlock: 'jangsan', desc: '설원의 돌진 — 이동 속도 10% 증가', passive: { spdMul: 1.1 }, active: { type: 'dash', cd: 12, mult: 2.6 } },
-  samjogo: { id: 'samjogo', name: '삼족오', hanja: '三足烏', sprite: 'spirit_samjogo', glyph: '양', unlock: 'siwang', desc: '태양의 불꽃 — 공격력 12% 증가', passive: { atkMul: 1.12 }, active: { type: 'proj', cd: 9, mult: 2.0 } }
+  haetae: { id: 'haetae', name: '해태', hanja: '海陀', sprite: 'spirit_haetae', glyph: '수', unlock: 'chasa', desc: '수호의 화신 — 파티가 받는 피해 18% 감소', passive: { defMul: .82 }, active: { type: 'shield', cd: 18, dur: 6 } , lore: '화를 다스리고 불을 삼키던 짐승이, 이제 이름 없는 자의 앞장에 선다.' },
+  bulgasari: { id: 'bulgasari', name: '불가사리', hanja: '不可射里', sprite: 'spirit_bulgasari', glyph: '철', unlock: 'dokkaebi', desc: '쇠를 먹는 짐승 — 장비 강화 비용 20% 감소', passive: { smith: .8 }, active: { type: 'aoe', cd: 14, mult: 2.2, radius: 150 } , lore: '쇠를 먹고 자라던 것이, 주인이 없어진 뒤로는 쇠를 아껴 쓴다.' },
+  gumiho: { id: 'gumiho', name: '구미호', hanja: '九尾狐', sprite: 'spirit_gumiho', glyph: '혹', unlock: 'gumiho', desc: '여우 홀림 — 적을 잠시 홀려 멈춘다', passive: { crit: .06 }, active: { type: 'charm', cd: 16, dur: 3, radius: 220 } , lore: '여우 고개의 안개가 걷힌 뒤에도, 여우의 꼬리 하나는 사람을 따라온다.' },
+  cheongryong: { id: 'cheongryong', name: '청룡', hanja: '靑龍', sprite: 'spirit_cheongryong', glyph: '뢰', unlock: 'imugi', desc: '비를 부르는 용 — 경험치 10% 추가', passive: { expMul: 1.1 }, active: { type: 'chain', cd: 15, mult: 2.4, targets: 4 } , lore: '비를 부르던 용의 새끼가 손등에 앉아, 마른 땅의 목마름을 대신 안다.' },
+  baekho: { id: 'baekho', name: '백호', hanja: '白虎', sprite: 'spirit_baekho', glyph: '질', unlock: 'jangsan', desc: '설원의 돌진 — 이동 속도 10% 증가', passive: { spdMul: 1.1 }, active: { type: 'dash', cd: 12, mult: 2.6 } , lore: '눈보라를 뚫고 나온 호랑이가 길을 앞서 걷고, 그 발자국은 눈에 남지 않는다.' },
+  samjogo: { id: 'samjogo', name: '삼족오', hanja: '三足烏', sprite: 'spirit_samjogo', glyph: '양', unlock: 'siwang', desc: '태양의 불꽃 — 공격력 12% 증가', passive: { atkMul: 1.12 }, active: { type: 'proj', cd: 9, mult: 2.0 } , lore: '태양을 물고 오르던 까마귀가 이승과 저승의 틈을 날아 길을 밝힌다.' }
 };
 const SPIRIT_ORDER = ['haetae', 'samjogo', 'bulgasari', 'baekho', 'gumiho', 'cheongryong'];
 
 /* ---------------- 지역 ---------------- */
 const REGIONS = [
-  { id: 'sindansu', name: '신단수 마을', lv: '1~10', req: 1, chapter: 1, title: '이름 없는 자', boss: 'chasa', spirit: 'haetae', mobs: ['akgwi', 'jangdok', 'dokkaebi'], deco: 'tree', sky: '#d9c9a2', grass: '#3f6b4a', grass2: '#487a52', dirt: '#6b5a3c', accent: '#8fc48a', tint: '#1b2436' },
-  { id: 'dokkaebi', name: '도깨비 장터', lv: '11~25', req: 10, chapter: 2, title: '도깨비 장터', boss: 'dokkaebi', spirit: 'bulgasari', mobs: ['dokkaebi', 'akgwi', 'jangdok', 'heotgeot'], deco: 'lantern', sky: '#2a2a3a', grass: '#3a3446', grass2: '#443d52', dirt: '#5a4a3a', accent: '#ffbb55', tint: '#0d1024' },
-  { id: 'yeowoo', name: '여우 고개', lv: '26~40', req: 25, chapter: 3, title: '천 년의 여우', boss: 'gumiho', spirit: 'gumiho', mobs: ['heotgeot', 'dalgyal', 'bulgae', 'dokkaebi'], deco: 'bamboo', sky: '#c8d0c0', grass: '#3c5a44', grass2: '#47684d', dirt: '#5f5340', accent: '#b8d0b0', tint: '#1a2230' },
-  { id: 'yongso', name: '용소', lv: '41~55', req: 40, chapter: 4, title: '용이 되지 못한 뱀', boss: 'imugi', spirit: 'cheongryong', mobs: ['heotgeot', 'eoduksini', 'bulgae', 'geuseundae'], deco: 'water', sky: '#a8c0c8', grass: '#2f5a5e', grass2: '#3a6a6c', dirt: '#5a5546', accent: '#8fd8e0', tint: '#0f1e2a' },
-  { id: 'seolwon', name: '백두 설원', lv: '56~70', req: 55, chapter: 5, title: '해와 달의 문', boss: 'jangsan', spirit: 'baekho', mobs: ['eoduksini', 'geuseundae', 'haetaegoe', 'bulgae'], deco: 'snow', sky: '#dfe6ee', grass: '#8fa2b4', grass2: '#a6b8c8', dirt: '#6d7a88', accent: '#ffffff', tint: '#182430' },
-  { id: 'hwangcheon', name: '황천', lv: '71~80', req: 70, chapter: 6, title: '신시', boss: 'siwang', spirit: 'samjogo', mobs: ['geuseundae', 'eoduksini', 'haetaegoe', 'dalgyal'], deco: 'grave', sky: '#241a26', grass: '#33283a', grass2: '#3c2f45', dirt: '#4a3a44', accent: '#d8a0ff', tint: '#12080f' }
+  { id: 'sindansu', name: '신단수 마을', lv: '1~10', req: 1, chapter: 1, title: '이름 없는 자', boss: 'chasa', spirit: 'haetae', mobs: ['akgwi', 'jangdok', 'dokkaebi'], deco: 'tree', sky: '#d9c9a2', grass: '#3f6b4a', grass2: '#487a52', dirt: '#6b5a3c', accent: '#8fc48a', tint: '#1b2436', lore: '신단수 아래에는 이름을 잃은 자와 이름을 감춘 자가 함께 산다. 낮에는 장이 서고, 밤에는 나무가 먼저 잠든다.', night: '나무 아래 등불이 하나씩 켜지면, 요괴들이 사람의 옷을 빌려 입고 걸어 다닌다.' },
+  { id: 'dokkaebi', name: '도깨비 장터', lv: '11~25', req: 10, chapter: 2, title: '도깨비 장터', boss: 'dokkaebi', spirit: 'bulgasari', mobs: ['dokkaebi', 'akgwi', 'jangdok', 'heotgeot'], deco: 'lantern', sky: '#2a2a3a', grass: '#3a3446', grass2: '#443d52', dirt: '#5a4a3a', accent: '#ffbb55', tint: '#0d1024', lore: '해가 지면 장터가 열리고, 값은 엽전이 아니라 웃음으로 치른다. 지고도 웃는 자만이 다음 날 다시 들어온다.', night: '등불이 바람에 흔들릴 때마다 내기의 판이 새로 깔린다.' },
+  { id: 'yeowoo', name: '여우 고개', lv: '26~40', req: 25, chapter: 3, title: '천 년의 여우', boss: 'gumiho', spirit: 'gumiho', mobs: ['heotgeot', 'dalgyal', 'bulgae', 'dokkaebi'], deco: 'bamboo', sky: '#c8d0c0', grass: '#3c5a44', grass2: '#47684d', dirt: '#5f5340', accent: '#b8d0b0', tint: '#1a2230', lore: '고갯길의 안개는 걷히지 않는다. 천 년을 기다린 여우가 그 안개로 제 얼굴을 가리고 있다.', night: '안개가 사람의 이름을 부른다. 대답한 자는 다음 고갯길에서 길을 잃는다.' },
+  { id: 'yongso', name: '용소', lv: '41~55', req: 40, chapter: 4, title: '용이 되지 못한 뱀', boss: 'imugi', spirit: 'cheongryong', mobs: ['heotgeot', 'eoduksini', 'bulgae', 'geuseundae'], deco: 'water', sky: '#a8c0c8', grass: '#2f5a5e', grass2: '#3a6a6c', dirt: '#5a5546', accent: '#8fd8e0', tint: '#0f1e2a', lore: '비가 그친 뒤에도 못의 물빛은 검다. 용이 되지 못한 뱀이 그 아래에서 구슬을 삼키고 있다.', night: '물 위로 번개가 내리치면, 못 밑에서 등이 한 번 뒤집힌다.' },
+  { id: 'seolwon', name: '백두 설원', lv: '56~70', req: 55, chapter: 5, title: '해와 달의 문', boss: 'jangsan', spirit: 'baekho', mobs: ['eoduksini', 'geuseundae', 'haetaegoe', 'bulgae'], deco: 'snow', sky: '#dfe6ee', grass: '#8fa2b4', grass2: '#a6b8c8', dirt: '#6d7a88', accent: '#ffffff', tint: '#182430', lore: '눈보라는 남매를 쫓던 호랑이가 지금도 뿜는 숨이다. 산허리에 해와 달의 문이 닫힌 채 서 있다.', night: '달이 뜨면 눈밭에 발자국이 늘어놓는다. 세어 보면 언제나 하나가 모자란다.' },
+  { id: 'hwangcheon', name: '황천', lv: '71~80', req: 70, chapter: 6, title: '신시', boss: 'siwang', spirit: 'samjogo', mobs: ['geuseundae', 'eoduksini', 'haetaegoe', 'dalgyal'], deco: 'grave', sky: '#241a26', grass: '#33283a', grass2: '#3c2f45', dirt: '#4a3a44', accent: '#d8a0ff', tint: '#12080f', lore: '이승과 저승 사이에 길이 있고, 그 길은 등으로만 표시된다. 시왕은 그 끝에서 말없이 앉아 있다.', night: '등이 하나씩 꺼진다. 마지막 등 아래에 재판장이 열려 있다.' }
 ];
 
 /* ---------------- 24절기 ---------------- */
@@ -997,7 +1013,8 @@ const G = {
 /* ---------------- sprites ---------------- */
 function loadSprites(onProgress) {
   let done = 0;
-  const total = SPRITE_NAMES.length;
+  const fxNames = Object.keys(FXS);
+  const total = SPRITE_NAMES.length + fxNames.length;
   return new Promise(resolve => {
     SPRITE_NAMES.forEach(name => {
       const im = new Image();
@@ -1005,6 +1022,13 @@ function loadSprites(onProgress) {
       im.onerror = () => { IMG_OK[name] = false; tick(); };
       im.src = 'sprites/' + name + '.png';
       IMG[name] = im;
+    });
+    fxNames.forEach(name => {
+      const im = new Image();
+      im.onload = () => { FX_OK[name] = !!(im.complete && im.naturalWidth > 0); tick(); };
+      im.onerror = () => { FX_OK[name] = false; tick(); };
+      im.src = FXS[name].file;
+      FXI[name] = im;
     });
     let resolved = false;
     function tick() {
@@ -1563,7 +1587,7 @@ function dodge() {
   p.y = clamp(p.y + dy * 78, 60, G.world.h - 40);
   p.dodgeCd = 2.6; p.inv = .55;
   for (let i = 0; i < 5; i++) puff(p.x - dx * i * 9, p.y + 2, { vx: -dx * 34 + rnd(-18, 18), vy: -10 + rnd(-6, 6), life: .4, r: rnd(2, 4), color: '#cfe3ff', g: .1 });
-  v2('streak', { x: p.x - dx * 74, y: p.y - 26, x2: p.x, y2: p.y - 26, color: '#cfe3ff', w: 6, dur: .22 });
+  sfx('wind', { x: p.x - dx * 34, y: p.y - 24, size: 96, rot: Math.atan2(-dy, -dx), dur: .22, a: .55 });
   ghostFx(p.x - dx * 60, p.y - dy * 60, '#cfe3ff');
 }
 
@@ -1595,7 +1619,6 @@ function useSkill(i) {
       }
       const hx = target ? target.x : p.x + p.dir * 40;
       const hy = target ? target.y : p.y;
-      ringFx(hx, hy, sk.radius, sk.color);
       hitArea(hx, hy, sk.radius, dmg, { stun: sk.stun });
       if (sk.id === 'ssang') { setTimeout(() => hitArea(hx, hy, sk.radius, dmg * .8, {}), 160); }
       break;
@@ -1616,8 +1639,6 @@ function useSkill(i) {
     case 'aoe': {
       const tx = target ? target.x : p.x + p.dir * 70;
       const ty = target ? target.y : p.y;
-      ringFx(tx, ty, sk.radius, sk.color);
-      G.fx.push({ type: 'aoe', x: tx, y: ty, r: 10, rMax: sk.radius, t: 0, dur: .45, color: sk.color });
       hitArea(tx, ty, sk.radius, dmg, {});
       if (sk.heal) healParty(p.hpMax * sk.heal);
       break;
@@ -1645,29 +1666,23 @@ function useSkill(i) {
     case 'heal': {
       const amt = p.hpMax * (sk.amount || .3);
       healParty(amt);
-      ringFx(p.x, p.y, sk.radius, sk.color);
-      G.fx.push({ type: 'aoe', x: p.x, y: p.y, r: 10, rMax: sk.radius, t: 0, dur: .6, color: sk.color });
       break;
     }
     case 'buff': {
       p.buffs.push(Object.assign({}, sk.buff, { t: sk.dur, color: sk.color, name: sk.name }));
       if (sk.id === 'bangul' || sk.id === 'sinnae') G.party.forEach(c => c.buff = { atkMul: sk.buff.atkMul || 1, defMul: sk.buff.defMul || 1, t: sk.dur });
-      ringFx(p.x, p.y, 120, sk.color);
       break;
     }
     case 'stun': {
-      ringFx(p.x, p.y, sk.radius, sk.color);
       hitArea(p.x, p.y, sk.radius, dmg, { stun: sk.stun || 1.2 });
       break;
     }
     case 'taunt': {
-      ringFx(p.x, p.y, sk.radius, sk.color);
       hitArea(p.x, p.y, sk.radius, dmg, { taunt: sk.dur || 3 });
       G.mobs.forEach(m => { if (dist(p.x, p.y, m.x, m.y) < sk.radius) m.taunt = sk.dur || 3; });
       break;
     }
     case 'dot': {
-      ringFx(p.x, p.y, sk.radius, sk.color);
       G.mobs.forEach(m => {
         if (dist(p.x, p.y, m.x, m.y) < sk.radius) { m.dotT = sk.dur; m.dot = Math.max(m.dot, st.atk * sk.mult); }
       });
@@ -1675,7 +1690,6 @@ function useSkill(i) {
     }
     case 'clone': {
       G.clones.push({ x: p.x, y: p.y, t: sk.dur, atkCd: 0, dir: p.dir, h: p.h, dmg: st.atk * sk.mult, alpha: .72 });
-      ringFx(p.x, p.y, 90, sk.color);
       break;
     }
   }
@@ -1859,6 +1873,12 @@ function damageEnemy(m, dmg, opts) {
     }
   }
   m.hitT = .12; m.flash = .12;
+  if (G.fx.length < 150) {
+    sfx('hit', {
+      x: m.x + rnd(-5, 5), y: m.y - m.h * .55, size: crit ? 66 : 48,
+      dur: .26, a: crit ? 1 : .8, rot: rnd(0, 6.28)
+    });
+  }
   floatText(m.x + rnd(-8, 8), m.y - m.h * .75, (crit ? '★' : '') + val, crit ? '#ffd27a' : '#fff2d0');
   if (opts && opts.stun) m.stun = Math.max(m.stun, opts.stun);
   if (opts && opts.knock) {
@@ -1898,7 +1918,7 @@ function damagePlayer(n, src) {
   // 회피 — 민첩과 장비로 쌓인다
   if (st.dodge > 0 && Math.random() < st.dodge) {
     floatText(p.x, p.y - 70, '회피', '#bfe8ff');
-    v2('pulse', { x: p.x, y: p.y, r: 30, color: '#cfe3ff', w: 2, dur: .3 });
+    sfx('shield', { x: p.x, y: p.y - 26, size: 70, sq: 1.2, dur: .3, a: .7 });
     return;
   }
   let dmg = Math.max(1, Math.round(n * st.def));
@@ -1962,6 +1982,13 @@ function updateProjs(dt) {
 function updateFx(dt) {
   for (const f of G.fx) {
     f.t += dt;
+    if (f.type === 'telegraph' && !f.boomed && f.t > f.dur - .25) {
+      f.boomed = true;
+      hitArea(f.x, f.y, f.r, f.dmg || 30, {});
+      sfx('explosion', { x: f.x, y: f.y - 10, size: f.r * 1.35, dur: .5 });
+      sfx('shockwave', { x: f.x, y: f.y, size: f.r * 2.1, dur: .5 });
+      shake(5);
+    }
     if (f.type === 'zone') {
       f.tick -= dt;
       if (f.tick <= 0) {
@@ -1982,13 +2009,41 @@ function floatText(x, y, str, color) {
   if (!str) return;
   G.texts.push({ x: x, y: y, s: String(str), color: color || '#fff', t: 0 });
 }
-function ringFx(x, y, r, color) { G.fx.push({ type: 'ring', x: x, y: y, r: r, t: 0, dur: .5, color: color }); }
-function swingFx(x, y, dir, range, color, scale) { G.fx.push({ type: 'swing', x: x, y: y, dir: dir, range: range, t: 0, dur: .18, color: color, sc: scale || 1 }); }
-function slashAt(x, y, dir, range, color) { G.fx.push({ type: 'swing', x: x, y: y, dir: dir, range: range, t: 0, dur: .16, color: color, sc: .8, foe: true }); }
-function deathFx(x, y, color) { G.fx.push({ type: 'death', x: x, y: y, t: 0, dur: .5, color: color }); }
-function ghostFx(x, y, color) { G.fx.push({ type: 'ghost', x: x, y: y, t: 0, dur: .3, color: color }); }
-function boltFx(x1, y1, x2, y2, color) { G.fx.push({ type: 'bolt', x: x1, y: y1, x2: x2, y2: y2, t: 0, dur: .22, color: color }); }
-function playFx(type, x, y) { G.fx.push({ type: type, x: x, y: y, t: 0, dur: .8, color: '#c8a0ff' }); }
+/* ---- 이펙트 발생기 — 전부 스프라이트시트 프레임 재생 ---- */
+function ringFx(x, y, r, color) {
+  sfx('shockwave', { x: x, y: y, size: Math.max(120, r * 1.35), dur: .55, a: .85 });
+}
+function swingFx(x, y, dir, range, color, scale) {
+  const sc = scale || 1;
+  sfx('slash', {
+    x: x + dir * range * .5, y: y - 24, size: range * 1.95 * sc,
+    rot: dir > 0 ? -.3 : Math.PI + .3, dur: .3, a: .95
+  });
+}
+function slashAt(x, y, dir, range, color) {
+  sfx('slash_fire', {
+    x: x + dir * range * .4, y: y - 20, size: range * 1.5,
+    rot: dir > 0 ? -.25 : Math.PI + .25, dur: .24, a: .85
+  });
+}
+function deathFx(x, y, color) {
+  sfx('smoke', { x: x, y: y - 16, size: 92, dur: .6, a: .8 });
+  sfx('hit', { x: x, y: y - 20, size: 62, dur: .4, a: .85 });
+}
+function ghostFx(x, y, color) {
+  sfx('fog', { x: x, y: y - 28, size: 84, dur: .3, a: .45 });
+}
+function boltFx(x1, y1, x2, y2, color) {
+  const len = Math.max(90, dist(x1, y1, x2, y2) * 1.15);
+  sfx('bolt', { x: (x1 + x2) / 2, y: (y1 + y2) / 2, size: len, rot: aimRot(x1, y1, x2, y2), dur: .28 });
+}
+function playFx(type, x, y) {
+  if (type === 'bossSpawn') {
+    sfx('magic_circle', { x: x, y: y, size: 340, dur: 1.1, a: .9, spin: 2.4 });
+    sfx('shadow', { x: x, y: y - 30, size: 300, dur: 1.2, a: .9 });
+    sfx('pillar', { x: x, y: y - 14, size: 130, sq: 2.2, dur: 1.1, a: .8 });
+  }
+}
 function shake(n) { G.shake = Math.min(14, (G.shake || 0) + n); }
 
 /* ---------------- spirit & clones ---------------- */
@@ -2007,7 +2062,7 @@ function updateSpirit(dt) {
     sp.cd = A.cd;
     const t = nearestMob(sp.x, sp.y, 420);
     if (A.type === 'shield') { p.buffs.push({ defMul: .6, t: A.dur, color: '#9fe0c0', name: B.name }); ringFx(p.x, p.y, 90, '#9fe0c0'); }
-    else if (A.type === 'aoe' && t) { ringFx(t.x, t.y, 150, '#ffb060'); G.fx.push({ type: 'aoe', x: t.x, y: t.y, r: 10, rMax: 150, t: 0, dur: .4, color: '#ffb060' }); hitArea(t.x, t.y, 150, pstats().atk * (A.mult || 2), {}); }
+    else if (A.type === 'aoe' && t) { sfx('explosion', { x: t.x, y: t.y - 14, size: 150, dur: .45 }); sfx('shockwave', { x: t.x, y: t.y, size: 230 }); hitArea(t.x, t.y, 150, pstats().atk * (A.mult || 2), {}); }
     else if (A.type === 'charm') { G.mobs.forEach(m => { if (dist(sp.x, sp.y, m.x, m.y) < A.radius) { m.stun = Math.max(m.stun, A.dur); floatText(m.x, m.y - m.h * .7, '홀림', '#e0b0ff'); } }); ringFx(sp.x, sp.y, A.radius, '#e0b0ff'); }
     else if (A.type === 'chain' && t) { let from = { x: sp.x, y: sp.y }; const arr = G.mobs.slice().sort((a, b) => dist2(sp.x, sp.y, a.x, a.y) - dist2(sp.x, sp.y, b.x, b.y)).slice(0, A.targets || 3); arr.forEach(m => { boltFx(from.x, from.y, m.x, m.y - 20, '#a0d8ff'); damageEnemy(m, pstats().atk * (A.mult || 2), {}); from = m; }); }
     else if (A.type === 'dash' && t) { sp.x = t.x - 30; sp.y = t.y; damageEnemy(t, pstats().atk * (A.mult || 2), {}); ringFx(t.x, t.y, 80, '#ffffff'); }
@@ -2276,6 +2331,7 @@ function render() {
   list.push({ y: G.player.y, draw: () => drawPlayer(G.player) });
   list.sort((a, b) => a.y - b.y);
   list.forEach(o => o.draw());
+  drawProjs(ctx);
 
   drawLoot(ctx);
   drawNight(ctx);
@@ -2364,12 +2420,8 @@ function drawPlayer(p) {
   drawSpriteAt(key, p.x, p.y, p.h, { flip: p.dir < 0, moving: p.moving, phase: p.walkPh, flash: p.flash > 0, lean: p.lean, lunge: p.lunge });
   // buff aura
   if (p.buffs.length) {
-    G.ctx.save();
-    G.ctx.globalAlpha = .28 + Math.sin(G.tt * 6) * .08;
-    G.ctx.strokeStyle = p.buffs[p.buffs.length - 1].color || '#ffd27a';
-    G.ctx.lineWidth = 2;
-    G.ctx.beginPath(); G.ctx.ellipse(p.x, p.y, 26, 9, 0, 0, 6.3); G.ctx.stroke();
-    G.ctx.restore();
+    const bfi = Math.floor((G.tt * 9) % FXS.magic_circle.n);
+    drawSheet(G.ctx, 'magic_circle', bfi, p.x, p.y - 2, 62, .42, 0, .34 + Math.sin(G.tt * 6) * .08, true, 1);
   }
   if (p.inv > 0) { ctxAlpha(.5); }
   ctxAlpha(1);
@@ -2416,11 +2468,8 @@ function drawMob(m) {
 function drawBoss(b) {
   drawSpriteAt(b.def.sprite || 'boss_chasa', b.x, b.y, b.h, { flip: b.dir < 0, moving: b.charge > 0 || false, phase: b.walkPh || b.bob, flash: b.flash > 0, lean: b.lean });
   const ctx = G.ctx;
-  ctx.save();
-  ctx.globalAlpha = .3 + Math.sin(G.tt * 3) * .1;
-  ctx.strokeStyle = '#c8a0ff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * 1.2, b.r * .4, 0, 0, 6.3); ctx.stroke();
-  ctx.restore();
+  drawSheet(ctx, 'shadow', Math.floor((G.tt * 8) % FXS.shadow.n), b.x, b.y,
+    b.r * 2.7, .42, 0, .30 + Math.sin(G.tt * 3) * .1, true, 1);
   if (b.flash > 0) { /* hit flash already applied */ }
 }
 
@@ -2442,76 +2491,28 @@ function drawClone(c) {
 }
 
 function drawFx(ctx) {
-  G.fx.forEach(f => {
-    const k = f.t / f.dur;
-    if (f.v2) { drawV2Fx(ctx, f, k); return; }
-    ctx.save();
-    if (f.type === 'ring') {
-      ctx.globalAlpha = (1 - k) * .8;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(f.x, f.y - 18, f.r * (.4 + k * .6), 0, 6.3); ctx.stroke();
-    } else if (f.type === 'aoe') {
-      ctx.globalAlpha = (1 - k) * .45;
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y - 10, f.r * (.5 + k * .6), f.r * (.5 + k * .6) * .45, 0, 0, 6.3); ctx.fill();
-      ctx.globalAlpha = (1 - k) * .9;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y - 10, f.r, f.r * .45, 0, 0, 6.3); ctx.stroke();
-    } else if (f.type === 'zone') {
-      ctx.globalAlpha = .18 + Math.sin(G.tt * 5) * .05;
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .5, 0, 0, 6.3); ctx.fill();
-      ctx.globalAlpha = .5;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .5, 0, 0, 6.3); ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (f.type === 'swing') {
-      ctx.globalAlpha = (1 - k) * .8;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 3;
-      const a0 = f.dir > 0 ? -.9 : Math.PI + .9;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y - 24, f.range * .8 * f.sc, f.dir > 0 ? -.9 : Math.PI - .9, f.dir > 0 ? .9 : Math.PI + .9, f.dir < 0);
-      ctx.stroke();
-    } else if (f.type === 'death') {
-      ctx.globalAlpha = (1 - k) * .9;
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * 6.28 + f.t * 3;
-        const r = 10 + k * 34;
-        ctx.fillStyle = f.color;
-        ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * r, f.y - 20 + Math.sin(a) * r * .6, 3 * (1 - k) + 1, 0, 6.3); ctx.fill();
-      }
-    } else if (f.type === 'ghost') {
-      ctx.globalAlpha = (1 - k) * .4;
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y - 30, 16, 34, 0, 0, 6.3); ctx.fill();
-    } else if (f.type === 'bolt') {
-      ctx.globalAlpha = (1 - k);
-      ctx.strokeStyle = f.color; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(f.x, f.y);
-      const mx = (f.x + f.x2) / 2 + rnd(-14, 14), my = (f.y + f.y2) / 2 + rnd(-14, 14);
-      ctx.lineTo(mx, my); ctx.lineTo(f.x2, f.y2); ctx.stroke();
-    } else if (f.type === 'telegraph') {
-      if (!f.boom) {
-        if (f.t > f.dur - .25 && !f.boomed) {
-          f.boomed = true;
-          hitArea(f.x, f.y, f.r, f.dmg || 30, {});
-          ringFx(f.x, f.y, f.r, f.color);
-          shake(5);
-        }
-      }
-      ctx.globalAlpha = .2 + .25 * Math.abs(Math.sin(f.t * 9));
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .5, 0, 0, 6.3); ctx.fill();
-      ctx.globalAlpha = .7; ctx.strokeStyle = f.color; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .5, 0, 0, 6.3); ctx.stroke();
-    } else if (f.type === 'bossSpawn') {
-      ctx.globalAlpha = (1 - k) * .6;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(f.x, f.y - 40, 40 + k * 160, 0, 6.3); ctx.stroke();
+  for (let i = 0; i < G.fx.length; i++) {
+    const f = G.fx[i];
+    if (f.t < 0) continue;
+    if (f.type === 'spr') drawSprFx(ctx, f);
+    else if (f.type === 'zone') drawZoneFx(ctx, f);
+    else if (f.type === 'telegraph') drawTelegraphFx(ctx, f);
+  }
+}
+
+/* 투사체 — 화살·불덩이도 시트 프레임으로 그린다 */
+function drawProjs(ctx) {
+  for (const q of G.projs) {
+    const ang = Math.atan2(q.vy, q.vx);
+    const seed = q.seed || 0;
+    if (q.kind === 'arrow') {
+      const fi = Math.floor((G.tt * 24 + seed * 4) % 6);
+      drawSheet(ctx, 'arrow', fi, q.x, q.y, Math.max(38, q.r * 3.4), 1, ang, .95, false, 1);
+    } else {
+      const fi = Math.floor((G.tt * 14 + seed * 5) % FXS.fireball.n);
+      drawSheet(ctx, 'fireball', fi, q.x, q.y, Math.max(46, q.r * 3.6), 1, 0, .92, true, 1);
     }
-    ctx.restore();
-  });
+  }
 }
 
 function drawTexts(ctx) {
@@ -2934,6 +2935,7 @@ function renderCreate() {
       '<div class="art"><img src="sprites/' + c.sprite + '.png" alt="' + c.name + '"></div>' +
       '<div class="nm">' + c.name + ' <small>' + c.hanja + '</small></div>' +
       '<div class="wep">' + c.weapon + ' · ' + c.intro + '</div>' +
+      (c.motto ? '<div class="motto">“' + c.motto + '”</div>' : '') +
       '<div class="sk">' + c.skills[0].name + '</div>';
     b.addEventListener('click', () => { CREATE.cls = id; renderCreate(); });
     grid.appendChild(b);
@@ -3133,7 +3135,8 @@ function regionModal() {
     return '<button class="mrow" data-r="' + i + '" style="width:100%;text-align:left;' + (lock ? 'opacity:.5' : '') + '">' +
       '<div class="rsw" style="background:linear-gradient(160deg,' + r.sky + ',' + r.grass + ' 70%,' + r.accent + ')"></div>' +
       '<div class="tx"><b>' + r.name + ' <span style="font-size:10px;color:#8a7857">Lv.' + r.lv + '</span>' + (S.region === i ? ' <span style="font-family:Galmuri11,monospace;font-size:8px;background:#e8c56a;color:#241a08;border-radius:4px;padding:1px 4px">지금</span>' : '') + '</b>' +
-      '<p>' + (lock ? 'Lv.' + r.req + ' 또는 앞 장 씻김' : mobs) + ' · ' + (cleared ? '✔ 씻김 완료' : '원혼 ' + BOSSES[r.boss].name) + '</p></div>' +
+      '<p>' + (lock ? 'Lv.' + r.req + ' 또는 앞 장 씻김' : mobs) + ' · ' + (cleared ? '✔ 씻김 완료' : '원혼 ' + BOSSES[r.boss].name) + '</p>' +
+      (lock ? '' : '<p class="rlore">' + esc(r.lore) + '</p>') + '</div>' +
       '<span style="font-family:Galmuri11,monospace;font-size:10px">' + (lock ? '🔒' : '→') + '</span></button>';
   }).join('');
   const m = openModal('어디로 갈까 — 여섯 땅', '<p style="font-size:11px;color:#8a7857;margin-bottom:6px">낮에는 의뢰와 채집, 밤에는 귀문이 열리고 원혼이 깨어난다.</p>' + list, [{ label: '닫기', cls: 'dark' }]);
@@ -3182,13 +3185,15 @@ function codexModal(tab) {
     grid = Object.keys(BOSSES).map(id => {
       const b = BOSSES[id];
       const known = chapterDone(id);
-      return '<div class="cx ' + (known ? '' : 'lock') + '"><img src="sprites/' + b.sprite + '.png" alt=""><span>' + (known ? b.name : '???') + '</span></div>';
+      return '<div class="cx ' + (known ? '' : 'lock') + '"><img src="sprites/' + b.sprite + '.png" alt=""><span>' + (known ? b.name : '???') + '</span>' +
+        (known && b.epithet ? '<i class="cxq">' + esc(b.epithet) + '</i>' : '') + '</div>';
     }).join('');
   } else if (CODEX_TAB === 'spirit') {
     grid = SPIRIT_ORDER.map(id => {
       const sp = SPIRITS[id];
       const known = S.spirits.indexOf(id) >= 0;
-      return '<div class="cx ' + (known ? '' : 'lock') + '"><img src="sprites/' + sp.sprite + '.png" alt=""><span>' + (known ? sp.name : '???') + '</span></div>';
+      return '<div class="cx ' + (known ? '' : 'lock') + '"><img src="sprites/' + sp.sprite + '.png" alt=""><span>' + (known ? sp.name : '???') + '</span>' +
+        (known && sp.lore ? '<i class="cxq">' + esc(sp.lore) + '</i>' : '') + '</div>';
     }).join('');
   } else {
     grid = CLASS_ORDER.map(id => {
@@ -3429,6 +3434,17 @@ window.__SN = {
     items: SPRITE_NAMES.map(n => ({ name: n, ok: !!IMG_OK[n], w: IMG[n] ? IMG[n].naturalWidth : 0, h: IMG[n] ? IMG[n].naturalHeight : 0 })),
     domImgs: $$('img').map(i => ({ src: i.getAttribute('src'), complete: i.complete, nw: i.naturalWidth }))
   }),
+  fx: () => {
+    const names = Object.keys(FXS);
+    return {
+      total: names.length,
+      loaded: names.filter(n => FX_OK[n]).length,
+      failed: names.filter(n => !FX_OK[n]),
+      items: names.map(n => ({ name: n, ok: !!FX_OK[n], n: FXS[n].n, fps: FXS[n].fps, w: FXI[n] ? FXI[n].naturalWidth : 0, h: FXI[n] ? FXI[n].naturalHeight : 0 }))
+    };
+  },
+  fxlive: () => G.fx.map(f => ({ type: f.type, n: f.n || null, t: +(f.t || 0).toFixed(2), dur: +(f.dur || 0).toFixed(2), x: f.x | 0, y: f.y | 0 })),
+  fxcount: () => G.fx.length,
   draws: () => G.stats.draws,
   dbg: () => ({ on: G.on, paused: G.paused, raf: G.raf, t: +G.t.toFixed(2), mode: G.mode, player: G.player ? [Math.round(G.player.x), Math.round(G.player.y), G.player.dir] : null, mobs: G.mobs.length, canvas: [G.w, G.h], world: [G.world.w, G.world.h], cam: [Math.round(G.cam.x), Math.round(G.cam.y)], draws: G.stats.draws, modal: $('#overlay').classList.contains('on') }),
   state: () => ({
@@ -3534,6 +3550,16 @@ window.__SN = {
    ========================================================= */
 const BAG_CAP = 30;
 
+const MYTHIC_FLAVOR = {
+  weapon: ['이 칼을 뽑은 자의 이름은 명부에 없다.', '베는 것은 요괴가 아니라 원한이다.'],
+  armor: ['맞은 자리에서 자국이 지워진다. 대신 마음에 남는다.', '철이 아니라 지워진 이름을 입는다.'],
+  helm: ['쓰면 얼굴이 반쯤 잊힌다. 그래서 보는 자가 더 무서워한다.', '앞이 보이지 않아도 뒤는 보인다.'],
+  gloves: ['손끝에 닿은 것이 먼저 잊힌다. 그래서 물건도 제 값을 잃는다.', '잡는 것마다 조금씩 가벼워진다.'],
+  boots: ['땅이 이 발을 기억하지 못한다. 그래서 길이 남지 않는다.', '발자국이 없으니 쫓을 수도 없다.'],
+  belt: ['허리에 채우면 몸이 가벼워지고, 마음이 무거워진다.', '이 띠를 두른 자는 배고픔을 잊는다.'],
+  amulet: ['이름을 감춘다는 것은, 이름을 빼앗긴다는 것과 다르다.', '목에 걸면 부르는 소리가 반쯤만 들린다.'],
+  ring: ['돌아가는 것은 손가락뿐이다. 나머지는 돌아오지 않는다.', '이 반지를 낀 손으로는 문을 두드릴 수 없다.']
+};
 const RARITY = [
   { k: '일반', cls: 'r0', color: '#efe9d8', mult: 1.00, affix: [0, 0], sell: 8, w: 52 },
   { k: '마법', cls: 'r1', color: '#9fc6ff', mult: 1.16, affix: [1, 2], sell: 26, w: 30 },
@@ -3823,9 +3849,11 @@ function dropTable(kind, ilvl) {
   return makeItem(slot, ilvl, rar);
 }
 
-/* ---- v2_vfx.js ---- */
+/* ---- fx_vfx.js ---- */
 /* =========================================================
-   신시 v2 — motion, footstep dust, skill-name VFX
+   신시 — sprite-sheet VFX
+   모든 스킬·전투 이펙트는 CC0 스프라이트시트(fx/*.png)의 프레임 재생으로 그린다.
+   출처·라이선스는 CREDITS.md 참고 (open-RPGFXS · CC0 1.0).
    ========================================================= */
 const REGION_DUST = {
   sindansu: ['#c9b98d', '#8f9f72', '#a89a72'],
@@ -3873,30 +3901,127 @@ function updateParts(dt) {
   }
   G.parts = G.parts.filter(q => q.t < q.life);
 }
+/* 발밑 먼지는 스프라이트 한 장(fog 0번 프레임)을 옅게 깔아 그린다 */
 function drawParts(ctx) {
   if (!G.parts || !G.parts.length) return;
+  const im = FXI.fog;
+  const ok = !!(im && im.complete && im.naturalWidth);
   ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
   for (const q of G.parts) {
     const k = q.t / q.life;
-    ctx.globalAlpha = (1 - k) * .55 * (q.fade || 1);
-    ctx.fillStyle = q.color;
-    ctx.beginPath();
-    ctx.ellipse(q.x, q.y, q.r * (1 + k * .6), q.r * (1 + k * .6) * .7, 0, 0, 6.283);
-    ctx.fill();
+    ctx.globalAlpha = (1 - k) * .5 * (q.fade || 1);
+    if (ok) {
+      const s = q.r * (3.4 + k * 2.6);
+      ctx.drawImage(im, 0, 0, FXS.fog.w, FXS.fog.w, q.x - s / 2, q.y - s / 2, s, s);
+    }
   }
   ctx.restore();
+  G.stats.draws += G.parts.length;
 }
 
-/* ---------------- vfx queue ---------------- */
-function v2(type, o) {
-  const f = Object.assign({ v2: 1, type: type, t: 0 }, o || {});
-  if (!f.dur) f.dur = .5;
-  if (f.delay) f.t = -f.delay;
+/* ---------------- sheet registry ---------------- */
+const FXS = {
+  /* name: { w:frame px, n:frames, fps, size:default draw size, sq:vertical squash, add:additive } */
+  slash: { w: 128, n: 8, fps: 30, size: 118, sq: 1, add: false },
+  slash_fire: { w: 128, n: 14, fps: 30, size: 118, sq: 1, add: false },
+  slash_shadow: { w: 128, n: 14, fps: 30, size: 126, sq: 1, add: false },
+  slash_ice: { w: 128, n: 7, fps: 24, size: 118, sq: 1, add: false },
+  slash_double: { w: 128, n: 12, fps: 30, size: 128, sq: 1, add: false },
+  slash_heavy: { w: 128, n: 7, fps: 24, size: 130, sq: 1, add: false },
+  hit: { w: 96, n: 18, fps: 30, size: 74, sq: 1, add: true },
+  bolt: { w: 128, n: 9, fps: 24, size: 150, sq: 1, add: true },
+  bolt_sky: { w: 144, n: 20, fps: 16, size: 230, sq: 1, add: true },
+  storm: { w: 144, n: 20, fps: 10, size: 250, sq: 1, add: false },
+  fireball: { w: 112, n: 18, fps: 18, size: 72, sq: 1, add: false },
+  explosion: { w: 128, n: 7, fps: 24, size: 112, sq: 1, add: false },
+  ice_spear: { w: 128, n: 13, fps: 24, size: 120, sq: 1, add: false },
+  ice_spikes: { w: 112, n: 14, fps: 24, size: 92, sq: 1, add: false },
+  ice_shatter: { w: 112, n: 16, fps: 16, size: 92, sq: 1, add: false },
+  magic_circle: { w: 160, n: 20, fps: 10, size: 300, sq: .52, add: true },
+  mana_spiral: { w: 128, n: 18, fps: 10, size: 92, sq: 1, add: true },
+  pillar: { w: 128, n: 14, fps: 10, size: 78, sq: 1, add: false },
+  pillar_gold: { w: 128, n: 14, fps: 10, size: 78, sq: 1, add: false },
+  light: { w: 128, n: 14, fps: 22, size: 140, sq: 1, add: false },
+  heal: { w: 112, n: 14, fps: 10, size: 110, sq: 1, add: true },
+  shield: { w: 128, n: 14, fps: 18, size: 130, sq: 1, add: true },
+  shadow: { w: 144, n: 16, fps: 10, size: 180, sq: .85, add: true },
+  shockwave: { w: 128, n: 11, fps: 24, size: 170, sq: .52, add: true },
+  leaves: { w: 128, n: 16, fps: 10, size: 120, sq: 1, add: false },
+  petals: { w: 128, n: 16, fps: 10, size: 110, sq: 1, add: false },
+  poison: { w: 112, n: 16, fps: 10, size: 100, sq: 1, add: false },
+  smoke: { w: 128, n: 14, fps: 10, size: 104, sq: 1, add: false },
+  fog: { w: 128, n: 12, fps: 10, size: 120, sq: 1, add: false },
+  wind: { w: 128, n: 12, fps: 24, size: 150, sq: 1, add: false },
+  arrow: { w: 96, n: 16, fps: 26, size: 46, sq: 1, add: false },
+  arrow3: { w: 112, n: 16, fps: 23, size: 96, sq: 1, add: false },
+  water: { w: 112, n: 14, fps: 10, size: 100, sq: 1, add: false },
+  plasma: { w: 112, n: 14, fps: 10, size: 80, sq: 1, add: false },
+};
+Object.keys(FXS).forEach(k => { FXS[k].file = 'fx/' + k + '.png'; });
+const FXI = {};
+const FX_OK = {};
+
+/* ---------------- spawn ---------------- */
+/* sfx('slash', { x, y, size, rot, sq, a, add, flip, fade, delay, dur, spin, vx, vy, f0, f1, loop }) */
+function sfx(name, o) {
+  const s = FXS[name];
+  if (!s) return null;
+  o = o || {};
+  const f = {
+    type: 'spr', n: name, t: 0,
+    x: o.x || 0, y: o.y || 0,
+    dur: o.dur || (s.n / s.fps),
+    size: o.size || s.size, sq: o.sq == null ? s.sq : o.sq,
+    rot: o.rot || 0, spin: o.spin || 0,
+    a: o.a == null ? 1 : o.a,
+    add: o.add == null ? s.add !== false : !!o.add, blend: o.blend || null,
+    flip: o.flip || 1, oy: o.oy || 0,
+    vx: o.vx || 0, vy: o.vy || 0,
+    f0: o.f0 || 0, f1: o.f1 == null ? s.n : o.f1,
+    loop: !!o.loop, grow: o.grow || 0,
+    fade: o.fade || 0, hold: o.hold || 0
+  };
+  if (o.delay) f.t = -o.delay;
   G.fx.push(f);
-  if (G.fx.length > 130) G.fx.splice(0, G.fx.length - 130);
+  if (G.fx.length > 170) G.fx.splice(0, G.fx.length - 170);
   return f;
 }
 
+/* 방향(라디안)에 맞춘 회전값 — 시트는 오른쪽을 향해 그려져 있다 */
+function aimRot(x1, y1, x2, y2) { return Math.atan2(y2 - y1, x2 - x1); }
+
+/* ---------------- draw ---------------- */
+function drawSheet(ctx, name, fi, x, y, size, sq, rot, alpha, add, flip, blend) {
+  const im = FXI[name], s = FXS[name];
+  if (!im || !im.complete || !im.naturalWidth) return false;
+  const w = s.w;
+  ctx.save();
+  ctx.globalCompositeOperation = blend || (add ? 'lighter' : 'source-over');
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  ctx.drawImage(im, (fi % s.n) * w, 0, w, w, -(size * (flip || 1)) / 2, -(size * sq) / 2, size * (flip || 1), size * sq);
+  ctx.restore();
+  G.stats.draws++;
+  return true;
+}
+
+function drawSprFx(ctx, f) {
+  const s = FXS[f.n];
+  if (!s) return;
+  const kk = clamp(f.t / f.dur, 0, 1);
+  const span = Math.max(1, f.f1 - f.f0);
+  let fi = Math.floor(kk * span);
+  fi = f.loop ? fi % span : clamp(fi, 0, span - 1);
+  fi += f.f0;
+  const alpha = f.a * (f.fade > 0 ? Math.pow(1 - kk, f.fade) : 1);
+  const size = f.size * (1 + (f.grow || 0) * kk);
+  drawSheet(ctx, f.n, fi, f.x + f.t * f.vx, f.y + f.oy + f.t * f.vy,
+    size, f.sq, f.rot + f.spin * kk, alpha, f.add, f.flip, f.blend);
+}
+
+/* ---------------- light glow (loot / UI) ---------------- */
 const GLOWC = {};
 function glowTex(color) {
   if (GLOWC[color]) return GLOWC[color];
@@ -3924,298 +4049,20 @@ function drawGlow(ctx, x, y, r, color, alpha) {
   ctx.globalAlpha = 1;
 }
 
-function drawV2Fx(ctx, f, k) {
-  if (k < 0) return;
-  const e = easeOut(k), a = 1 - k;
-  ctx.save();
-  ctx.lineCap = 'round';
-  // 지면이 밝은 지역에서도 색이 살도록: 발광은 두꺼운 반투명 겹침으로 (그림자 블러는 느리다)
-  ctx.globalCompositeOperation = 'source-over';
-  switch (f.type) {
-    case 'shade': {
-      const rr = (f.r || 120) * (.65 + e * .45);
-      const gg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rr);
-      gg.addColorStop(0, hexRgba('#0a0812', .5 * a));
-      gg.addColorStop(.55, hexRgba('#0a0812', .26 * a));
-      gg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gg;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, rr, rr * .58, 0, 0, 6.28); ctx.fill();
-      break;
-    }
-    case 'arc': {
-      const rr0 = (f.r || 60) * (f.grow == null ? 1 : 1 + f.grow * k);
-      const A0 = f.a0 == null ? -1.1 : f.a0, A1 = f.a1 == null ? 1.1 : f.a1;
-      const cur = A0 + (A1 - A0) * e;
-      const startA = f.rot ? A0 + f.rot * k : A0;
-      ctx.globalAlpha = a * .28;
-      ctx.strokeStyle = f.color; ctx.lineWidth = (f.w || 6) * 3.4;
-      ctx.beginPath(); ctx.arc(f.x, f.y, rr0, startA, cur); ctx.stroke();
-      ctx.strokeStyle = f.color; ctx.lineWidth = (f.w || 6) * 1.35;
-      ctx.globalAlpha = a * (f.alpha == null ? .95 : f.alpha);
-      ctx.beginPath(); ctx.arc(f.x, f.y, rr0, startA, cur); ctx.stroke();
-      ctx.globalAlpha = a * .8; ctx.lineWidth = Math.max(2, (f.w || 6) * .32);
-      ctx.strokeStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, rr0, Math.max(startA, cur - .3), cur);
-      ctx.stroke();
-      break;
-    }
-    case 'streak': {
-      ctx.globalAlpha = a * .85;
-      ctx.strokeStyle = f.color; ctx.lineWidth = f.w || 5;
-      const g2 = ctx.createLinearGradient(f.x, f.y, f.x2, f.y2);
-      g2.addColorStop(0, hexRgba(f.color, 0)); g2.addColorStop(.55, f.color); g2.addColorStop(1, '#fff');
-      ctx.strokeStyle = g2;
-      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2); ctx.stroke();
-      break;
-    }
-    case 'petals': {
-      const n = f.count || 10;
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * 6.283 + (f.seed || 0);
-        const d = (f.r || 70) * e * (0.5 + (i % 3) * .25);
-        ctx.globalAlpha = a * .9;
-        ctx.fillStyle = i % 2 ? f.color : '#fff0f6';
-        ctx.save();
-        ctx.translate(f.x + Math.cos(ang) * d, f.y + Math.sin(ang) * d * .7);
-        ctx.rotate(ang + k * 2.2);
-        ctx.beginPath(); ctx.ellipse(0, 0, 4.6, 2.4, 0, 0, 6.283); ctx.fill();
-        ctx.restore();
-      }
-      break;
-    }
-    case 'spark': {
-      const n = f.count || 12;
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * 6.283 + (f.seed || 0);
-        const d = (f.r || 60) * e;
-        const px2 = f.x + Math.cos(ang) * d, py2 = f.y + Math.sin(ang) * d * .75 + e * e * (f.drop || 0);
-        ctx.globalAlpha = a * .3;
-        ctx.fillStyle = f.color;
-        ctx.beginPath(); ctx.arc(px2, py2, (f.sz || 2.4) * 3.2, 0, 6.283); ctx.fill();
-        ctx.globalAlpha = a;
-        ctx.beginPath(); ctx.arc(px2, py2, (f.sz || 2.4) * 1.3, 0, 6.283); ctx.fill();
-      }
-      break;
-    }
-    case 'pulse': {
-      const rr = (f.r || 90) * (0.25 + e * .95);
-      ctx.globalAlpha = a * .3;
-      ctx.strokeStyle = f.color; ctx.lineWidth = (f.w || 3) * 3.2;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, rr, rr * .52, 0, 0, 6.283); ctx.stroke();
-      ctx.globalAlpha = a * .9;
-      ctx.strokeStyle = f.color; ctx.lineWidth = f.w || 3;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, rr, rr * .52, 0, 0, 6.283); ctx.stroke();
-      ctx.globalAlpha = a * .5; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, rr * 1.35, rr * .7, 0, 0, 6.283); ctx.stroke();
-      if (f.hex) {
-        ctx.beginPath();
-        for (let i = 0; i <= 6; i++) {
-          const ang = (i / 6) * 6.283 + (f.rot || 0);
-          const px = f.x + Math.cos(ang) * rr * .9, py = f.y + Math.sin(ang) * rr * .5;
-          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-        }
-        ctx.stroke();
-      }
-      break;
-    }
-    case 'dome': {
-      ctx.globalAlpha = a * .28;
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, (f.r || 46), (f.r || 46) * 1.15, 0, Math.PI, 6.283); ctx.fill();
-      ctx.globalAlpha = a * .85; ctx.strokeStyle = f.color; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r || 46, (f.r || 46) * 1.15, 0, Math.PI, 6.283); ctx.stroke();
-      for (let i = 1; i <= 3; i++) {
-        ctx.globalAlpha = a * .35;
-        ctx.beginPath(); ctx.ellipse(f.x, f.y, (f.r || 46) * i / 3.2, (f.r || 46) * 1.15 * i / 3.2, 0, Math.PI, 6.283); ctx.stroke();
-      }
-      break;
-    }
-    case 'pillar': {
-      const h = f.h || 150, w = f.r || 22;
-      const g2 = ctx.createLinearGradient(f.x, f.y - h, f.x, f.y);
-      g2.addColorStop(0, 'rgba(255,255,255,0)');
-      g2.addColorStop(.35, hexRgba(f.color, .55));
-      g2.addColorStop(1, hexRgba(f.color, .95));
-      ctx.globalAlpha = a * .8;
-      ctx.fillStyle = g2;
-      ctx.beginPath();
-      ctx.moveTo(f.x - w * .5, f.y); ctx.lineTo(f.x - w * .18, f.y - h);
-      ctx.lineTo(f.x + w * .18, f.y - h); ctx.lineTo(f.x + w * .5, f.y);
-      ctx.closePath(); ctx.fill();
-      drawGlow(ctx, f.x, f.y - h * .3, w * 2.6, f.color, a * .5);
-      break;
-    }
-    case 'talisman': {
-      const t2 = clamp(k * 1.4, 0, 1);
-      const px = f.x + (f.tx - f.x) * easeOut(t2), py = f.y + (f.ty - f.y) * easeOut(t2) - Math.sin(t2 * Math.PI) * 24;
-      ctx.globalAlpha = k > .82 ? (1 - k) / .18 : 1;
-      ctx.save();
-      ctx.translate(px, py); ctx.rotate((f.rot || 0) + t2 * 5);
-      ctx.fillStyle = '#f6ecd2'; ctx.fillRect(-5, -9, 10, 18);
-      ctx.fillStyle = '#b23a2e'; ctx.fillRect(-5, -9, 10, 3);
-      ctx.fillStyle = '#3a2a1a'; ctx.font = '7px serif'; ctx.textAlign = 'center';
-      ctx.fillText(f.glyph || '符', 0, 4);
-      ctx.restore();
-      break;
-    }
-    case 'bolt2': {
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = f.color; ctx.lineWidth = f.w || 3.2;
-      ctx.beginPath();
-      const n = 5;
-      let lx = f.x, ly = f.y;
-      ctx.moveTo(lx, ly);
-      const sd = f.seed || 0;
-      for (let i = 1; i <= n; i++) {
-        const t2 = i / n;
-        const nx = f.x + (f.x2 - f.x) * t2 + (i < n ? Math.sin(t2 * 9 + sd) * 16 : 0);
-        const ny = f.y + (f.y2 - f.y) * t2 + (i < n ? Math.cos(t2 * 7 + sd) * 10 : 0);
-        ctx.lineTo(nx, ny); lx = nx; ly = ny;
-      }
-      ctx.stroke();
-      ctx.globalAlpha = a * .55; ctx.lineWidth = (f.w || 3.2) * 2.6; ctx.strokeStyle = hexRgba(f.color, .45);
-      ctx.stroke();
-      break;
-    }
-    case 'mask': {
-      ctx.globalAlpha = a;
-      ctx.save();
-      ctx.translate(f.x, f.y - e * 10); ctx.rotate(Math.sin(k * 6) * .2);
-      ctx.scale(.7 + e * .5, .7 + e * .5);
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.ellipse(0, 0, 15, 19, 0, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#1a1010';
-      ctx.beginPath(); ctx.ellipse(-5, -3, 3, 2, 0, 0, 6.283); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(5, -3, 3, 2, 0, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#b23a2e';
-      ctx.beginPath(); ctx.ellipse(0, 6, 5, 2.4, 0, 0, 6.283); ctx.fill();
-      ctx.restore();
-      break;
-    }
-    case 'cloud': {
-      for (let i = 0; i < (f.count || 5); i++) {
-        const ang = (i / (f.count || 5)) * 6.283 + (f.seed || 0);
-        const d = (f.r || 40) * e;
-        drawGlow(ctx, f.x + Math.cos(ang) * d, f.y + Math.sin(ang) * d * .6 - e * 12, 22 + i * 2, f.color, a * .55);
-      }
-      break;
-    }
-    case 'cracks': {
-      const n = f.count || 7;
-      ctx.globalAlpha = a * .9;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 2.4;
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * 6.283 + (f.seed || 0);
-        let px = f.x, py = f.y, r0 = 8;
-        ctx.beginPath(); ctx.moveTo(px, py);
-        for (let s = 0; s < 4; s++) {
-          r0 += (f.r || 80) / 5;
-          px = f.x + Math.cos(ang) * r0 * (.7 + e * .5) + rnd(-5, 5);
-          py = f.y + Math.sin(ang) * r0 * .5 * (.7 + e * .5) + rnd(-3, 3);
-          ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      }
-      break;
-    }
-    case 'arrows': {
-      const n = f.count || 12;
-      for (let i = 0; i < n; i++) {
-        const ang = (i * 2.39996) + (f.seed || 0);
-        const d = (f.r || 150) * Math.sqrt((i + .5) / n);
-        const px = f.x + Math.cos(ang) * d, py = f.y + Math.sin(ang) * d * .55;
-        const fall = 1 - clamp((k - i * .02) * 3, 0, 1);
-        const len = 58 * fall + 4;
-        ctx.globalAlpha = a * .95;
-        const lg = ctx.createLinearGradient(px, py - len, px, py);
-        lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, f.color); lg.addColorStop(1, '#ffffff');
-        ctx.strokeStyle = lg; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(px, py - len); ctx.lineTo(px, py); ctx.stroke();
-        ctx.globalAlpha = a * .8; ctx.strokeStyle = f.color; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(px - 4, py - len * .78); ctx.lineTo(px, py - len * .92); ctx.lineTo(px + 4, py - len * .78); ctx.stroke();
-        if (fall < .25) {
-          ctx.globalAlpha = a * .5;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.ellipse(px, py, 7, 2.4, 0, 0, 6.28); ctx.fill();
-        }
-      }
-      break;
-    }
-    case 'eye': {
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = f.color; ctx.lineWidth = 2.6;
-      const rr = (f.r || 44) * (.6 + e * .45);
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, rr, rr * .48, 0, Math.PI, 6.283); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(f.x, f.y, rr, rr * .48, 0, 0, Math.PI); ctx.stroke();
-      ctx.globalAlpha = a * .8;
-      ctx.beginPath(); ctx.arc(f.x, f.y, rr * .26, 0, 6.283); ctx.stroke();
-      drawGlow(ctx, f.x, f.y, rr * .7, f.color, a * .45);
-      break;
-    }
-    case 'bell': {
-      for (let i = 0; i < 3; i++) {
-        const kk = clamp(k * 1.3 - i * .18, 0, 1);
-        if (kk <= 0) continue;
-        ctx.globalAlpha = (1 - kk) * .8;
-        ctx.strokeStyle = f.color; ctx.lineWidth = 2.2;
-        const rr = (f.r || 60) * (0.2 + kk);
-        ctx.beginPath(); ctx.ellipse(f.x, f.y, rr, rr * .55, 0, 0, 6.283); ctx.stroke();
-      }
-      ctx.globalAlpha = a;
-      ctx.fillStyle = f.color;
-      ctx.font = 'bold 11px Hahmlet, serif'; ctx.textAlign = 'center';
-      for (let i = 0; i < 3; i++) {
-        const ang = (i / 3) * 6.283 + 1;
-        ctx.fillText('♪', f.x + Math.cos(ang) * (20 + e * 30), f.y - 20 - e * 26 + Math.sin(ang) * 10);
-      }
-      break;
-    }
-    case 'runes': {
-      const n = f.nodes || 5;
-      ctx.globalAlpha = a * .9;
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * 6.283 + (f.rot || 0) + k * 1.2;
-        const d = (f.r || 110) * .8;
-        const px = f.x + Math.cos(ang) * d, py = f.y + Math.sin(ang) * d * .55;
-        const col = (f.colors && f.colors[i]) || f.color;
-        drawGlow(ctx, px, py, 16, col, a * .8);
-        ctx.fillStyle = col; ctx.globalAlpha = a;
-        ctx.beginPath(); ctx.arc(px, py, 3.4, 0, 6.283); ctx.fill();
-        ctx.globalAlpha = a * .5;
-        ctx.strokeStyle = col; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.ellipse(f.x, f.y, d, d * .55, 0, 0, 6.283); ctx.stroke();
-        ctx.globalAlpha = a * .9;
-      }
-      break;
-    }
-    case 'slashBig': {
-      ctx.globalAlpha = a * .3;
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.ang || 0);
-      const len = (f.len || 90) * (0.6 + e * .5);
-      ctx.strokeStyle = f.color; ctx.lineWidth = (f.w || 14) * 3;
-      ctx.beginPath(); ctx.moveTo(-len * .3, 0); ctx.quadraticCurveTo(len * .4, -len * (f.curve || .22), len, 0); ctx.stroke();
-      ctx.globalAlpha = a * .95;
-      const g2 = ctx.createLinearGradient(0, 0, len, 0);
-      g2.addColorStop(0, hexRgba(f.color, .1)); g2.addColorStop(.6, f.color); g2.addColorStop(1, '#fff');
-      ctx.strokeStyle = g2;
-      ctx.lineWidth = (f.w || 14) * (1 - k * .5);
-      ctx.beginPath(); ctx.moveTo(-len * .3, 0); ctx.quadraticCurveTo(len * .4, -len * (f.curve || .22), len, 0); ctx.stroke();
-      break;
-    }
-    case 'totem': {
-      const yy = f.y - e * 30;
-      drawGlow(ctx, f.x, yy - 20, 30, f.color, a * .6);
-      ctx.globalAlpha = a;
-      ctx.fillStyle = f.color;
-      ctx.font = 'bold 20px Hahmlet, serif'; ctx.textAlign = 'center';
-      ctx.fillText(f.glyph || '神', f.x, yy);
-      break;
-    }
-    default: break;
-  }
-  ctx.restore();
+/* ---------------- ground sigils (zone · telegraph) ---------------- */
+function drawZoneFx(ctx, f) {
+  const s = FXS.magic_circle;
+  const fi = Math.floor((G.tt * 7) % s.n);
+  const pulse = .40 + Math.sin(G.tt * 4) * .07;
+  drawSheet(ctx, 'magic_circle', fi, f.x, f.y, f.r * 2.2, .5, 0, pulse, true, 1);
+  drawSheet(ctx, 'magic_circle', (fi * 3) % s.n, f.x, f.y, f.r * 1.35, .5, 0, pulse * .7, true, 1);
+}
+function drawTelegraphFx(ctx, f) {
+  const k = clamp(f.t / f.dur, 0, 1);
+  const fl = .30 + .22 * Math.abs(Math.sin(f.t * 9));
+  drawSheet(ctx, 'shadow', Math.floor((G.tt * 12) % FXS.shadow.n), f.x, f.y, f.r * 2.3, .5, 0, fl, true, 1);
+  drawSheet(ctx, 'magic_circle', Math.floor((G.tt * 9) % FXS.magic_circle.n), f.x, f.y,
+    f.r * (2.0 + k * .3), .5, 0, .55, true, 1);
 }
 
 /* ---------------- skill name callout (canvas, follows the hero) ---------------- */
@@ -4273,184 +4120,204 @@ function drawCallout(ctx) {
 }
 
 /* ---------------- per-skill visual effect ---------------- */
+/* 24개 절기 — 전부 스프라이트시트 프레임 재생으로 그린다 */
 function skillVfx(sk, o) {
-  const p = o.p, tx = o.tx, ty = o.ty, col = sk.color || '#ffd27a', dir = p.dir;
-  const sx = p.x, sy = p.y - 14;
+  const p = o.p, tx = o.tx, ty = o.ty;
+  const sx = p.x, sy = p.y;
   const r = sk.radius || 90;
+  const aim = aimRot(sx, sy - 20, tx, ty - 20);
   switch (sk.id) {
-    case 'geommu': { // 검무 연격 — three sweeping sword arcs
-      v2('streak', { x: sx, y: sy, x2: tx, y2: ty - 10, color: col, w: 7, dur: .18 });
-      for (let i = 0; i < 3; i++) v2('arc', { x: tx, y: ty - 16, r: 42 + i * 12, a0: -1.3 + i * .4, a1: 1.5 + i * .4, rot: 2.5, color: col, w: 7 - i, dur: .34, delay: i * .07, grow: .18 });
-      v2('petals', { x: tx, y: ty - 10, r: 56, color: '#ffd27a', count: 8, dur: .5, delay: .1 });
+    case 'geommu': { // 검무 연격 — 파고들어 세 번 벤다
+      sfx('slash', { x: tx, y: ty - 26, size: 145, rot: -.95, dur: .34 });
+      sfx('slash_double', { x: tx, y: ty - 26, size: 158, rot: .45, delay: .08, dur: .34 });
+      sfx('slash_fire', { x: tx, y: ty - 24, size: 126, rot: -.2, delay: .16, dur: .34, a: .9 });
+      sfx('light', { x: tx, y: ty - 20, size: 118, sq: .9, delay: .1, a: .55 });
+      sfx('hit', { x: tx, y: ty - 26, size: 66, delay: .1, dur: .3 });
       break;
     }
-    case 'maehwa': { // 매화 검기 — plum petals
-      for (let k = 0; k < (sk.count || 3); k++) {
-        const a = Math.atan2(ty - sy, tx - sx) + (k - 1) * .4;
-        v2('petals', { x: sx + Math.cos(a) * 24, y: sy + Math.sin(a) * 24, r: 30, color: '#ff9ab0', count: 6, dur: .4, delay: k * .05 });
+    case 'maehwa': { // 매화 검기 — 매화 꽃잎이 세 갈래로
+      const n = sk.count || 3;
+      for (let k = 0; k < n; k++) {
+        const a = aim + (k - (n - 1) / 2) * .3;
+        sfx('petals', {
+          x: sx + Math.cos(a) * 40, y: sy - 20 + Math.sin(a) * 40, size: 72,
+          vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, delay: k * .05, dur: .45, fade: 1, a: .95
+        });
       }
-      v2('cloud', { x: tx, y: ty - 20, r: 60, color: '#ff9ab0', count: 5, dur: .7, delay: .18 });
+      sfx('petals', { x: tx, y: ty - 24, size: 150, delay: .18, dur: .7, a: .9 });
+      sfx('slash', { x: tx, y: ty - 24, size: 96, delay: .2, rot: aim, a: .6 });
       break;
     }
-    case 'hwarangdo': { // 화랑도 — golden banner rings
-      v2('pulse', { x: sx, y: sy + 20, r: 90, color: col, w: 3, dur: .7 });
-      v2('pillar', { x: sx, y: sy + 24, h: 130, r: 30, color: col, dur: .8 });
-      for (let i = 0; i < 7; i++) v2('spark', { x: sx, y: sy + 10, r: 40 + i * 5, color: i % 2 ? '#fff2c8' : col, count: 4, dur: .7, delay: i * .04, drop: -30 });
+    case 'hwarangdo': { // 화랑도 — 금빛 기둥과 휘장
+      sfx('pillar_gold', { x: sx, y: sy - 6, size: 96, sq: 1.7, dur: .9, a: .9 });
+      sfx('light', { x: sx, y: sy - 24, size: 150, sq: .85, dur: .8, a: .8 });
+      sfx('shockwave', { x: sx, y: sy, size: 210, a: .85 });
+      sfx('petals', { x: sx, y: sy - 30, size: 130, delay: .1, dur: .8, a: .5 });
       break;
     }
-    case 'baegun': { // 백운 검진 — cloud sword formation
-      v2('shade', { x: tx, y: ty, r: r * 1.15, dur: .6 });
-      v2('pulse', { x: tx, y: ty, r: r, color: '#e8f0ff', w: 3, dur: .55 });
-      for (let i = 0; i < 4; i++) v2('arc', { x: tx, y: ty - 22, r: r * (.55 + i * .13), a0: i * 1.6, a1: i * 1.6 + 2.4, color: i % 2 ? '#68a8ff' : '#e8f4ff', w: 10, dur: .5, delay: i * .06, rot: 2.2, grow: .25 });
-      for (let i = 0; i < 6; i++) v2('cloud', { x: tx + rnd(-r * .5, r * .5), y: ty + rnd(-r * .25, r * .25), r: 34, color: '#9ac6ff', count: 3, dur: .65, delay: i * .05 });
+    case 'baegun': { // 백운 검진 — 칼바람 소용돌이
+      sfx('wind', { x: tx, y: ty - 18, size: r * 2.1, dur: .75, a: .8 });
+      sfx('slash_double', { x: tx, y: ty - 26, size: r * 1.15, rot: -.5, dur: .42 });
+      sfx('slash_double', { x: tx, y: ty - 22, size: r * 1.0, rot: .9, delay: .1, dur: .42 });
+      sfx('slash_ice', { x: tx, y: ty - 28, size: r * .95, rot: 2.4, delay: .18, dur: .4, a: .8 });
+      sfx('fog', { x: tx, y: ty - 12, size: r * 1.4, delay: .05, dur: .9, a: .35 });
       break;
     }
-    case 'ssireum': { // 씨름 메치기 — grab and slam
-      v2('arc', { x: tx, y: ty - 20, r: 34, a0: -2.4, a1: -.4, color: col, w: 5, dur: .26 });
-      v2('arc', { x: tx, y: ty - 20, r: 34, a0: 1.4, a1: 2.6, color: col, w: 5, dur: .26, delay: .06 });
-      v2('pulse', { x: tx, y: ty, r: r, color: '#ffcf8a', w: 4, dur: .55, delay: .12, hex: 1 });
-      v2('cracks', { x: tx, y: ty, r: r * .7, color: '#c8a06a', count: 6, dur: .6, delay: .14 });
-      v2('spark', { x: tx, y: ty - 8, r: 30, color: '#fff0c0', count: 12, dur: .5, delay: .12, drop: 30 });
+    case 'ssireum': { // 씨름 메치기 — 붙잡아 내리찍는다
+      sfx('wind', { x: tx, y: ty - 26, size: 90, dur: .3, a: .7 });
+      sfx('shockwave', { x: tx, y: ty, size: r * 2.0, delay: .12 });
+      sfx('hit', { x: tx, y: ty - 18, size: 80, delay: .12, dur: .32 });
+      sfx('smoke', { x: tx, y: ty - 8, size: 110, delay: .14, dur: .7, a: .5 });
       break;
     }
-    case 'cheolpye': { // 철퇴 강타 — hammer shockwave
-      v2('shade', { x: tx, y: ty, r: r * 1.1, dur: .6 });
-      v2('pulse', { x: tx, y: ty, r: r * 1.05, color: '#e0a06a', w: 6, dur: .55 });
-      v2('cracks', { x: tx, y: ty, r: r * .85, color: '#d8a070', count: 9, dur: .7, seed: 1 });
-      v2('spark', { x: tx, y: ty, r: r * .55, color: '#ffd0a0', count: 16, dur: .6, drop: 40 });
-      v2('cloud', { x: tx, y: ty, r: r * .6, color: '#b89a72', count: 6, dur: .8 });
+    case 'cheolpye': { // 철퇴 강타 — 땅을 내리쳐
+      sfx('shockwave', { x: tx, y: ty, size: r * 1.9, dur: .5 });
+      sfx('explosion', { x: tx, y: ty - 14, size: 120, delay: .04, dur: .5 });
+      sfx('hit', { x: tx, y: ty - 12, size: 96, delay: .06, dur: .38 });
+      sfx('smoke', { x: tx, y: ty - 6, size: r * 1.1, delay: .1, dur: .8, a: .55 });
       break;
     }
-    case 'bangpae': { // 방패의 벽 — shield dome
-      v2('dome', { x: sx, y: sy + 26, r: 48, color: col, dur: .85 });
-      v2('pulse', { x: sx, y: sy + 26, r: 70, color: '#bfe8dc', w: 2, dur: .7, hex: 1 });
-      v2('spark', { x: sx, y: sy + 20, r: 46, color: '#d8fff0', count: 10, dur: .6 });
+    case 'bangpae': { // 방패의 벽
+      sfx('shield', { x: sx, y: sy - 30, size: 150, sq: 1.15, dur: .9 });
+      sfx('light', { x: sx, y: sy - 30, size: 160, sq: .9, delay: .06, dur: .8, a: .55 });
+      sfx('shockwave', { x: sx, y: sy, size: 190, delay: .05, a: .6 });
       break;
     }
-    case 'manin': { // 만인지력 — command shout
-      for (let i = 0; i < 3; i++) v2('pulse', { x: sx, y: sy + 22, r: r * (.5 + i * .25), color: col, w: 4 - i, dur: .8, delay: i * .1, hex: 1, rot: i });
-      v2('totem', { x: sx, y: sy - 10, glyph: '萬', color: '#ffcf8a', dur: .7 });
-      v2('spark', { x: sx, y: sy + 10, r: 40, color: '#ffe0b0', count: 14, dur: .7, drop: -20 });
+    case 'manin': { // 만인지력 — 외침
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.5, dur: .55 });
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.1, delay: .12, dur: .55, a: .7 });
+      sfx('wind', { x: sx, y: sy - 24, size: r * 1.3, delay: .04, dur: .5, a: .7 });
+      sfx('pillar_gold', { x: sx, y: sy - 6, size: 86, sq: 1.5, dur: .7, a: .8 });
       break;
     }
-    case 'pyeonjeon': { // 편전 저격 — piercing shot
-      v2('streak', { x: sx, y: sy - 6, x2: tx, y2: ty - 22, color: '#e8f4ff', w: 4, dur: .26 });
-      v2('spark', { x: tx, y: ty - 24, r: 22, color: '#cfe3ff', count: 10, dur: .4, delay: .1, sz: 2 });
-      v2('arc', { x: sx, y: sy, r: 26, a0: -1.2, a1: 1.2, color: '#cfe3ff', w: 3, dur: .22 });
+    case 'pyeonjeon': { // 편전 저격 — 꿰뚫는 한 발
+      sfx('wind', { x: sx + Math.cos(aim) * 26, y: sy - 22 + Math.sin(aim) * 26, size: 80, rot: aim, dur: .24, a: .75 });
+      sfx('arrow', { x: sx + Math.cos(aim) * 40, y: sy - 22 + Math.sin(aim) * 40, size: 54, rot: aim, dur: .3, add: false });
+      sfx('hit', { x: tx, y: ty - 24, size: 78, delay: .06, dur: .34 });
+      sfx('slash', { x: tx, y: ty - 24, size: 86, rot: aim, delay: .04, dur: .26, a: .7 });
       break;
     }
-    case 'yeonsa': { // 각궁 연사 — fan of arrows
-      const base = Math.atan2(ty - sy, tx - sx);
-      for (let i = 0; i < 7; i++) {
-        const a = base + (i - 3) * .16;
-        v2('streak', { x: sx, y: sy, x2: sx + Math.cos(a) * 220, y2: sy + Math.sin(a) * 220, color: '#ffd9a0', w: 2.6, dur: .22, delay: i * .02 });
-      }
-      v2('spark', { x: sx, y: sy, r: 26, color: '#fff0c8', count: 8, dur: .35 });
-      break;
-    }
-    case 'mae': { // 매의 눈 — hawk eye
-      v2('eye', { x: sx, y: sy - 14, r: 48, color: '#7fd0ff', dur: .8 });
-      v2('spark', { x: sx, y: sy - 12, r: 30, color: '#d8f4ff', count: 8, dur: .6 });
-      v2('pulse', { x: sx, y: sy + 22, r: 64, color: '#a8e0ff', w: 2, dur: .6 });
-      break;
-    }
-    case 'sanseong': { // 산성비 — arrow rain
-      v2('shade', { x: tx, y: ty, r: r * 1.1, dur: 1.2 });
-      v2('pulse', { x: tx, y: ty, r: r, color: '#7fb4ff', w: 3.5, dur: 1.4 });
-      v2('arrows', { x: tx, y: ty, r: r, color: '#7fb4ff', count: 18, dur: .9, seed: .7 });
-      v2('arrows', { x: tx, y: ty, r: r * .95, color: '#e8f4ff', count: 12, dur: .9, delay: .3, seed: 2.1 });
-      break;
-    }
-    case 'jakdu': { // 작두굿 — healing rite
-      v2('pulse', { x: sx, y: sy + 24, r: 110, color: '#9fe0b0', w: 3, dur: .9 });
-      for (let i = 0; i < 6; i++) v2('spark', { x: sx + rnd(-50, 50), y: sy + 20, r: 20, color: '#bff0c8', count: 4, dur: .9, delay: i * .06, drop: -40 });
-      v2('totem', { x: sx, y: sy - 16, glyph: '藥', color: '#9fe0b0', dur: .8 });
-      break;
-    }
-    case 'bangul': { // 방울 흔들기 — bell shake
-      v2('bell', { x: sx, y: sy + 20, r: 100, color: '#ffe0a0', dur: .9 });
-      v2('pulse', { x: sx, y: sy + 22, r: 94, color: '#ffe0a0', w: 3, dur: .8 });
-      break;
-    }
-    case 'sinnae': { // 신내림 — spirit descent
-      v2('pillar', { x: sx, y: sy + 24, h: 200, r: 46, color: '#d8b4ff', dur: 1 });
-      v2('mask', { x: sx, y: sy - 40, color: '#e0c0ff', dur: .9 });
-      v2('pulse', { x: sx, y: sy + 24, r: 120, color: '#d8b4ff', w: 3, dur: .9 });
-      for (let i = 0; i < 5; i++) v2('spark', { x: sx + rnd(-40, 40), y: sy, r: 26, color: '#e8d0ff', count: 3, dur: .8, delay: i * .07, drop: -50 });
-      break;
-    }
-    case 'ssingim': { // 씻김무 — washing rite
-      v2('shade', { x: sx, y: sy + 20, r: r * .9, dur: .9 });
-      for (let i = 0; i < 3; i++) v2('pulse', { x: sx, y: sy + 22, r: r * (.5 + i * .3), color: i % 2 ? '#d8f0c0' : '#ffffff', w: 3 - i, dur: .9, delay: i * .12 });
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * 6.283;
-        v2('petals', { x: sx + Math.cos(a) * 60, y: sy + 10 + Math.sin(a) * 30, r: 26, color: '#e8f8d8', count: 4, dur: .8, delay: i * .04 });
+    case 'yeonsa': { // 각궁 연사 — 일곱 발
+      sfx('arrow3', { x: sx + Math.cos(aim) * 34, y: sy - 22 + Math.sin(aim) * 34, size: 100, rot: aim, dur: .22, add: false, f0: 0, f1: 8 });
+      sfx('wind', { x: sx + Math.cos(aim) * 30, y: sy - 22 + Math.sin(aim) * 30, size: 96, rot: aim, dur: .26, a: .7 });
+      for (let i = 0; i < 3; i++) {
+        sfx('hit', {
+          x: sx + Math.cos(aim) * (110 + i * 62), y: sy - 22 + Math.sin(aim) * (110 + i * 62),
+          size: 44, delay: .05 + i * .04, dur: .26, a: .7
+        });
       }
       break;
     }
-    case 'bu': { // 부적 폭 — talisman burst
+    case 'mae': { // 매의 눈
+      sfx('mana_spiral', { x: sx, y: sy - 34, size: 104, dur: .8 });
+      sfx('magic_circle', { x: sx, y: sy, size: 190, dur: .9, a: .55, spin: 1.2 });
+      sfx('light', { x: sx, y: sy - 30, size: 130, sq: .9, delay: .08, dur: .7, a: .6 });
+      break;
+    }
+    case 'sanseong': { // 산성비 — 화살이 쏟아진다
+      sfx('storm', { x: tx, y: ty - 170, size: r * 1.9, dur: .8, a: .9, blend: 'multiply' });
+      sfx('storm', { x: tx, y: ty - 170, size: r * 1.9, dur: .8, a: .35 });
+      sfx('shadow', { x: tx, y: ty, size: r * 1.5, sq: .5, dur: 1.2, a: .5, add: false });
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * 6.283 + .4;
+        const d = r * .8 * Math.sqrt((i + .6) / 9);
+        sfx('arrow', {
+          x: tx + Math.cos(a) * d, y: ty + Math.sin(a) * d * .5,
+          size: 62, rot: 1.32, vx: 0, vy: -640, delay: i * .07, dur: .5
+        });
+      }
+      sfx('hit', { x: tx, y: ty, size: r * 1.1, delay: .45, dur: .5, a: .7 });
+      break;
+    }
+    case 'jakdu': { // 작두굿 — 치유
+      sfx('heal', { x: sx, y: sy - 26, size: r * .55, dur: 1.0 });
+      sfx('light', { x: sx, y: sy - 20, size: r * .75, sq: .9, dur: .9, a: .7 });
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.3, a: .8 });
+      break;
+    }
+    case 'bangul': { // 방울 흔들기
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.4, dur: .7 });
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.1, delay: .16, dur: .7, a: .8 });
+      sfx('light', { x: sx, y: sy - 24, size: 150, sq: .9, delay: .1, dur: .8, a: .8 });
+      sfx('heal', { x: sx, y: sy - 20, size: 120, delay: .2, dur: .8, a: .6 });
+      break;
+    }
+    case 'sinnae': { // 신내림 — 신이 내려온다
+      sfx('pillar', { x: sx, y: sy - 8, size: 104, sq: 1.9, dur: 1.0, a: .95 });
+      sfx('magic_circle', { x: sx, y: sy, size: 260, dur: 1.0, a: .6, spin: -1.4 });
+      sfx('shadow', { x: sx, y: sy - 40, size: 190, delay: .06, dur: .9, a: .7 });
+      sfx('bolt', { x: sx, y: sy - 90, size: 150, delay: .1, dur: .5, a: .5 });
+      break;
+    }
+    case 'ssingim': { // 씻김무 — 씻어낸다
+      sfx('light', { x: sx, y: sy - 20, size: r * 1.7, sq: .8, dur: 1.0 });
+      sfx('heal', { x: sx, y: sy - 30, size: r * .8, delay: .1, dur: 1.0, a: .8 });
+      sfx('leaves', { x: sx, y: sy - 16, size: r * 1.4, delay: .06, dur: 1.0, a: .7 });
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.5, delay: .05, dur: .8, a: .7 });
+      break;
+    }
+    case 'bu': { // 부적 폭 — 부적이 날아가 터진다
+      sfx('fireball', { x: sx + Math.cos(aim) * 30, y: sy - 20 + Math.sin(aim) * 30, size: 50, rot: aim, vx: Math.cos(aim) * 250, vy: Math.sin(aim) * 250, dur: .28 });
+      sfx('explosion', { x: tx, y: ty - 16, size: r * .95, delay: .2, dur: .5, a: .9 });
+      sfx('hit', { x: tx, y: ty - 16, size: r * .8, delay: .22, dur: .4 });
+      sfx('smoke', { x: tx, y: ty - 8, size: r * .9, delay: .24, dur: .8, a: .5 });
+      break;
+    }
+    case 'ohaeng': { // 오행진 — 다섯 기운이 도는 진
+      sfx('magic_circle', { x: tx, y: ty, size: r * 2.2, dur: 1.2, a: .85, spin: 2.2, add: false });
+      const el = ['fireball', 'ice_shatter', 'leaves', 'bolt', 'light'];
       for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * 6.283 + .3;
-        v2('talisman', { x: sx, y: sy, tx: tx + Math.cos(a) * 46, ty: ty - 16 + Math.sin(a) * 30, glyph: '火', rot: a, dur: .42 });
-        v2('spark', { x: tx + Math.cos(a) * 46, y: ty - 16 + Math.sin(a) * 30, r: 26, color: '#ffb060', count: 8, dur: .5, delay: .24, drop: 24 });
+        const a = (i / 5) * 6.283 - 1.2;
+        sfx(el[i], {
+          x: tx + Math.cos(a) * r * .55, y: ty + Math.sin(a) * r * .3,
+          size: r * .42, delay: i * .1, dur: .8, a: .8
+        });
       }
-      v2('pulse', { x: tx, y: ty, r: r, color: '#ffb060', w: 4, dur: .5, delay: .22 });
+      sfx('shockwave', { x: tx, y: ty, size: r * 1.8, delay: .1, dur: .8, a: .6 });
       break;
     }
-    case 'ohaeng': { // 오행진 — five elements formation
-      v2('runes', { x: tx, y: ty, r: r, color: '#a0d0ff', nodes: 5, dur: 1.2, colors: ['#8fd08a', '#ff9a5a', '#e8c56a', '#cfe3ff', '#7fc0e0'] });
-      v2('pulse', { x: tx, y: ty, r: r, color: '#a0d0ff', w: 2, dur: 1.1, hex: 1 });
-      for (let i = 0; i < 5; i++) v2('spark', { x: tx, y: ty, r: r * .8, color: ['#8fd08a', '#ff9a5a', '#e8c56a', '#cfe3ff', '#7fc0e0'][i], count: 4, dur: 1, delay: i * .1 });
+    case 'gyeol': { // 결계
+      sfx('shield', { x: sx, y: sy - 30, size: 168, sq: 1.2, dur: 1.2 });
+      sfx('magic_circle', { x: sx, y: sy, size: 200, dur: 1.1, a: .6, spin: 1.6 });
+      sfx('light', { x: sx, y: sy - 34, size: 150, sq: .9, delay: .1, dur: 1.0, a: .45 });
       break;
     }
-    case 'gyeol': { // 결계 — barrier
-      v2('dome', { x: sx, y: sy + 26, r: 62, color: col, dur: 1.1 });
-      v2('runes', { x: sx, y: sy + 24, r: 62, color: '#a8e0ff', nodes: 6, dur: 1, rot: .4 });
+    case 'cheondung': { // 천둥부적 — 번개가 연쇄한다
+      sfx('storm', { x: tx, y: ty - 160, size: 230, dur: .6, a: .95, blend: 'multiply' });
+      sfx('storm', { x: tx, y: ty - 160, size: 230, dur: .6, a: .3 });
+      sfx('bolt_sky', { x: tx, y: ty - 30, size: 190, delay: .12, dur: .5 });
+      sfx('explosion', { x: tx, y: ty - 14, size: 110, delay: .3, dur: .4, a: .8 });
+      sfx('hit', { x: tx, y: ty - 16, size: 82, delay: .3, dur: .35 });
       break;
     }
-    case 'cheondung': { // 천둥부적 — thunder talisman chain
-      v2('shade', { x: tx, y: ty, r: 130, dur: .7 });
-      v2('talisman', { x: sx, y: sy, tx: tx, ty: ty - 20, glyph: '雷', rot: 0, dur: .3 });
-      for (let i = 0; i < 5; i++) {
-        const ang = -1.4 + i * .65;
-        v2('bolt2', { x: tx, y: ty - 30, x2: tx + Math.cos(ang) * 60, y2: ty + 20 + Math.sin(ang) * 30, color: '#c8b0ff', w: 2.6, dur: .3, delay: .18 + i * .04, seed: i });
-      }
-      v2('spark', { x: tx, y: ty - 24, r: 34, color: '#e0d0ff', count: 12, dur: .5, delay: .2 });
+    case 'talchum': { // 탈춤 분신
+      sfx('shadow', { x: sx, y: sy - 20, size: 170, dur: .8, a: .9 });
+      sfx('smoke', { x: sx, y: sy - 16, size: 130, delay: .04, dur: .6, a: .55 });
+      sfx('magic_circle', { x: sx, y: sy, size: 170, delay: .06, dur: .8, a: .5, spin: 2 });
       break;
     }
-    case 'talchum': { // 탈춤 분신 — mask clone
-      for (let i = 0; i < 3; i++) v2('mask', { x: sx + (i - 1) * 34, y: sy - 26 - i * 6, color: col, dur: .8, delay: i * .07 });
-      v2('pulse', { x: sx, y: sy + 22, r: 70, color: '#c8a0ff', w: 3, dur: .7 });
-      v2('spark', { x: sx, y: sy, r: 34, color: '#e0c8ff', count: 10, dur: .6 });
+    case 'ssang': { // 쌍단검 연격
+      sfx('slash_shadow', { x: tx, y: ty - 24, size: 118, rot: -.6, dur: .3 });
+      sfx('slash', { x: tx, y: ty - 24, size: 108, rot: .75, delay: .09, dur: .3 });
+      sfx('hit', { x: tx, y: ty - 22, size: 66, delay: .1, dur: .28 });
       break;
     }
-    case 'ssang': { // 쌍단검 연격 — twin daggers
-      v2('streak', { x: sx, y: sy, x2: tx, y2: ty - 6, color: '#ff9ad0', w: 5, dur: .16 });
-      v2('slashBig', { x: tx, y: ty - 18, ang: -.6, len: 78, w: 12, color: '#ff9ad0', dur: .28 });
-      v2('slashBig', { x: tx, y: ty - 18, ang: .75, len: 78, w: 10, color: '#ffd0e8', dur: .28, delay: .09 });
-      v2('spark', { x: tx, y: ty - 16, r: 30, color: '#ffc8e8', count: 10, dur: .4, delay: .1 });
+    case 'pyodok': { // 표독
+      sfx('poison', { x: sx, y: sy - 20, size: r * 1.1, dur: .9 });
+      sfx('smoke', { x: sx, y: sy - 10, size: r * .9, delay: .06, dur: .9, a: .45 });
+      sfx('shockwave', { x: sx, y: sy, size: r * 1.6, a: .55 });
       break;
     }
-    case 'pyodok': { // 표독 — poison
-      v2('pulse', { x: sx, y: sy + 22, r: r, color: '#a0e070', w: 3, dur: .8 });
-      for (let i = 0; i < 7; i++) v2('spark', { x: sx + rnd(-r * .6, r * .6), y: sy + rnd(-10, 14), r: 16, color: i % 2 ? '#a0e070' : '#c8f090', count: 4, dur: .9, delay: i * .06, drop: -26 });
-      v2('totem', { x: sx, y: sy - 18, glyph: '毒', color: '#a0e070', dur: .7 });
-      break;
-    }
-    case 'geurimja': { // 그림자 습격 — shadow ambush
-      v2('shade', { x: tx, y: ty, r: r * 1.1, dur: .6 });
-      v2('slashBig', { x: tx, y: ty - 20, ang: -.35, len: 120, w: 18, color: '#b090ff', dur: .4, curve: .12 });
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * 6.283;
-        v2('streak', { x: tx + Math.cos(a) * 70, y: ty + Math.sin(a) * 40, x2: tx, y2: ty - 12, color: '#6a48a0', w: 3, dur: .35, delay: i * .02 });
-      }
-      v2('pulse', { x: tx, y: ty, r: r, color: '#b090ff', w: 4, dur: .55, hex: 1 });
-      v2('spark', { x: tx, y: ty - 16, r: 36, color: '#d0b8ff', count: 14, dur: .6, delay: .1 });
+    case 'geurimja': { // 그림자 습격
+      sfx('shadow', { x: tx, y: ty - 18, size: r * 1.5, dur: .7, a: .95 });
+      sfx('slash_shadow', { x: tx, y: ty - 26, size: r * 1.15, rot: -.35, delay: .08, dur: .38 });
+      sfx('slash_shadow', { x: tx, y: ty - 22, size: r * .95, rot: 1.4, delay: .16, dur: .36, a: .8 });
+      sfx('shockwave', { x: tx, y: ty, size: r * 1.7, delay: .1, dur: .5, a: .7 });
       break;
     }
     default: {
-      v2('pulse', { x: tx, y: ty, r: Math.max(50, r * .7), color: col, w: 3, dur: .5 });
-      v2('spark', { x: tx, y: ty - 12, r: 30, color: col, count: 8, dur: .45 });
+      sfx('shockwave', { x: tx, y: ty, size: Math.max(120, r * 1.4) });
+      sfx('hit', { x: tx, y: ty - 14, size: 70, dur: .3 });
     }
   }
   return true;
@@ -4665,11 +4532,20 @@ function itemTipHTML(it, ctx) {
       '<button data-act="iforge" data-key="' + CHAR_SEL.key + '">강화</button>' +
       '<button class="danger" data-act="sell" data-uid="' + it.uid + '">판매 ' + won(itemValue(it)) + '</button>';
   }
+  const mythList = R.cls === 'r3' ? MYTHIC_FLAVOR[it.slot] : null;
+  let myth = '';
+  if (mythList) {
+    const key = String(it.uid == null ? it.ilvl || 0 : it.uid);
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) & 0x7fffffff;
+    myth = mythList[h % mythList.length];
+  }
   const cmpName = cur && cur.uid !== it.uid ? '착용 중: ' + esc(itemLabel(cur)) : (ctx === 'bag' ? '이 부위는 비어 있다' : '');
   return '<div class="itip"><div class="nm ' + R.cls + '">' + esc(itemLabel(it)) + '</div>' +
     '<div class="sub">' + R.k + ' · ' + slotName(it) + ' · Lv.' + it.ilvl + '</div>' +
     '<div class="base">' + (it.base.atk ? '공격력 ' : '방어력 ') + baseVal + baseDiff + '</div>' +
     '<div class="aff">' + (aff || '<div style="color:#8a7857">추가 속성 없음</div>') + '</div>' +
+    (myth ? '<div class="myth">' + esc(myth) + '</div>' : '') +
     '<div class="acts">' + acts + '</div>' +
     (cmpName ? '<div class="emptyhint">' + cmpName + '</div>' : '') + '</div>';
 }

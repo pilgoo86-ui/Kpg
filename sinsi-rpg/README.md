@@ -3,6 +3,8 @@
 ## 파일
 - `index.html` — 게임 전체(단일 파일, 외부 요청 0). UI·전투·마을·모달·미니게임이 모두 들어 있다.
 - `sprites/*.png` — 실제 2D 비트맵 투명 PNG 27장. 로비/도감은 `<img>`, 전투는 `ctx.drawImage`(imageSmoothingEnabled=false).
+- `fx/*.png` — 스킬·전투 이펙트용 스프라이트시트 34장(가로 스트립, 프레임 정사각형). 전부 CC0 공개 에셋을 가공한 것 — 출처는 `CREDITS.md`.
+- `fx/manifest.json` — 시트별 프레임 수·크기·원본 코드(다시 만들 때 쓰는 대장, 페이지는 읽지 않는다).
 
 ## v2 (2026-12-18) 추가
 ### 1) 자연스러운 이동 모션
@@ -13,9 +15,22 @@
 
 ### 2) 스킬 이름에 맞춘 이펙트
 - `skillVfx()`가 24개 직업 스킬 id별로 전용 연출을 만든다: 검무 연격(3연 검강), 매화 검기(매화잎), 화랑도(금빛 기둥), 백운 검진(구름 검진), 씨름 메치기(붙잡기+지진), 철퇴 강타(균열), 방패의 벽(돔), 만인지력(지휘 파동), 편전 저격(관통 광선), 각궁 연사(7발 부채), 매의 눈(안광), 산성비(화살비), 작두굿(치유 기운), 방울 흔들기(방울 파동), 신내림(강림 기둥+탈), 씻김무(물결+꽃잎), 부적 폭(부적 5장+화염), 오행진(오행 노드 회전), 결계(결계 돔), 천둥부적(번개 연쇄), 탈춤 분신(탈 3개), 쌍단검 연격(교차 참격), 표독(독기), 그림자 습격(그림자 손아귀+대형 참격).
-- 이펙트는 `G.fx`에 `v2:true`로 들어가 `drawV2Fx()`가 그린다(밝은 지면에서도 보이도록 두꺼운 반투명 겹침 발광 사용, 그림자 블러는 쓰지 않음 → 60fps 유지).
+- 이펙트는 `G.fx`에 `{type:'spr', n:시트이름}`으로 들어가 `drawSprFx()`가 `ctx.drawImage(sheet, fx, 0, fw, fh, …)`로 프레임을 재생한다. 회전·확대·가로/세로 비율(지면 원근은 sq 0.5)·알파·가산 합성(`lighter`)을 프레임마다 적용한다.
 - 스킬명 콜아웃: 쿨 13초 이상은 크게, 9초 이상은 작게. 캔버스에 영웅 머리 위로 떠오르며 그려져 HUD와 겹치지 않는다. 보스 패턴(원한의 탄막·분노의 돌진·망자의 소환·원혼의 장판)도 작게 표시.
 - 영력(MP) 자원 추가: 스킬 사용 시 소모, 초당 회복. HUD 체력바 아래 파란 게이지.
+
+## v3 (2026-12-18) — 스킬 이펙트를 스프라이트시트로 전면 교체
+- 도형(호·원·선·다각형)으로 그리던 스킬·전투 이펙트를 **전부 실제 애니메이션 스프라이트시트 재생**으로 바꿨다. `drawV2Fx()`의 arc/pulse/spark/pillar/dome/totem 등 20여 종 도형 그리기와 `ringFx`/`swingFx`/`deathFx`/`boltFx`의 도형 구현을 없앴다.
+- 새 엔진: `FXS`(시트 대장) + `sfx(name, {x,y,size,rot,flip,sq,a,add,dur,delay,vx,vy,f0,f1,loop,spin,grow,fade})` + `drawSprFx()`/`drawSheet()`. 한 스킬을 여러 시트의 조합(검격+충격+연기)으로 연출하고, `delay`로 순차 재생한다.
+- 24개 절기 전부 새 연출: 검무 연격(3연 검격+금빛), 매화 검기(꽃잎 3갈래 비행), 화랑도(금빛 기둥), 백운 검진(칼바람 회오리+겹호), 씨름 메치기(지진+연기), 철퇴 강타(충격파+폭발), 방패의 벽(실드 파형), 만인지력(충격파 중첩), 편전 저격(관통 화살), 각궁 연사(3발 시트+명중), 매의 눈(마력 나선+마법진), 산성비(낡은 구름+화살 낙하), 작두굿(치유 광), 방울 흔들기(황금 파동), 신내림(마력 기둥+마법진+번개), 씻김무(빛 정화+꽃잎), 부적 폭(불덩이→폭발), 오행진(회전 마법진+오행 5색), 결계(실드+마법진), 천둥부적(구름+낙뢰+연쇄 번개), 탈춤 분신(그림자 소용돌이), 쌍단검 연격(교차 참격), 표독(독구름), 그림자 습격(그림자 수렴+암격).
+- 일반 공격·동료 공격은 검격 시트, 피격은 불똥 시트, 사망은 연기+불똥, 회피 잔상은 안개 시트.
+- **투사체가 보이게 됐다**: 지금까지 `G.projs`는 충돌 판정만 있고 그리지 않았다. 이제 화살은 `fx/arrow`, 적의 탄은 `fx/fireball` 시트가 속도 방향으로 회전해 날아간다.
+- 보스 장판·오행진 바닥은 마법진 시트를 지면 원근(sq 0.5)으로 깔고 회전, 보스 예고 원은 그림자 시트로 깔아 위험을 알린다. 버프 오라·보스 오라는 마법진/그림자 시트.
+- 발밑 먼지(`G.parts`)는 도형 대신 안개 시트를 아주 작게 깔아 그린다(지역별 색 대신 지역별 밀도 유지).
+- **도사·자객 스프라이트 교체**: 《그믐야행》에서 가져와 화풍이 달랐던 두 직업을 새로 그려 화랑·장사·신궁·무당과 같은 화풍(반실사 무협 일러스트, 176px 높이, 투명 PNG)으로 맞췄다. 배경은 마젠타 크로마키로 뽑고 실루엣 테두리의 번짐을 지웠다(`tools/new_heroes.py`).
+- **이야기 텍스트**: 6개 땅에 `lore`·`night`, 6원혼에 `epithet`(별칭), 6신수에 `lore`, 6직업에 `motto`, 신화 등급 장비에 `MYTHIC_FLAVOR`(부위별 2종)를 넣었다. 땅 목록·도감(원혼·신수)·직업 선택 카드·아이템 툴팁에 표시된다. 초안은 NVIDIA NIM LLM(`poolside/laguna-xs-2.1`, `stepfun-ai/step-5-preview`)에게 뽑아 게임 문체에 맞게 다시 썼다.
+- 성능: 시트 34장 합계 **0.66MB**, 프레임당 `drawImage` 1회. 18마리 몹+스킬 연사에서 55.8fps(같은 조건의 교체 전 버전 45.9fps), 일반 전투 59fps.
+- 검증 훅 추가: `__SN.fx()`(시트 로드 상태), `__SN.fxlive()`(현재 재생 중인 이펙트), `__SN.fxcount()`.
 
 ### 3) 디아블로2식 스탯·장비·인벤토리
 - `openCharacter(tab)` → 전체 화면 시트. 필드 HUD의 `장` 버튼, 마을의 `캐릭터`·`가방` 카드로 연다. 키보드 `C`/`B`.
@@ -51,6 +66,9 @@ visibilitychange·pagehide·레벨업·구매·지역 이동·보스 클리어·
 
 ## 테스트 훅
 `window.__SN` — `ready() scene() state() dom() dbg() sprites() draws() start(cls,gender,name) enter(mode,region) night(v) boss() killBoss() tactic(t) attack() skill(i) spawnNear(id,stun) spawnAt(id,dx,dy,stun) mobList() hitTest() skillTest(i) resetCds() god(v) auto(v) speed(n) forge() food(i) wrestle.open/jump/press termNext() regionUnlocked(i) modal.open/close exit() save() load() quiet(v)` +
-v2: `char(tab) closeChar() tab(t) select(uid) selectSlot(key) derived() attrs() addStat(k,n) autoStats() resetStats() setLevel(n) giveItem(slot,rar,ilvl) fillBag(n) bagList() equip(uid,key) unequip(key) gear() sell(uid) junk() autoEquip() dropLoot(kind,dist) lootList() autoLoot(v) motion() callout() skillInfo() mp() fxCount() craft(slot) craftCost() pause(v)`
+v2: `char(tab) closeChar() tab(t) select(uid) selectSlot(key) derived() attrs() addStat(k,n) autoStats() resetStats() setLevel(n) giveItem(slot,rar,ilvl) fillBag(n) bagList() equip(uid,key) unequip(key) gear() sell(uid) junk() autoEquip() dropLoot(kind,dist) lootList() autoLoot(v) motion() callout() skillInfo() mp() fxCount() craft(slot) craftCost() pause(v)` +
+v3: `fx()`(시트 34장 로드 상태) `fxlive()`(재생 중인 이펙트) `fxcount()`
+
+이펙트 에셋 출처·라이선스·가공 방법: `CREDITS.md` (open-RPGFXS · CC0 1.0).
 
 검증 스크립트: `tools/sinsi_verify.py`, 스크린샷: `tools/sinsi_final_shots.py` (LD_LIBRARY_PATH=/workspace/tmp/sysroot 필요).
