@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#1b1440</color>
+    <color name="colorPrimaryDark">#07060f</color>
+    <color name="colorAccent">#f2c96b</color>
+    <color name="appBackground">#07060f</color>
+    <color name="ic_launcher_background">#100c24</color>
+</resources>

@@ -1,0 +1,13 @@
+{
+  "appId": "com.pilgoo.geumeumyahaeng",
+  "appName": "그믐야행",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#07060f",
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
