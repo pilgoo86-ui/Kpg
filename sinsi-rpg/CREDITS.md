@@ -2,9 +2,11 @@
 
 《신시: 천부의 시대》의 스킬·전투 이펙트는 아래 공개 에셋의 스프라이트시트를 잘라 `fx/*.png`로 다시 묶어 재생한다.
 
-두 저장소 모두 **CC0 1.0 (퍼블릭 도메인)** 이라 상업적 사용·수정·재배포가 자유롭고 출처 표기는 의무가 아니다. 여기에는 예의상 남긴다.
+에셋은 **CC0 1.0(퍼블릭 도메인)** 이라 상업적 사용·수정·재배포가 자유롭고 출처 표기는 의무가 아니다. 여기에는 예의상 남긴다.
 
-## 1. open-RPGFXS — CC0 1.0
+직업 스프라이트(`sprites/hero_dosa.png`, `hero_jagaek.png`)는 이 저장소의 것이 아니라 게임용으로 새로 생성한 그림이다(2026-12-18).
+
+## 에셋: open-RPGFXS — CC0 1.0
 
 - 저장소: https://github.com/vetyj2/open-RPGFXS
 - 라이선스: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
