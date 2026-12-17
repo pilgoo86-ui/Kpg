@@ -1162,8 +1162,21 @@ var FXDEF={
   magicteal:{f:'fx_magicteal.png',n:24,c:8},
   void:{f:'fx_void.png',n:22,c:8},
   orb:{f:'fx_orb.png',n:22,c:8},
-  hit:{f:'fx_hit.png',n:21,c:8}
+  hit:{f:'fx_hit.png',n:21,c:8},
+  /* 혼불 — 야행꾼 7인 각자의 영혼불 (sprites/fx_honbul_*.png) */
+  honbul_seolhwa:{f:'fx_honbul_seolhwa.png',n:24,c:8},
+  honbul_miho:{f:'fx_honbul_miho.png',n:20,c:8},
+  honbul_muyeong:{f:'fx_honbul_muyeong.png',n:18,c:8},
+  honbul_dueok:{f:'fx_honbul_dueok.png',n:22,c:8},
+  honbul_bari:{f:'fx_honbul_bari.png',n:18,c:8},
+  honbul_cheoyong:{f:'fx_honbul_cheoyong.png',n:16,c:8},
+  honbul_cheongnang:{f:'fx_honbul_cheongnang.png',n:26,c:8}
 };
+/* 혼불 시트 키 = 지금 고른 야행꾼 */
+function honbulKey(){
+  var id=(G&&G.char&&G.char.id)||'seolhwa';
+  return FXIM['honbul_'+id]?'honbul_'+id:'honbul_seolhwa';
+}
 var FXIM={},FX_STAT={total:0,loaded:0,failed:[]};
 function preloadFx(){
   Object.keys(FXDEF).forEach(function(k){
@@ -4335,16 +4348,19 @@ function render(dt){
   var sp0=sxy(G.player.x,G.player.y),rwp=16*Z/1.9;
   ctx.beginPath();ctx.moveTo(sp0.x+rwp,sp0.y);ctx.ellipse(sp0.x,sp0.y,rwp,rwp*.4,0,0,TAU);ctx.fill();
   ctx.restore();
+  /* 혼불 — 한 번에 모아 그린다 (합성 모드·투명도를 한 번만 바꿔 물량이 많아도 프레임 유지) */
+  drawHonbulPicks();
   /* 본체 */
   for(i=0;i<list.length;i++){
     var it2=list[i];
-    if(it2.kind==='pick')drawPick(it2.o);
+    if(it2.kind==='pick'){if(it2.o.type!=='xp')drawPick(it2.o);}
     else if(it2.kind==='tower')drawTower(it2.o);
     else if(it2.kind==='player')drawPlayerChar();
     else if(it2.kind==='enemy')drawEnemy(it2.o);
     else if(it2.kind==='prop')drawProp(it2.o);
     else drawBoss(it2.o);
   }
+  drawHonbul();
   drawAreas();
   drawShots();
   drawOrbs();
@@ -4597,6 +4613,18 @@ function drawPlayerChar(){
     fxAt('ward',s.x,s.y-6*Z,(38+10*(1-G.bar.fired))*Z,1-G.bar.fired,{a:G.bar.fired*.55});
   }
 }
+/* 야행꾼의 혼불 — 캐릭터마다 다른 영혼불이 어깨 옆을 천천히 돈다 */
+function drawHonbul(){
+  var p=G.player;if(!p)return;
+  var hb=honbulKey();if(!fxReady(hb))return;
+  var t=G.t,base=sxy(p.x,p.y),rad=20*Z,sz=13*Z;
+  for(var i=2;i>=0;i--){
+    var a=t*1.05-i*.2;
+    var wx=base.x+Math.cos(a)*rad;
+    var wy=base.y-17*Z+Math.sin(a*1.7)*3.2*Z+Math.sin(t*2.6-i*1.1)*1.1*Z;
+    fxAt(hb,wx,wy,sz*(i===0?1:.8-.13*i),t*.55-i*.045,{loop:true,a:i===0?.75:.24-.08*i});
+  }
+}
 function drawEnemy(e){
   var s=sxy(e.x,e.y);
   var sp=monSprite(e);
@@ -4693,14 +4721,7 @@ function drawTower(tw){
 function drawPick(q){
   var s=sxy(q.x,q.y),bob=Math.sin(G.t*3+q.seed)*2*Z*.5;
   if(q.type==='xp'){
-    ctx.save();ctx.globalAlpha=.9;
-    ctx.fillStyle='#4fe0c4';
-    ctx.beginPath();
-    var r=(q.val>=40?7.4:q.val>=15?6:q.val>=5?5:3.4)*Z*.6;
-    ctx.moveTo(s.x,s.y-r+bob);ctx.lineTo(s.x+r*.7,s.y+bob);ctx.lineTo(s.x,s.y+r+bob);ctx.lineTo(s.x-r*.7,s.y+bob);
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle='#b6fff0';ctx.fillRect(s.x-1,s.y-r*.4+bob,2,2);
-    ctx.restore();
+    /* 혼불은 drawHonbulPicks 가 한 번에 그린다 */
   } else if(q.type==='coin'){
     var rr=4*Z*.6;
     ctx.fillStyle='#b98f36';ctx.beginPath();ctx.arc(s.x,s.y+bob,rr,0,TAU);ctx.fill();
@@ -4719,6 +4740,30 @@ function drawPick(q){
     ctx.drawImage(glowTex(q.rare?'#ff8b96':'#f2c96b'),s.x-20,s.y-24,40,40);
     ctx.restore();
   }
+}
+/* 혼불 픽업 — 야행꾼마다 다른 영혼불 시트를 모아서 한 번에 그린다.
+   합성 모드·투명도를 한 번만 바꾸므로 물량이 많아도 프레임을 지킨다. */
+function drawHonbulPicks(){
+  var n=G.picks.length;if(!n)return;
+  var hb=honbulKey(),r=FXIM[hb];
+  if(!r||!r.ok||!(r.w>0))return;
+  var cols=r.cols,frames=r.frames,rows=Math.ceil(frames/cols);
+  var cw=r.w/cols,ch=r.h/rows;
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.96;
+  for(var i=0;i<n;i++){
+    var q=G.picks[i];
+    if(q.type!=='xp')continue;
+    var s=sxy(q.x,q.y);
+    var bob=Math.sin(G.t*3+q.seed)*Z;
+    var sz=(q.val>=40?7.4:q.val>=15?6:q.val>=5?5:3.4)*Z*2.3;
+    var u=(G.t*.5+q.seed*.11)%1;if(u<0)u+=1;
+    var idx=Math.floor(u*frames);if(idx>frames-1)idx=frames-1;
+    ctx.drawImage(r.im,(idx%cols)*cw,Math.floor(idx/cols)*ch,cw,ch,
+      s.x-sz*.5,s.y-sz*.6+bob,sz,sz);
+  }
+  ctx.restore();
 }
 function drawAreas(){
   var i;
@@ -5897,7 +5942,7 @@ window.__GH={
   },
   layers:function(o){G.noFog=!!o.noFog;G.noLight=!!o.noLight;return {fog:!!G.noFog,light:!!G.noLight};},
   fxList:function(){return G.fx.map(function(f){return f.type+':'+(f.r?Math.round(f.r):0)+':'+(f.max?Math.round(f.max):0);});},
-  clearFx:function(){G.fx=[];G.parts=[];G.texts=[];G.bar.cool=9;return true;},
+  clearFx:function(){G.fx=[];G.parts=[];G.texts=[];G.bar.cool=9;G.bar.fired=0;G.bar.charge=0;G.skillCast=0;return true;},
   fxSheets:function(){
     var out={total:FX_STAT.total,loaded:FX_STAT.loaded,failed:FX_STAT.failed,sheets:[]};
     Object.keys(FXDEF).forEach(function(k){
@@ -5908,7 +5953,20 @@ window.__GH={
     return out;
   },
   fxDemo:function(k,x,y,size,t){fxAt(k,sxy(x||G.player.x,y||G.player.y),(size||80)*Z,t==null?0.5:t,{a:1});return true;},
-  fxProbe:function(type,max,life,col){
+  honbul:function(){
+    var k=honbulKey(),r=FXIM[k]||{},xp=0;
+    for(var i=0;i<G.picks.length;i++)if(G.picks[i].type==='xp')xp++;
+    return {char:G.char&&G.char.id,key:k,file:FXDEF[k]?FXDEF[k].f:'',frames:FXDEF[k]?FXDEF[k].n:0,
+      ok:!!(r.ok&&r.w>0),sheetW:r.w||0,sheetH:r.h||0,xpPicks:xp,picks:G.picks.length};
+  },
+  pickFlood:function(n){
+    n=n||120;
+    for(var i=0;i<n;i++){
+      var a=i/n*TAU*3.3,r=52+(i%7)*16;
+      dropPickup(G.player.x+Math.cos(a)*r,G.player.y+Math.sin(a)*r,'xp',i%7===0?15:1);
+    }
+    return G.picks.length;
+  },  fxProbe:function(type,max,life,col){
     G.fx=[{type:type,x:G.player.x,y:G.player.y,r:max||60,max:max||60,life:life||.5,maxLife:1,col:col||'#f2c96b'}];
     G.parts=[];G.texts=[];
     return true;
@@ -5986,6 +6044,7 @@ window.__GH={
     g.drawImage(sp.cv,0,0,out.width,out.height);
     return out.toDataURL('image/png');
   },
+  pauseGame:function(v){G.paused=v!==false;return G.paused;},
   hideHud:function(v){document.querySelectorAll('.bhud,.bhud-mid,.bhud-boss,.bbot,.bbot-right,.barrierhint').forEach(function(e){e.style.visibility=v?'hidden':'';});},
   autoPick:function(){return autoPick();}
 };

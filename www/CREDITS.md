@@ -40,6 +40,23 @@
 | sprites/fx_ward.png | ORFX-07-003-03 | 보호 · 다중 실드 파동 | 30 → 13 | -100° |
 | sprites/fx_wind.png | ORFX-06-001-03 | 바람 · 접선 탈락 뒤 작은 수렴 나선 | 14 → 9 | - |
 
+## 혼불 — 야행꾼 7인 전용 (sprites/fx_honbul_*.png)
+
+원본은 같은 open-RPGFXS(CC0 1.0) 시트이며, 야행꾼마다 다른 원본 애니메이션을 골라
+3색 램프(어두운 테두리 → 몸통색 → 심지)로 다시 칠하고, 작은 픽업에서도 혼불로 읽히도록
+부드러운 글로우를 프레임에 구워 넣었습니다. 64px 셀 · 8열 · pingpong(왕복) 또는 loop.
+가공 스크립트: tools/gy_pack_honbul.py
+
+| 게임 파일 | 야행꾼 | 원본 코드 | 원본 이름 | 원본 프레임 → 사용 | 팔레트 |
+|---|---|---|---|---|---|
+| sprites/fx_honbul_seolhwa.png | 설화 | ORFX-04-008-01 | 이그나이트 · 고열형 | 49 → 24 | 금빛 #e8b44a |
+| sprites/fx_honbul_miho.png | 미호 | ORFX-04-001-03 | 파이어볼 · ABCDF · 강도 보완 | 52 → 20 | 자홍 #ff64c8 |
+| sprites/fx_honbul_muyeong.png | 무영 | ORFX-09-001-03 | 그림자 · 안쪽 수렴 | 48 → 18 | 남보라 #5a6cff |
+| sprites/fx_honbul_dueok.png | 두억 | ORFX-07-007-00 | 불 보호 · 시작 보존 | 30 → 22 | 진홍·호박 #ff5a2a |
+| sprites/fx_honbul_bari.png | 바리 | ORFX-09-008-00 | 마력 흡수 · 마나 수렴 원형 | 48 → 18 | 옥색 #3fe0c8 |
+| sprites/fx_honbul_cheoyong.png | 처용 | ORFX-06-001-03 | 바람 · 접선 탈락 뒤 작은 수렴 나선 | 14 → 16 | 에메랄드 #46d98a |
+| sprites/fx_honbul_cheongnang.png | 청낭 | ORFX-07-010-00 | 그림자 보호 · 시작 보존 | 30 → 26 | 전기 파랑·금 #5ec8ff |
+
 ## 그 밖
 - BGM·효과음: Web Audio API로 실시간 합성 (외부 음원 없음)
 - 폰트: 시스템 폰트 / Galmuri11, Do Hyeon (앱 런타임 로드)
