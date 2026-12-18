@@ -78,3 +78,30 @@ v5 추가분도 같은 가공 파이프라인(활동 구간 추출 → 정사각
 
 ## 다시 만들기
 `tools/build_fx.py`가 원본 클론(`tmp-assets/rpgfx/`)에서 `fx/*.png`와 `fx/manifest.json`을 다시 만든다.
+
+
+## v100 (2026-12-18) — BGM 4곡 · 월드 소품 아틀라스
+
+### BGM — zuujis-cc0 OpenGameArt Music 미러 (CC0 1.0)
+OpenGameArt에 **CC0 1.0**으로 공개된 곡을 GitHub `zuujis-cc0/opengameart-music-*` 저장소에서 내려받아
+(`https://raw.githubusercontent.com/zuujis-cc0/<repo>/main/<path>`), `ffmpeg`로 **64 kbps 모노 MP3**로 변환하고 끝에 2.2초 페이드아웃을 넣어 1MB 이하로 다듬었다. 원본 곡의 저작권자는 아래 표에 그대로 적었다.
+다시 만들기: `python3 tools/sinsi_v100_assets.py` (원본 사본: `tmp/ogm_bgm/`).
+
+| 게임 파일 | 사용처 | GitHub 저장소 | 곡 제목 | 작가 | 원문 출처 |
+|---|---|---|---|---|---|
+| `bgm/village.mp3` | 두레 마을 · 타이틀 | zuujis-cc0/opengameart-music-39 (`oriental-somber/orientalsomber_0.ogg`) | Oriental Somber | Tozan | https://opengameart.org/content/oriental-somber |
+| `bgm/field.mp3` | 들판 · 백귀야행 | zuujis-cc0/opengameart-music-77 (`asianoriental1/asianoriental1_0.ogg`) | Asianoriental1 | Tozan | https://opengameart.org/content/asianoriental1 |
+| `bgm/boss.mp3` | 원혼 · 보스 러시 · 무간 탑 수호자 | zuujis-cc0/opengameart-music-74 (`great-boss/Great Boss_0.ogg`) | Great Boss | Spring Spring | https://opengameart.org/content/great-boss |
+| `bgm/trial.mp3` | 시왕 시련 · 무간 탑 · 비밀 절기 야행 | zuujis-cc0/opengameart-music-80 (`dark-shrine-loop/qubodup-yd-DarkShrineLoop-OpenGameArt.mp3`) | Dark Shrine Loop | qubodup (yd) | https://opengameart.org/content/dark-shrine-loop |
+
+브라우저 자동재생 제한 때문에 첫 터치(pointerdown/keydown) 뒤 재생을 시작하고, 장면(마을·들판·보스·시련)에 따라 곡이 바뀐다. 효과음은 Web Audio API로 실시간 합성하며 외부 음원이 없다.
+
+### 월드 소품 아틀라스 — `sprites/world_props.png` (5×4칸, 칸 192px, 20종)
+필드의 도형 나무·장승·바위·귀문·신단을 대체하는 비트맵 소품 20종. **외부 에셋을 쓰지 않고 이 게임용으로 새로 그린 일러스트 픽셀 아트**이며, `tools/sinsi_v100_assets.py`(PIL, 2× 슈퍼샘플링 + 외곽선 패스)가 생성한다.
+
+| 칸 | 소품 | 쓰임 |
+|---|---|---|
+| 0–4 | tree_round · tree_pine · tree_blossom · tree_snow · tree_dead | 지역별 수종 (신단수·도깨비 장터 / 여우 고개 / 백두 설원 / 황천) |
+| 5–9 | bamboo · bush · grass · rock1 · rock2 | 대나무 숲 · 관목 · 풀 · 바위 |
+| 10–14 | jangseung · lantern · stall · jar · icepillar | 장승 · 등불 · 좌판 · 깨지는 항아리 · 깨지는 얼음기둥 |
+| 15–19 | shrine · gate · scarecrow · grave · herb | 필드 신단 제단(3초 기도) · 귀문 · 마을 허수아비 · 묘비 · 약초 |
