@@ -139,32 +139,83 @@ canvas{display:block}
 .record-bar .v{font-family:var(--f-arc);font-size:13px;color:var(--gold-l);display:block;margin-top:3px}
 .record-bar .v.small{font-family:var(--f-pixel);font-size:11px;color:var(--paper)}
 
-.sect-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 8px}
+.sect-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
 .sect-head h2{font-family:var(--f-pixel);font-size:11.5px;color:var(--gold);letter-spacing:.16em}
-.sect-head .n{font-family:var(--f-pixel);font-size:9.5px;color:var(--muted2)}
+.sect-head .n{font-family:var(--f-pixel);font-size:9.5px;color:var(--muted2);letter-spacing:.06em}
+.rand-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+  min-height:32px;padding:4px 12px 4px 9px;border-radius:99px;white-space:nowrap;
+  font-family:var(--f-pixel);font-size:10px;letter-spacing:.03em;color:#231704;
+  background:linear-gradient(180deg,#ffe9b0,var(--gold) 52%,#c39435);
+  border:1px solid #fff0c2;transform-origin:50% 50%;
+  box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 6px 14px -6px rgba(232,194,104,.95);
+  transition:transform .1s, filter .15s;
+}
+.rand-btn .die{font-size:13px;line-height:1}
+.rand-btn:active{transform:scale(.94)}
+.rand-btn.re{animation:randShake .42s ease}
+@keyframes randShake{
+  0%{transform:rotate(0) scale(1)}
+  20%{transform:rotate(-8deg) scale(1.06)}
+  45%{transform:rotate(7deg) scale(1.06)}
+  70%{transform:rotate(-4deg) scale(1.02)}
+  100%{transform:rotate(0) scale(1)}
+}
 
 /* character pick grid — 5 x 2, no horizontal scroll */
-.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;padding-top:8px}
 .ccell{
   position:relative;min-width:0;border-radius:12px;padding:5px 2px 4px;
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
   border:1px solid var(--line-soft);
-  transition:border-color .15s, background .15s, transform .12s;
+  transform-origin:50% 58%;
+  transition:border-color .15s, background .15s, transform .15s, box-shadow .18s;
 }
-.ccell img{width:100%;height:auto;display:block;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.ccell img{width:100%;height:auto;display:block;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));transition:filter .15s}
 .ccell .cn{
   display:block;text-align:center;font-family:var(--f-pixel);font-size:10.5px;
   color:var(--muted);margin-top:3px;line-height:1.2;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s;
 }
+.ccell .pickb{display:none}
 .ccell.sel{
-  border-color:var(--gold);
-  background:linear-gradient(180deg,rgba(232,194,104,.20),rgba(232,194,104,.04));
-  box-shadow:0 0 0 1px rgba(232,194,104,.5), 0 6px 18px -8px rgba(232,194,104,.7);
+  z-index:2;border-color:var(--gold-l);
+  background:linear-gradient(180deg,rgba(232,194,104,.36),rgba(232,194,104,.12) 55%,rgba(232,194,104,.04));
+  transform:translateY(-3px) scale(1.07);
+  box-shadow:0 0 0 2px var(--gold), 0 0 14px 2px rgba(255,215,120,.65), 0 10px 20px -6px rgba(232,194,104,.8);
+  animation:pickGlow 1.8s ease-in-out infinite;
 }
-.ccell.sel .cn{color:var(--gold-l)}
+.ccell.sel img{filter:drop-shadow(0 0 7px rgba(255,226,155,.95)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.ccell.sel .cn{color:#fff3cd;font-weight:700;text-shadow:0 0 8px rgba(255,215,120,.7)}
+.ccell.sel .pickb{
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  padding:1px 5px;border-radius:99px;white-space:nowrap;pointer-events:none;
+  font-family:var(--f-pixel);font-size:8px;line-height:1.55;letter-spacing:.01em;
+  color:#231704;background:linear-gradient(180deg,#fff6d6,#ffd876 55%,var(--gold));
+  border:1px solid #fff6d6;box-shadow:0 2px 8px rgba(232,194,104,.9), 0 0 0 1px rgba(42,26,6,.4);
+}
+.ccell.roll{animation:pickRoll .46s ease}
 .ccell:active{transform:scale(.96)}
+.ccell.sel:active{transform:translateY(-3px) scale(1.02)}
 .ccell .lockdot{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+@keyframes pickGlow{
+  0%,100%{box-shadow:0 0 0 2px var(--gold), 0 0 12px 1px rgba(255,215,120,.55), 0 10px 20px -6px rgba(232,194,104,.65)}
+  50%{box-shadow:0 0 0 2px #fff0be, 0 0 22px 5px rgba(255,215,120,.9), 0 10px 22px -4px rgba(232,194,104,.95)}
+}
+@keyframes pickRoll{
+  0%{transform:translateY(-3px) scale(1.07) rotate(0)}
+  30%{transform:translateY(-6px) scale(1.18) rotate(-4deg)}
+  62%{transform:translateY(-3px) scale(1.01) rotate(3deg)}
+  100%{transform:translateY(-3px) scale(1.07) rotate(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ccell.sel{animation:none}
+  .ccell.roll,.rand-btn.re{animation:none}
+}
+/* never keep the selection glow animating while the lobby is hidden (in-game) */
+#scr-lobby:not(.on) .ccell.sel{animation:none}
 
 /* selected character detail */
 .cdetail{
@@ -181,9 +232,17 @@ canvas{display:block}
   width:66px;height:auto;flex:none;image-rendering:pixelated;
   filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));
 }
-.cd-name{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.cd-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .cd-name b{font-family:var(--f-title);font-size:21px;color:var(--paper);letter-spacing:.02em;line-height:1.1}
 .cd-name span{font-family:var(--f-pixel);font-size:9.5px;color:var(--gold-d);letter-spacing:.1em}
+.cd-name .cd-picked{
+  display:inline-flex;align-items:center;gap:3px;font-style:normal;
+  font-family:var(--f-pixel);font-size:9px;letter-spacing:.03em;line-height:1.5;
+  padding:2px 7px;border-radius:99px;color:#231704;white-space:nowrap;
+  background:linear-gradient(180deg,#fff6d6,var(--gold));
+  border:1px solid #fff6d6;box-shadow:0 0 10px rgba(232,194,104,.6);
+}
+.cd-name .cd-picked.rand{background:linear-gradient(180deg,#d9fff4,var(--jade));border-color:#d9fff4;box-shadow:0 0 10px rgba(79,214,176,.6)}
 .cd-role{font-size:11.5px;color:var(--muted);margin-top:2px}
 .cd-tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
 .tg{font-family:var(--f-pixel);font-size:9px;padding:2px 6px;border-radius:99px;
@@ -593,17 +652,17 @@ canvas{display:block}
         </div>
 
         <div class="sect-head">
-          <h2>무사를 고르시오</h2>
-          <span class="n">10인</span>
+          <h2>무사를 고르시오 <span class="n">· 10인</span></h2>
+          <button class="rand-btn" id="btn-random" type="button" aria-label="무사 무작위로 선택"><span class="die" aria-hidden="true">🎲</span> 랜덤 선택</button>
         </div>
-        <div class="cgrid" id="cgrid"></div>
+        <div class="cgrid" id="cgrid" role="group" aria-label="무사 선택"></div>
 
         <div class="cdetail">
           <div class="glow" id="cd-glow"></div>
           <div class="cd-top">
             <img class="cd-spr" id="cd-img" alt="" src="sprites/hero_01_a.png">
             <div style="min-width:0">
-              <div class="cd-name"><b id="cd-name">연화</b><span id="cd-hanja">蓮華</span></div>
+              <div class="cd-name"><b id="cd-name">연화</b><span id="cd-hanja">蓮華</span><em class="cd-picked" id="cd-picked">✓ 선택됨</em></div>
               <div class="cd-role" id="cd-role">퇴마 무녀</div>
               <div class="cd-tags" id="cd-tags"></div>
             </div>
@@ -841,6 +900,52 @@ const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 cv.width = VW * SS; cv.height = VH * SS;
 ctx.imageSmoothingEnabled = false;
+
+/* ── hot-path canvas state helpers ──────────────────────────
+   The play-field is drawn in design units (360x560) scaled by SS.
+   Instead of ctx.save()/translate()/restore() around every bullet
+   or particle, the transform is baked with a single setTransform().
+   Screen-shake is folded in as an offset so absolute draws stay correct.
+   Composite mode / alpha / smoothing are mirrored in JS so we only
+   poke the native context when the value actually changes.            */
+let xfShakeX = 0, xfShakeY = 0;
+let csAlpha = 1, csSmooth = false, csComp = 'source-over';
+function xfReset() { ctx.setTransform(SS, 0, 0, SS, xfShakeX * SS, xfShakeY * SS); }
+function xfAt(x, y, rot) {
+  const ox = (x + xfShakeX) * SS, oy = (y + xfShakeY) * SS;
+  if (rot) {
+    const c = Math.cos(rot) * SS, s = Math.sin(rot) * SS;
+    ctx.setTransform(c, s, -s, c, ox, oy);
+  } else ctx.setTransform(SS, 0, 0, SS, ox, oy);
+}
+function setAlpha(a) { if (csAlpha !== a) { csAlpha = a; ctx.globalAlpha = a; } }
+function setComp(c) { if (csComp !== c) { csComp = c; ctx.globalCompositeOperation = c; } }
+function setSmooth(b) { if (csSmooth !== b) { csSmooth = b; ctx.imageSmoothingEnabled = b; } }
+const EMPTY_OBJ = {};
+
+/* in-place array sweeps (no per-frame .filter() allocations) */
+function sweepDeadSwap(arr, pool, cap) {
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const o = arr[i];
+    if (o.dead) {
+      arr[i] = arr[arr.length - 1]; arr.pop();
+      if (pool && pool.length < cap) pool.push(o);
+    }
+  }
+}
+function sweepLifeSwap(arr, pool, cap) {
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const o = arr[i];
+    if (o.life <= 0) {
+      arr[i] = arr[arr.length - 1]; arr.pop();
+      if (pool && pool.length < cap) pool.push(o);
+    }
+  }
+}
+function recycleArr(arr, pool, cap) {
+  for (let i = 0; i < arr.length; i++) { if (pool.length < cap) pool.push(arr[i]); }
+  arr.length = 0;
+}
 
 const TAU = Math.PI * 2;
 const rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
@@ -1102,18 +1207,25 @@ const STAGES = [
    ─────────────────────────────────────────────────────────── */
 function drawStageBG(idx) {
   const i = Math.max(0, Math.min(STAGES.length - 1, idx | 0));
-  ctx.imageSmoothingEnabled = false;
+  setSmooth(false);
   const sky = BG_IMG.sky, far = BG_IMG.far, near = BG_IMG.near;
   if (sky && sky.naturalWidth) ctx.drawImage(sky, i * 360, 0, 360, 560, 0, 0, 360, 560);
   const offF = ((G.scroll * 14 / 60) % BGW + BGW) % BGW;
   const offN = ((G.scroll * 48 / 60) % BGW + BGW) % BGW;
-  if (far && far.naturalWidth) {
-    ctx.drawImage(far, 0, i * BGH, BGW, BGH, -offF, 0, BGW, BGH);
-    ctx.drawImage(far, 0, i * BGH, BGW, BGH, BGW - offF, 0, BGW, BGH);
-  }
-  if (near && near.naturalWidth) {
-    ctx.drawImage(near, 0, i * BGH, BGW, BGH, -offN, 0, BGW, BGH);
-    ctx.drawImage(near, 0, i * BGH, BGW, BGH, BGW - offN, 0, BGW, BGH);
+  if (far && far.naturalWidth) drawScrollingStrip(far, i * BGH, offF);
+  if (near && near.naturalWidth) drawScrollingStrip(near, i * BGH, offN);
+}
+/* draw only the visible 360-wide window of a 720-wide tiled strip
+   (previously both tiled copies were scaled in full, 2x the pixels) */
+function drawScrollingStrip(im, sy, off) {
+  const W = VW;
+  if (off >= BGW - 0.01) off = 0;
+  if (off + W <= BGW) {
+    ctx.drawImage(im, off, sy, W, BGH, 0, 0, W, VH);
+  } else {
+    const w1 = BGW - off;
+    ctx.drawImage(im, off, sy, w1, BGH, 0, 0, w1, VH);
+    ctx.drawImage(im, 0, sy, W - w1, BGH, w1, 0, W - w1, VH);
   }
 }
 
@@ -1128,6 +1240,18 @@ function initAmbient(st) {
       vy: a.kind === 'snow' ? 16 + rnd(22) : a.kind === 'ember' ? -18 - rnd(26) : 12 + rnd(20),
       s: 1 + rnd(2.4), ph: rnd(TAU), sp: 1 + rnd(2),
     });
+  }
+}
+/* ambient drift is simulation state, so it moves in update() (dt-based) instead of render() */
+function updateAmbient(dt) {
+  if (!ambP.length) return;
+  const sp = dt * (G.speed || 1);
+  for (let i = 0; i < ambP.length; i++) {
+    const p = ambP[i];
+    p.x += p.vx * sp; p.y += p.vy * sp;
+    if (p.x < -10) { p.x = VW + 10; p.y = rnd(VH); }
+    if (p.y > VH + 10) p.y = -10;
+    if (p.y < -10) p.y = VH + 10;
   }
 }
 
@@ -1251,6 +1375,63 @@ function ebulletSpr(kind, color) {
 /* ── particle & text helpers ────────────────────────────── */
 const SPARK = glowDot('#fff6c8', 10);
 const SMOKE = glowDot('#5a4a6a', 16);
+
+/* ── cached full-frame overlays (built once, blitted each frame) ── */
+let VIGNETTE_C = null, HITFLASH_C = null;
+function buildOverlays() {
+  {
+    const m = mk(VW * SS, VH * SS);
+    const x = m.x;
+    x.scale(SS, SS);
+    const vg = x.createRadialGradient(VW / 2, VH * 0.42, VH * 0.36, VW / 2, VH * 0.44, VH * 1.02);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.32)');
+    x.fillStyle = vg; x.fillRect(0, 0, VW, VH);
+    VIGNETTE_C = m.c;
+  }
+  {
+    const m = mk(VW * SS, VH * SS);
+    const x = m.x;
+    x.scale(SS, SS);
+    const g = x.createRadialGradient(VW / 2, VH / 2, VH * .2, VW / 2, VH / 2, VH * .75);
+    g.addColorStop(0, 'transparent'); g.addColorStop(1, 'rgba(220,40,40,.55)');
+    x.fillStyle = g; x.fillRect(0, 0, VW, VH);
+    HITFLASH_C = m.c;
+  }
+}
+
+/* ── pickup sprites (pre-rendered, drawn with a single drawImage) ── */
+const ITEM_SPR = {};
+function buildItemSprites() {
+  const S = 14 * SS;
+  const make = (kind, draw) => {
+    const m = mk(S, S);
+    const x = m.x;
+    x.scale(SS, SS); x.translate(7, 7);
+    draw(x);
+    ITEM_SPR[kind] = m.c;
+  };
+  make('P', x => {
+    x.fillStyle = '#0d3b2e'; x.fillRect(-7, -7, 14, 14);
+    x.fillStyle = '#4fd6b0'; x.fillRect(-5, -5, 10, 10);
+    x.fillStyle = '#062018'; x.font = 'bold 9px Galmuri11, monospace';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P', 0, 1);
+  });
+  make('B', x => {
+    x.fillStyle = '#0b1d33'; x.fillRect(-7, -7, 14, 14);
+    x.fillStyle = '#79b8ff'; x.fillRect(-5, -5, 10, 10);
+    x.fillStyle = '#04121f'; x.font = 'bold 9px Galmuri11, monospace';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('B', 0, 1);
+  });
+  make('gem', x => {
+    x.fillStyle = '#ffd27a';
+    x.beginPath(); x.moveTo(0, -7); x.lineTo(6, 0); x.lineTo(0, 7); x.lineTo(-6, 0); x.closePath(); x.fill();
+    x.fillStyle = '#fff6d0'; x.beginPath(); x.moveTo(0, -4); x.lineTo(3, 0); x.lineTo(0, 3); x.closePath(); x.fill();
+  });
+  make('coin', x => {
+    x.fillStyle = '#c89a3a'; x.beginPath(); x.arc(0, 0, 5, 0, TAU); x.fill();
+    x.fillStyle = '#ffe08a'; x.beginPath(); x.arc(-1, -1, 3, 0, TAU); x.fill();
+  });
+}
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════
@@ -1434,17 +1615,19 @@ const G = {
 function charDef() { return CHARS[G.charIdx]; }
 
 /* ── sprite draw ────────────────────────────────────────── */
-function drawHero(x, y, frame, alpha = 1) {
+function drawHero(x, y, frame, alpha) {
   const ch = charDef();
-  const im = IMG[`hero_${String(ch.spr).padStart(2, '0')}_${frame ? 'b' : 'a'}`];
+  const im = IMG[`hero_${ch._spr2 || (ch._spr2 = String(ch.spr).padStart(2, '0'))}_${frame ? 'b' : 'a'}`];
   if (!im) return;
-  ctx.globalAlpha = alpha;
+  if (alpha == null) alpha = 1;
+  setAlpha(alpha);
   ctx.drawImage(im, x - 30, y - 26, 60, 52);
-  ctx.globalAlpha = 1;
+  setAlpha(1);
 }
-function drawBossSprite(b, alpha = 1) {
+function drawBossSprite(b, alpha) {
   const def = BOSSES[b.idx];
-  ctx.globalAlpha = alpha;
+  if (alpha == null) alpha = 1;
+  setAlpha(alpha);
   if (def.spr > 5) {
     const im = IMG[`boss_${def.spr}`];
     if (im && im.naturalWidth) {
@@ -1456,26 +1639,19 @@ function drawBossSprite(b, alpha = 1) {
     const im = IMG[`boss_${def.spr}_${b.phase}`];
     if (im) ctx.drawImage(im, b.x - def.w / 2, b.y - def.h / 2, def.w, def.h);
   }
-  ctx.globalAlpha = 1;
+  setAlpha(1);
 }
 function drawFoe(f) {
   const im = IMG['foe_' + f.kind];
   if (!im) return;
   const w = f.w, h = f.h;
-  ctx.save();
-  ctx.translate(f.x, f.y);
-  if (f.kind === 4) ctx.rotate(Math.sin(f.t * 6) * 0.12);
-  ctx.globalAlpha = f.flash > 0 ? 1 : .98;
-  ctx.drawImage(im, -w / 2, -h / 2, w, h);
-  if (f.flash > 0) {
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.min(.9, f.flash * 3);
-    ctx.fillStyle = '#fff';
-    ctx.globalAlpha = .0;
-    ctx.globalCompositeOperation = 'source-over';
+  if (f.kind === 4) {
+    xfAt(f.x, f.y, Math.sin(f.t * 6) * 0.12);
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    xfReset();
+  } else {
+    ctx.drawImage(im, f.x - w / 2, f.y - h / 2, w, h);
   }
-  ctx.restore();
-  ctx.globalAlpha = 1;
 }
 
 /* ── player ─────────────────────────────────────────────── */
@@ -1503,6 +1679,8 @@ function startGame(mode) {
   if (mode === 'bossrush') { G.p.lives = 5; G.p.power = Math.max(G.p.power, 2); }
   G.speed = Store.settings.speed;
   G.stage = 0;
+  if (G.eb) recycleArr(G.eb, EB_POOL, EB_POOL_CAP);
+  if (G.fx) recycleArr(G.fx, FX_POOL, FX_POOL_CAP);
   G.pb = []; G.eb = []; G.foes = []; G.items = []; G.fx = []; G.texts = [];
   G.boss = null; G.bossSpawned = false; G.bossWarn = 0; G.bossDefeated = 0;
   G.orbit = []; G.barrier = 0;
@@ -1520,7 +1698,7 @@ function startStage(i) {
   G.stageT = 0; G.t = 0;
   G.boss = null; G.bossSpawned = false; G.bossWarn = 0;
   G.bossDefeated = 0;
-  G.foes.length = 0; G.eb.length = 0; G.items.length = 0;
+  G.foes.length = 0; recycleArr(G.eb, EB_POOL, EB_POOL_CAP); G.items.length = 0;
   if (G.vfx) G.vfx.length = 0; G.callout = null;
   G.waveIdx = 0;
   G.waves = makeWaves(i);
@@ -1612,28 +1790,65 @@ function spawnItem(x, y, kind) {
   G.items.push({ x, y, kind, t: 0, vx: -30, vy: -20 });
 }
 
-function addFx(x, y, n, opt = {}) {
+/* pooled particles — hard cap keeps extreme bursts from flooding the frame */
+const FX_POOL = [];
+const FX_POOL_CAP = 520;
+const FX_CAP = 420;
+function addFx(x, y, n, opt) {
+  opt = opt || EMPTY_OBJ;
+  const arr = G.fx;
+  const room = FX_CAP - arr.length;
+  if (room <= 0) return;
+  if (n > room) n = room;
+  const baseSp = opt.sp || 90, baseLife = opt.life || .5, baseSize = opt.size || 3;
+  const color = opt.color || '#ffd27a';
+  const spr = glowSpr(color);
+  const kind = opt.kind || 'spark';
   for (let i = 0; i < n; i++) {
-    const a = rnd(TAU), sp = (opt.sp || 90) * rnd(1.1, .35);
-    G.fx.push({
-      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      life: (opt.life || .5) * rnd(1.2, .6), max: opt.life || .5,
-      size: (opt.size || 3) * rnd(1.4, .6), color: opt.color || '#ffd27a',
-      kind: opt.kind || 'spark',
-    });
+    const a = Math.random() * TAU, sp = baseSp * rnd(1.1, .35);
+    const p = FX_POOL.length ? FX_POOL.pop() : {};
+    p.x = x; p.y = y; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
+    p.life = baseLife * rnd(1.2, .6); p.max = baseLife;
+    p.size = baseSize * rnd(1.4, .6); p.color = color; p.spr = spr; p.kind = kind;
+    arr.push(p);
   }
 }
 function addText(x, y, txt, color = '#ffe7a9') {
   G.texts.push({ x, y, txt, life: .9, color });
 }
+/* shared option objects for hot particle bursts (no per-hit literals) */
+const SPARK_HIT_OPT = { color: '#fff0c0', sp: 60, life: .2, size: 3 };
+const BARRIER_OPT = { color: '#ffe8a8', sp: 30, life: .3, size: 3 };
+const BEAM_OPT_HWA = { color: '#ff9a4a', sp: 24, life: .4, size: 3.4 };
+const BEAM_OPT_CHEONG = { color: '#8fd8ff', sp: 20, life: .3, size: 2.4 };
+const BEAM_OPT_DOK = { color: '#a8f070', sp: 20, life: .5, size: 3 };
+const BEAM_OPT_SEONG = { color: '#fff3b0', sp: 20, life: .45, size: 2.6 };
+const SPARK_W = { w: 34, life: .22 };
+const SPARK_W_BIG = { w: 64, life: .22 };
+/* hit spark: capped so a bullet storm cannot spawn an unbounded VFX backlog */
+function hitSpark(b) {
+  if (G.vfx.length < 200) fxInst('spark_hit', b.x, b.y, b.kind === 'charge' ? SPARK_W_BIG : SPARK_W);
+  if (G.fx.length < FX_CAP) addFx(b.x, b.y, 2, SPARK_HIT_OPT);
+}
 
 /* ── enemy bullets ──────────────────────────────────────── */
-function eb(x, y, vx, vy, opt = {}) {
-  G.eb.push({
-    x, y, vx, vy, r: opt.r || 4.2, kind: opt.kind || 'orb',
-    color: opt.color || '#ff5a86', t: 0,
-    life: opt.life || 12,
-  });
+/* ── enemy bullets (pooled; sprite + draw size resolved once at spawn) ── */
+const EB_POOL = [];
+const EB_POOL_CAP = 900;
+function eb(x, y, vx, vy, opt) {
+  opt = opt || EMPTY_OBJ;
+  const kind = opt.kind || 'orb';
+  const color = opt.color || '#ff5a86';
+  const b = EB_POOL.length ? EB_POOL.pop() : {};
+  b.x = x; b.y = y; b.vx = vx; b.vy = vy;
+  b.r = opt.r || 4.2; b.kind = kind; b.color = color;
+  b.t = 0; b.life = opt.life || 12; b.dead = false;
+  b.spr = ebulletSpr(kind, color);
+  b.s = kind === 'big' ? 27 : kind === 'rice' ? 21 : 20;
+  b.hs = b.s * 0.5;
+  b.rot = kind === 'needle' ? Math.atan2(vy, vx) : 0;
+  G.eb.push(b);
+  return b;
 }
 function aimAt(x, y, sp) {
   const dx = G.p.x - x, dy = G.p.y - y, d = Math.hypot(dx, dy) || 1;
@@ -1767,7 +1982,7 @@ function useBomb() {
   // clear bullets
   G.eb.forEach(b => { addFx(b.x, b.y, 1, { color: ch.color, sp: 40, life: .35, size: 3 }); });
   const cleared = G.eb.length;
-  G.eb.length = 0;
+  recycleArr(G.eb, EB_POOL, EB_POOL_CAP);
   if (cleared) addScore(cleared * 5);
   // damage
   const dmg = ch.bomb.dmg;
@@ -1793,6 +2008,7 @@ function useBomb() {
 /* ── skill VFX · per-character charge & bomb visuals ────── */
 const GLOW_SPR = {};
 function glowSpr(color, soft) {
+  if (GLOW_SPR[color + (soft ? 's' : '')]) return GLOW_SPR[color + (soft ? 's' : '')];
   color = normHex(color);
   const k = color + (soft ? 's' : '');
   if (GLOW_SPR[k]) return GLOW_SPR[k];
@@ -1807,9 +2023,23 @@ function glowSpr(color, soft) {
   GLOW_SPR[k] = c;
   return c;
 }
+/* cached soft aura sprites (replaces per-frame createRadialGradient fills) */
+const AURA_SPR = {};
+function auraSpr(color, hexAlpha) {
+  color = normHex(color);
+  const k = color + hexAlpha;
+  if (AURA_SPR[k]) return AURA_SPR[k];
+  const S = 128, m = mk(S, S);
+  const g = m.x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, color + hexAlpha);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  m.x.fillStyle = g; m.x.fillRect(0, 0, S, S);
+  AURA_SPR[k] = m.c;
+  return m.c;
+}
 function drawGlow(color, x, y, r, alpha) {
   if (alpha <= 0 || r <= 0) return;
-  ctx.globalAlpha = Math.min(1, alpha);
+  setAlpha(alpha > 1 ? 1 : alpha);
   ctx.drawImage(glowSpr(color), x - r, y - r, r * 2, r * 2);
 }
 function vfxAdd(o) {
@@ -1825,32 +2055,35 @@ function vfxAdd(o) {
    multi-frame PNG sheet in fx/ (open-source packs — CREDITS.md).
    ══════════════════════════════════════════════════════════ */
 
-/* draw one frame of a sheet centred on (x, y), width w */
-function fxDraw(name, x, y, w, o = {}) {
+/* low-level blit: one setTransform + drawImage, no save/restore */
+function fxCore(name, x, y, w, fr, rot, alpha, h, smooth, flip) {
   const d = FXS[name], im = FXIMG[name];
   if (!d || !im || !im.complete || !im.naturalWidth) return;
+  if (alpha <= 0.004 || w <= 0.5) return;
+  if (fr < 0) fr = 0; else if (fr > d.n - 1) fr = d.n - 1;
+  const sx = (fr % d.cols) * d.fw;
+  const sy = ((fr / d.cols) | 0) * d.fh;
+  if (!(h > 0)) h = w * d.fh / d.fw;
+  setAlpha(alpha > 1 ? 1 : alpha);
+  setSmooth(smooth !== false);
+  xfAt(x, y, rot || 0);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, sx, sy, d.fw, d.fh, -w / 2, -h / 2, w, h);
+}
+function fxFrameOf(d, t, loop) {
+  const fr = Math.floor((t || 0) * d.fps);
+  return loop === false ? (fr < 0 ? 0 : fr > d.n - 1 ? d.n - 1 : fr) : ((fr % d.n) + d.n) % d.n;
+}
+/* draw one frame of a sheet centred on (x, y), width w
+   (leaves the transform on the sprite; callers reset with xfReset) */
+function fxDraw(name, x, y, w, o) {
+  const d = FXS[name];
+  if (!d) return;
+  o = o || EMPTY_OBJ;
   const a = o.alpha == null ? 1 : o.alpha;
   if (a <= 0.004 || w <= 0.5) return;
-  let fr;
-  if (o.frame != null) fr = o.frame;
-  else {
-    fr = Math.floor((o.t || 0) * d.fps);
-    fr = (o.loop === false) ? Math.min(d.n - 1, Math.max(0, fr)) : ((fr % d.n) + d.n) % d.n;
-  }
-  fr = clamp(fr | 0, 0, d.n - 1);
-  const sx = (fr % d.cols) * d.fw + (o.sx != null ? d.fw * o.sx : 0);
-  const sy = ((fr / d.cols) | 0) * d.fh + (o.sy != null ? d.fh * o.sy : 0);
-  const sw = o.sw != null ? d.fw * o.sw : d.fw;
-  const sh = o.sh != null ? d.fh * o.sh : d.fh;
-  const h = o.h != null ? o.h : w * d.fh / d.fw;
-  ctx.save();
-  ctx.globalAlpha = Math.min(1, ctx.globalAlpha * a);
-  ctx.imageSmoothingEnabled = o.smooth === false ? false : true;
-  ctx.translate(x, y);
-  if (o.rot) ctx.rotate(o.rot);
-  if (o.flip) ctx.scale(-1, 1);
-  ctx.drawImage(im, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
-  ctx.restore();
+  const fr = o.frame != null ? clamp(o.frame | 0, 0, d.n - 1) : fxFrameOf(d, o.t, o.loop);
+  fxCore(name, x, y, w, fr, o.rot || 0, a, o.h != null ? o.h : 0, o.smooth !== false, !!o.flip);
 }
 
 /* spawn one animated sheet at a point (grows w0 → w1 while it plays) */
@@ -1881,8 +2114,66 @@ const NOVA_SHEET = {
 const BEAM_SHEET = { cheongpung: 'beam_cyan', hwaryeon: 'beam_fire', dokgo: 'beam_poison', cheonseong: 'beam_star' };
 const MUZZLE_SHEET = { cheongpung: 'slash_cyan', hwaryeon: 'fire_column', dokgo: 'poison_stream', cheonseong: 'star_burst' };
 
+/* skill-name callout is baked to an offscreen canvas once per skill
+   (removes per-frame shadowBlur / gradient text work) */
+const CALLOUT_CACHE = {};
+let CALLOUT_KEYS = [];
+function bakeCallout(text, ch, isBomb) {
+  const key = text + '|' + ch.color + '|' + ch.aura + '|' + (isBomb ? 1 : 0);
+  const hit = CALLOUT_CACHE[key];
+  if (hit) return hit;
+  const size = isBomb ? 31 : 24;
+  const sub = (isBomb ? '✦ ' : '✧ ') + (isBomb ? '필살' : '차지') + ' · ' + ch.name;
+  const mainFont = '400 ' + size + 'px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
+  const subFont = '700 9px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
+  const mc = mk(8, 8).x;
+  mc.font = mainFont; const tw = mc.measureText(text).width;
+  mc.font = subFont; const sw = mc.measureText(sub).width;
+  const bw0 = Math.min(VW - 30, isBomb ? 250 : 200);
+  const w = Math.min(VW - 8, Math.ceil(Math.max(bw0, tw + 34, sw + 40)) + 24);
+  const h = Math.ceil(size * 1.9 + 30), cy = h / 2;
+  const m = mk(w * SS, h * SS);
+  const x = m.x;
+  x.scale(SS, SS);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const cx = w / 2;
+  const bw = Math.min(w - 8, bw0);
+  const grad = x.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+  grad.addColorStop(0, 'rgba(8,6,13,0)');
+  grad.addColorStop(0.18, 'rgba(8,6,13,.72)');
+  grad.addColorStop(0.82, 'rgba(8,6,13,.72)');
+  grad.addColorStop(1, 'rgba(8,6,13,0)');
+  x.fillStyle = grad;
+  x.fillRect(cx - bw / 2, cy - size * 0.95, bw, size * 1.7);
+  x.strokeStyle = ch.color; x.lineWidth = 1.6; x.globalAlpha = 0.9;
+  const lw = bw * 0.42;
+  x.beginPath(); x.moveTo(cx - lw, cy - size * 0.95 + 1); x.lineTo(cx + lw, cy - size * 0.95 + 1); x.stroke();
+  x.beginPath(); x.moveTo(cx - lw, cy + size * 0.75 - 1); x.lineTo(cx + lw, cy + size * 0.75 - 1); x.stroke();
+  x.globalAlpha = 1;
+  x.font = mainFont;
+  x.lineJoin = 'round';
+  x.shadowColor = ch.color; x.shadowBlur = 16 * SS;
+  x.lineWidth = 6; x.strokeStyle = 'rgba(8,6,13,.9)';
+  x.strokeText(text, cx, cy + 3);
+  const tg = x.createLinearGradient(0, cy - size * 0.6, 0, cy + size * 0.6);
+  tg.addColorStop(0, '#ffffff');
+  tg.addColorStop(0.5, ch.aura);
+  tg.addColorStop(1, ch.color);
+  x.fillStyle = tg;
+  x.fillText(text, cx, cy + 3);
+  x.shadowBlur = 0;
+  x.font = subFont;
+  x.globalAlpha = 0.95;
+  x.fillStyle = ch.aura;
+  x.fillText(sub, cx, cy - size * 0.62);
+  const res = { c: m.c, w, h };
+  if (CALLOUT_KEYS.length >= 8) { delete CALLOUT_CACHE[CALLOUT_KEYS.shift()]; }
+  CALLOUT_CACHE[key] = res; CALLOUT_KEYS.push(key);
+  return res;
+}
 function showCallout(text, ch, isBomb) {
-  G.callout = { text, sub: (isBomb ? '필살' : '차지') + ' · ' + ch.name, color: ch.color, aura: ch.aura, t: 0, life: isBomb ? 1.35 : 1.1, bomb: isBomb };
+  const img = bakeCallout(text, ch, isBomb);
+  G.callout = { text, sub: (isBomb ? '필살' : '차지') + ' · ' + ch.name, color: ch.color, aura: ch.aura, t: 0, life: isBomb ? 1.35 : 1.1, bomb: isBomb, img: img.c, w: img.w, h: img.h };
 }
 
 function spawnSkillVfx(ch, P, isBomb, targets) {
@@ -2013,9 +2304,8 @@ function spawnSkillVfx(ch, P, isBomb, targets) {
 function drawNova(n) {
   const p = clamp((n.r - 8) / Math.max(1, n.max - 8), 0, 1);
   const a = clamp(n.life * 1.4, 0, 1);
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.imageSmoothingEnabled = true;
+  if (a <= 0.004) return;
+  setComp('lighter');
   if (n.char === 'cheongpung') {
     /* 만검귀종 — 검기 날이 사방으로 뻗는다 */
     for (let i = 0; i < 4; i++) {
@@ -2024,13 +2314,13 @@ function drawNova(n) {
   } else {
     const name = NOVA_SHEET[n.char] || 'shock_wave';
     const d = FXS[name];
-    if (!d) { ctx.restore(); return; }
+    if (!d) return;
     const w = Math.min(n.r * (n.big ? 2.0 : 1.8), 400);
     const frame = Math.round(p * (d.n - 1));
     fxDraw(name, n.x, n.y, w, { frame, alpha: a * .9 });
     fxDraw(name, n.x, n.y, w * .6, { frame, alpha: a * .6, rot: Math.PI });
   }
-  ctx.restore();
+  xfReset(); setAlpha(1); setSmooth(false);
 }
 
 function drawBeamStyled(bm) {
@@ -2045,22 +2335,24 @@ function drawBeamStyled(bm) {
   const grow = Math.min(1, p * 1.6);            // beam reaches the far edge quickly
   const reach = x0 + (end - x0) * grow;
   const step = th * 0.62;
-  const nFr = d.n;
+  const mod = Math.max(1, d.n - 2);
+  const baseFr = Math.floor(p * 8);
+  setComp('lighter');
   let k = 0;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.imageSmoothingEnabled = true;
   for (let xx = x0; xx < reach; xx += step, k++) {
     const wob = Math.sin(k * 1.9 + G.time * 13) * th * 0.14;
     const edge = Math.min(1, (reach - xx) / (th * 1.1));
     const al = a * fade * edge;
-    const fr = (Math.floor(p * 8) + k) % Math.max(1, nFr - 2) + 2;
-    fxDraw(sheet, xx + th * 1.1, y + wob, th * 2.6, { frame: fr, alpha: al * .5, h: th * 1.5 });
-    fxDraw(sheet, xx + th * 1.1, y + wob * .6, th * 2.2, { frame: fr, alpha: al * .62, h: th * .82 });
+    const fr = ((baseFr + k) % mod) + 2;
+    fxCore(sheet, xx + th * 1.1, y + wob, th * 2.6, fr, 0, al * .5, th * 1.5, true, false);
+    fxCore(sheet, xx + th * 1.1, y + wob * .6, th * 2.2, fr, 0, al * .62, th * .82, true, false);
   }
   const mz = MUZZLE_SHEET[bm.char];
-  if (mz) fxDraw(mz, x0 + 10, y, th * 2.4, { t: G.time, loop: true, alpha: Math.min(1, bm.life * 6), rot: mz === 'fire_column' ? -Math.PI / 2 : 0 });
-  ctx.restore();
+  if (mz) {
+    const dm = FXS[mz];
+    if (dm) fxCore(mz, x0 + 10, y, th * 2.4, fxFrameOf(dm, G.time, true), mz === 'fire_column' ? -Math.PI / 2 : 0, Math.min(1, bm.life * 6), 0, true, false);
+  }
+  xfReset(); setAlpha(1); setSmooth(false);
 }
 
 function drawStrike(s) {
@@ -2068,54 +2360,55 @@ function drawStrike(s) {
   if (a <= 0) return;
   const big = !!s.big;
   const h = s.y + 60;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.imageSmoothingEnabled = true;
+  setComp('lighter');
   fxDraw('sky_strike', s.x, (s.y - 60) / 2 + 6, big ? 140 : 108, { t: G.time * 1.6 + (s.seed || 0), loop: true, alpha: a, h });
   fxDraw('spark_hit', s.x, s.y, big ? 130 : 85, { t: G.time * 2 + (s.seed || 0), loop: true, alpha: a * .9 });
-  ctx.restore();
+  xfReset(); setAlpha(1); setSmooth(false);
 }
 
 function drawVfx() {
-  if (!G.vfx || !G.vfx.length) return;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.imageSmoothingEnabled = true;
-  for (const v of G.vfx) {
+  const vfx = G.vfx;
+  if (!vfx || !vfx.length) return;
+  setComp('lighter');
+  for (let i = 0; i < vfx.length; i++) {
+    const v = vfx[i];
     if (v.t < 0) continue;
-    const p = Math.min(1, v.t / v.life);
+    let p = v.t / v.life; if (p > 1) p = 1;
     switch (v.type) {
-      case 'flash': {
+      case 'flash':
+        setSmooth(true);
         drawGlow(v.color, v.x, v.y, v.r * (0.55 + 0.7 * p), (1 - p) * 0.45);
         break;
-      }
       case 'spr': {
+        const d = FXS[v.name];
+        if (!d) break;
         const e = 1 - (1 - p) * (1 - p);
-        const w = lerp(v.w0, v.w1, e);
+        const w = v.w0 + (v.w1 - v.w0) * e;
         let a = v.alpha;
         if (p < 0.08) a *= p / 0.08;
         else if (v.fade === 'out') a *= Math.pow(1 - p, 0.85);
-        fxDraw(v.name, v.x, v.y, w, { t: v.t + v.tOff, rot: v.rot, loop: v.loop, alpha: a, h: v.h || 0 });
+        fxCore(v.name, v.x, v.y, w, fxFrameOf(d, v.t + v.tOff, v.loop), v.rot, a, v.h || 0, true, false);
         break;
       }
       case 'bolt': {
-        const h = v.y + 60;
-        fxDraw('sky_strike', v.x, (v.y - 60) / 2 + 6, v.big ? 132 : 104,
-          { t: G.time * 1.6 + (v.seed || 0), loop: true, alpha: Math.min(1, (1 - p) * 1.6), h });
+        const d = FXS.sky_strike;
+        if (!d) break;
+        fxCore('sky_strike', v.x, (v.y - 60) / 2 + 6, v.big ? 132 : 104,
+          fxFrameOf(d, G.time * 1.6 + (v.seed || 0), true), 0, Math.min(1, (1 - p) * 1.6), v.y + 60, true, false);
         break;
       }
-      case 'beam': {
+      case 'beam':
         drawBeamStyled({ x: v.x, y: v.y, life: v.life - v.t, max: v.life, char: v.char || v.style, big: v.big });
         break;
-      }
     }
   }
-  ctx.restore();
+  xfReset(); setAlpha(1); setSmooth(false); setComp('source-over');
 }
 
+/* blits the baked callout canvas; only alpha / y-offset / widen scale animate */
 function drawCallout() {
   const c = G.callout;
-  if (!c || c.t < 0 || c.t >= c.life) return;
+  if (!c || !c.img || c.t < 0 || c.t >= c.life) return;
   const p = c.t / c.life;
   const inP = Math.min(1, c.t / 0.16);
   const outP = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
@@ -2123,39 +2416,12 @@ function drawCallout() {
   if (a <= 0) return;
   const ease = 1 - (1 - inP) * (1 - inP);
   const y = 120 - (1 - ease) * 16;
-  const size = c.bomb ? 31 : 24;
-  ctx.save();
-  ctx.globalAlpha = a;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const bw = Math.min(VW - 30, (c.bomb ? 250 : 200) * Math.max(0.2, ease));
-  const grad = ctx.createLinearGradient(VW / 2 - bw / 2, 0, VW / 2 + bw / 2, 0);
-  grad.addColorStop(0, 'rgba(8,6,13,0)');
-  grad.addColorStop(0.18, 'rgba(8,6,13,.72)');
-  grad.addColorStop(0.82, 'rgba(8,6,13,.72)');
-  grad.addColorStop(1, 'rgba(8,6,13,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(VW / 2 - bw / 2, y - size * 0.95, bw, size * 1.7);
-  ctx.strokeStyle = c.color; ctx.lineWidth = 1.6; ctx.globalAlpha = a * 0.9;
-  const lw = bw * 0.42;
-  ctx.beginPath(); ctx.moveTo(VW / 2 - lw, y - size * 0.95 + 1); ctx.lineTo(VW / 2 + lw, y - size * 0.95 + 1); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(VW / 2 - lw, y + size * 0.75 - 1); ctx.lineTo(VW / 2 + lw, y + size * 0.75 - 1); ctx.stroke();
-  ctx.font = '400 ' + size + 'px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
-  ctx.lineJoin = 'round';
-  ctx.shadowColor = c.color; ctx.shadowBlur = 16;
-  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(8,6,13,.9)';
-  ctx.strokeText(c.text, VW / 2, y + 3);
-  const tg = ctx.createLinearGradient(0, y - size * 0.6, 0, y + size * 0.6);
-  tg.addColorStop(0, '#ffffff');
-  tg.addColorStop(0.5, c.aura);
-  tg.addColorStop(1, c.color);
-  ctx.fillStyle = tg;
-  ctx.fillText(c.text, VW / 2, y + 3);
-  ctx.shadowBlur = 0;
-  ctx.font = '700 9px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
-  ctx.globalAlpha = a * 0.95;
-  ctx.fillStyle = c.aura;
-  ctx.fillText((c.bomb ? '✦ ' : '✧ ') + c.sub, VW / 2, y - size * 0.62);
-  ctx.restore();
+  const sx = Math.max(0.2, ease);
+  setAlpha(a); setComp('source-over'); setSmooth(true);
+  ctx.setTransform(SS * sx, 0, 0, SS, VW / 2 * SS, y * SS);
+  ctx.drawImage(c.img, -c.w / 2, -c.h / 2, c.w, c.h);
+  setAlpha(1); setSmooth(false);
+  xfReset();
 }
 
 /* ── damage ─────────────────────────────────────────────── */
@@ -2211,7 +2477,7 @@ function damageBoss(b, dmg) {
     addText(b.x, b.y - 60, '제2형태', '#ff9a6a');
     banner('제2형태', 'ENRAGED', '');
     Snd.warn();
-    G.eb.length = 0;
+    recycleArr(G.eb, EB_POOL, EB_POOL_CAP);
   }
 }
 
@@ -2229,7 +2495,7 @@ function hitPlayer() {
   } else {
     P.invuln = 2.4;
     P.power = Math.max(1, P.power - 1);
-    G.eb.length = 0;
+    recycleArr(G.eb, EB_POOL, EB_POOL_CAP);
     paintHUD();
   }
 }
@@ -2503,6 +2769,7 @@ function update(dt) {
   const P = G.p;
   G.t += dt; G.stageT += dt; G.time += dt;
   G.scroll += dt * 60;
+  updateAmbient(dt);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 60);
   if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 3);
   if (G.hitFlash > 0) G.hitFlash = Math.max(0, G.hitFlash - dt * 2.4);
@@ -2634,16 +2901,21 @@ function update(dt) {
   if (G.boss && !G.boss.dead) bossUpdate(G.boss, dt);
 
   /* player bullets */
-  for (const b of G.pb) {
+  const pbArr = G.pb, foesArr = G.foes;
+  const hasBoss = !!(G.boss && !G.boss.dead);
+  const bd = G.boss ? BOSSES[G.boss.idx] : null;
+  const bossBW = bd ? bd.w * 0.34 : 0, bossBH = bd ? bd.h * 0.44 : 0;
+  for (let i = 0; i < pbArr.length; i++) {
+    const b = pbArr[i];
     b.t += dt;
     if (b.homing) {
-      let tgt = null, bd = 1e9;
-      G.foes.forEach(f => { if (f.dead) return; const d = dist2(f, b); if (d < bd) { bd = d; tgt = f; } });
-      if (G.boss && !G.boss.dead) { const d = dist2(G.boss, b); if (d < bd) { bd = d; tgt = G.boss; } }
+      let tgt = null, bdst = 1e9;
+      for (let j = 0; j < foesArr.length; j++) { const f = foesArr[j]; if (f.dead) continue; const d = (f.x - b.x) * (f.x - b.x) + (f.y - b.y) * (f.y - b.y); if (d < bdst) { bdst = d; tgt = f; } }
+      if (hasBoss) { const d = (G.boss.x - b.x) * (G.boss.x - b.x) + (G.boss.y - b.y) * (G.boss.y - b.y); if (d < bdst) { bdst = d; tgt = G.boss; } }
       if (tgt) {
         const a = Math.atan2(tgt.y - b.y, tgt.x - b.x);
         const ca = Math.atan2(b.vy, b.vx);
-        let da = ((a - ca + Math.PI * 3) % TAU) - Math.PI;
+        const da = ((a - ca + Math.PI * 3) % TAU) - Math.PI;
         const na = ca + clamp(da, -5 * dt, 5 * dt);
         const sp = b.spd || 340;
         b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
@@ -2654,125 +2926,154 @@ function update(dt) {
   }
 
   /* collisions: player bullets → foes */
-  for (const b of G.pb) {
+  for (let i = 0; i < pbArr.length; i++) {
+    const b = pbArr[i];
     if (b.dead) continue;
-    for (const f of G.foes) {
+    const br = b.r;
+    for (let j = 0; j < foesArr.length; j++) {
+      const f = foesArr[j];
       if (f.dead) continue;
-      const rr = (b.r + f.r);
-      if ((b.x - f.x) ** 2 + (b.y - f.y) ** 2 < rr * rr) {
+      const rr = br + f.r;
+      const dx = b.x - f.x, dy = b.y - f.y;
+      if (dx * dx + dy * dy < rr * rr) {
         damageFoe(f, b.dmg);
-        fxInst('spark_hit', b.x, b.y, { w: b.kind === 'charge' ? 64 : 34, life: .22 });
-        addFx(b.x, b.y, 2, { color: '#fff0c0', sp: 60, life: .2, size: 3 });
+        hitSpark(b);
         if (!b.pierce) { b.dead = true; break; }
       }
     }
     if (b.dead) continue;
-    if (G.boss && !G.boss.dead && G.boss.entering <= 0) {
-      const bw = BOSSES[G.boss.idx].w * 0.34, bh = BOSSES[G.boss.idx].h * 0.44;
-      if (Math.abs(b.x - G.boss.x) < bw && Math.abs(b.y - G.boss.y) < bh) {
+    if (hasBoss && !G.boss.dead && G.boss.entering <= 0) {
+      if (Math.abs(b.x - G.boss.x) < bossBW && Math.abs(b.y - G.boss.y) < bossBH) {
         damageBoss(G.boss, b.dmg);
-        fxInst('spark_hit', b.x, b.y, { w: b.kind === 'charge' ? 64 : 34, life: .22 });
-        addFx(b.x, b.y, 2, { color: '#fff0c0', sp: 60, life: .2, size: 3 });
+        hitSpark(b);
         if (!b.pierce) b.dead = true;
       }
     }
   }
   /* orbit orbs damage */
   if (G.orbit.length && G.p) {
-    G.orbit.forEach(o => {
+    for (let oi = 0; oi < G.orbit.length; oi++) {
+      const o = G.orbit[oi];
       const ox = G.p.x + Math.cos(o.a) * o.r, oy = G.p.y + Math.sin(o.a) * o.r;
-      G.foes.forEach(f => { if (!f.dead && (ox - f.x) ** 2 + (oy - f.y) ** 2 < (f.r + 9) ** 2) damageFoe(f, 26 * dt + 2); });
-      if (G.boss && !G.boss.dead) {
-        const bw = BOSSES[G.boss.idx].w * 0.34, bh = BOSSES[G.boss.idx].h * 0.44;
-        if (Math.abs(ox - G.boss.x) < bw && Math.abs(oy - G.boss.y) < bh) damageBoss(G.boss, 30 * dt + 2);
+      for (let j = 0; j < foesArr.length; j++) {
+        const f = foesArr[j];
+        if (f.dead) continue;
+        const dr = f.r + 9;
+        if ((ox - f.x) * (ox - f.x) + (oy - f.y) * (oy - f.y) < dr * dr) damageFoe(f, 26 * dt + 2);
       }
-    });
+      if (hasBoss && !G.boss.dead) {
+        if (Math.abs(ox - G.boss.x) < bossBW && Math.abs(oy - G.boss.y) < bossBH) damageBoss(G.boss, 30 * dt + 2);
+      }
+    }
   }
   /* barrier destroys nearby bullets */
   if (G.barrier && G.p) {
-    for (const b of G.eb) {
+    const ebArr = G.eb, px = G.p.x, py = G.p.y;
+    for (let i = 0; i < ebArr.length; i++) {
+      const b = ebArr[i];
       if (b.dead) continue;
-      const d = Math.hypot(b.x - G.p.x, b.y - G.p.y);
-      if (Math.abs(d - 42) < 12) { b.dead = true; addFx(b.x, b.y, 1, { color: '#ffe8a8', sp: 30, life: .3, size: 3 }); }
+      const dx = b.x - px, dy = b.y - py;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (Math.abs(d - 42) < 12) { b.dead = true; addFx(b.x, b.y, 1, BARRIER_OPT); }
     }
   }
 
   /* enemy bullets */
-  for (const b of G.eb) {
-    b.t += dt;
-    b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.x < -40 || b.x > VW + 50 || b.y < -50 || b.y > VH + 50 || b.t > 14) b.dead = true;
+  {
+    const ebArr = G.eb;
+    for (let i = 0; i < ebArr.length; i++) {
+      const b = ebArr[i];
+      b.t += dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < -40 || b.x > VW + 50 || b.y < -50 || b.y > VH + 50 || b.t > 14) b.dead = true;
+    }
   }
 
   /* beams */
-  if (G.beams) {
-    for (const bm of G.beams) {
+  if (G.beams && G.beams.length) {
+    const beams = G.beams;
+    for (let bi = 0; bi < beams.length; bi++) {
+      const bm = beams[bi];
       bm.life -= dt;
       bm.x = G.p.x + 22; bm.y = G.p.y;
       bm.tick -= dt;
       if (bm.tick <= 0) {
         bm.tick = 0.08;
-        G.foes.forEach(f => { if (!f.dead && f.x > bm.x && Math.abs(f.y - bm.y) < 34) damageFoe(f, bm.dmg); });
-        if (G.boss && !G.boss.dead && Math.abs(G.boss.y - bm.y) < 90) damageBoss(G.boss, bm.dmg);
+        for (let j = 0; j < foesArr.length; j++) { const f = foesArr[j]; if (!f.dead && f.x > bm.x && Math.abs(f.y - bm.y) < 34) damageFoe(f, bm.dmg); }
+        if (hasBoss && !G.boss.dead && Math.abs(G.boss.y - bm.y) < 90) damageBoss(G.boss, bm.dmg);
       }
       // themed trail sparks along the beam
       if (bm.life > 0 && Math.random() < 0.75) {
         const rx = bm.x + rnd(Math.max(20, VW - bm.x), 10);
         const ry = bm.y + rnd(-22, 22);
-        if (bm.char === 'hwaryeon') addFx(rx, ry, 1, { color: pick(['#ff9a4a', '#ffd27a', '#ff6a2a']), sp: 24, life: .4, size: 3.4 });
-        else if (bm.char === 'cheongpung') addFx(rx, ry, 1, { color: pick(['#8fd8ff', '#dff6ff']), sp: 20, life: .3, size: 2.4 });
-        else if (bm.char === 'dokgo') addFx(rx, ry, 1, { color: pick(['#a8f070', '#9a6bff']), sp: 20, life: .5, size: 3 });
-        else if (bm.char === 'cheonseong') addFx(rx, ry, 1, { color: pick(['#fff3b0', '#7fe0ff']), sp: 20, life: .45, size: 2.6 });
+        if (bm.char === 'hwaryeon') addFx(rx, ry, 1, BEAM_OPT_HWA);
+        else if (bm.char === 'cheongpung') addFx(rx, ry, 1, BEAM_OPT_CHEONG);
+        else if (bm.char === 'dokgo') addFx(rx, ry, 1, BEAM_OPT_DOK);
+        else if (bm.char === 'cheonseong') addFx(rx, ry, 1, BEAM_OPT_SEONG);
       }
     }
-    G.beams = G.beams.filter(b => b.life > 0);
+    sweepLifeSwap(beams, null, 0);
   }
   /* nova */
-  if (G.nova) {
-    for (const n of G.nova) {
+  if (G.nova && G.nova.length) {
+    const nova = G.nova;
+    for (let ni = 0; ni < nova.length; ni++) {
+      const n = nova[ni];
       n.life -= dt;
       n.r += (n.max - n.r) * Math.min(1, dt * 7);
-      G.foes.forEach(f => {
-        if (f.dead) return;
-        if (n.hit.has(f)) return;
-        if (Math.hypot(f.x - n.x, f.y - n.y) < n.r) { n.hit.add(f); damageFoe(f, n.dmg); }
-      });
-      if (G.boss && !G.boss.dead && !n.hit.has(G.boss) && Math.hypot(G.boss.x - n.x, G.boss.y - n.y) < n.r + 60) {
-        n.hit.add(G.boss); damageBoss(G.boss, n.dmg * 2);
+      for (let j = 0; j < foesArr.length; j++) {
+        const f = foesArr[j];
+        if (f.dead || n.hit.has(f)) continue;
+        const dx = f.x - n.x, dy = f.y - n.y;
+        if (dx * dx + dy * dy < n.r * n.r) { n.hit.add(f); damageFoe(f, n.dmg); }
+      }
+      if (hasBoss && !G.boss.dead && !n.hit.has(G.boss)) {
+        const dx = G.boss.x - n.x, dy = G.boss.y - n.y, rr = n.r + 60;
+        if (dx * dx + dy * dy < rr * rr) { n.hit.add(G.boss); damageBoss(G.boss, n.dmg * 2); }
       }
     }
-    G.nova = G.nova.filter(n => n.life > 0);
+    sweepLifeSwap(nova, null, 0);
   }
   /* strikes */
-  if (G.strikes) {
-    for (const s of G.strikes) {
+  if (G.strikes && G.strikes.length) {
+    const strikes = G.strikes;
+    for (let si = 0; si < strikes.length; si++) {
+      const s = strikes[si];
       s.life -= dt;
       if (!s.done) {
         s.done = true;
-        G.foes.forEach(f => { if (!f.dead && Math.hypot(f.x - s.x, f.y - s.y) < 46) damageFoe(f, s.dmg); });
-        if (G.boss && !G.boss.dead && Math.hypot(G.boss.x - s.x, G.boss.y - s.y) < 130) damageBoss(G.boss, s.dmg * .8);
+        for (let j = 0; j < foesArr.length; j++) {
+          const f = foesArr[j];
+          if (!f.dead && (f.x - s.x) * (f.x - s.x) + (f.y - s.y) * (f.y - s.y) < 46 * 46) damageFoe(f, s.dmg);
+        }
+        if (hasBoss && !G.boss.dead && (G.boss.x - s.x) * (G.boss.x - s.x) + (G.boss.y - s.y) * (G.boss.y - s.y) < 130 * 130) damageBoss(G.boss, s.dmg * .8);
         addFx(s.x, s.y, 12, { color: s.color, sp: 150, life: .4, size: 4 });
         Snd.boom();
       }
     }
-    G.strikes = G.strikes.filter(s => s.life > 0);
+    sweepLifeSwap(strikes, null, 0);
   }
 
   /* player hit */
   if (P && P.alive && !playerInvincible()) {
-    for (const b of G.eb) {
+    const ebArr = G.eb;
+    for (let i = 0; i < ebArr.length; i++) {
+      const b = ebArr[i];
       if (b.dead) continue;
       const rr = b.r + P.r;
-      if ((b.x - P.x) ** 2 + (b.y - P.y) ** 2 < rr * rr) { b.dead = true; hitPlayer(); break; }
+      const dx = b.x - P.x, dy = b.y - P.y;
+      if (dx * dx + dy * dy < rr * rr) { b.dead = true; hitPlayer(); break; }
     }
-    if (P.alive && G.boss && !G.boss.dead && G.boss.entering <= 0) {
-      const bw = BOSSES[G.boss.idx].w * 0.3, bh = BOSSES[G.boss.idx].h * 0.4;
+    if (P.alive && hasBoss && !G.boss.dead && G.boss.entering <= 0) {
+      const bw = bd.w * 0.3, bh = bd.h * 0.4;
       if (Math.abs(P.x - G.boss.x) < bw && Math.abs(P.y - G.boss.y) < bh) hitPlayer();
     }
     if (P.alive) {
-      for (const f of G.foes) {
+      for (let j = 0; j < foesArr.length; j++) {
+        const f = foesArr[j];
         if (f.dead) continue;
-        if ((f.x - P.x) ** 2 + (f.y - P.y) ** 2 < (f.r + P.r) ** 2) { damageFoe(f, 40); hitPlayer(); break; }
+        const rr = f.r + P.r;
+        if ((f.x - P.x) * (f.x - P.x) + (f.y - P.y) * (f.y - P.y) < rr * rr) { damageFoe(f, 40); hitPlayer(); break; }
       }
     }
   }
@@ -2806,16 +3107,23 @@ function update(dt) {
   }
 
   /* fx / texts */
-  for (const f of G.fx) {
-    f.life -= dt;
-    f.x += f.vx * dt; f.y += f.vy * dt;
-    f.vx *= 0.94; f.vy = f.vy * 0.94 + 40 * dt;
+  {
+    const fxArr = G.fx;
+    for (let i = 0; i < fxArr.length; i++) {
+      const f = fxArr[i];
+      f.life -= dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      f.vx *= 0.94; f.vy = f.vy * 0.94 + 40 * dt;
+    }
+    for (let i = 0; i < G.texts.length; i++) { const t = G.texts[i]; t.life -= dt; t.y -= 26 * dt; }
   }
-  for (const t of G.texts) { t.life -= dt; t.y -= 26 * dt; }
 
   /* skill vfx & callout */
   if (G.vfx && G.vfx.length) {
-    for (const v of G.vfx) {
+    const vfx = G.vfx;
+    let vw = 0;
+    for (let i = 0; i < vfx.length; i++) {
+      const v = vfx[i];
       v.t += dt;
       if (v.vx) {
         v.x += v.vx * dt; v.y += v.vy * dt;
@@ -2827,18 +3135,19 @@ function update(dt) {
         v.y += Math.sin(v.ang) * v.spd * dt;
       }
       if (v.type === 'snow') v.x += Math.sin(G.time * 2.4 + v.y * 0.05) * 14 * dt;
+      if (v.t < v.life) vfx[vw++] = v;
     }
-    G.vfx = G.vfx.filter(v => v.t < v.life);
+    vfx.length = vw;
   }
   if (G.callout) { G.callout.t += dt; if (G.callout.t >= G.callout.life) G.callout = null; }
 
-  /* cleanup */
-  G.foes = G.foes.filter(f => !f.dead);
-  G.pb = G.pb.filter(b => !b.dead);
-  G.eb = G.eb.filter(b => !b.dead);
-  G.items = G.items.filter(i => !i.dead);
-  G.fx = G.fx.filter(f => f.life > 0);
-  G.texts = G.texts.filter(t => t.life > 0);
+  /* cleanup (in-place, no array reallocation; dead bullets/particles go back to their pools) */
+  sweepDeadSwap(G.foes, null, 0);
+  sweepDeadSwap(G.pb, null, 0);
+  sweepDeadSwap(G.eb, EB_POOL, EB_POOL_CAP);
+  sweepDeadSwap(G.items, null, 0);
+  sweepLifeSwap(G.fx, FX_POOL, FX_POOL_CAP);
+  sweepLifeSwap(G.texts, null, 0);
 
   /* achievements */
   checkAchievements();
@@ -2956,8 +3265,10 @@ function checkAchievements() {
 /* ── dreamy background for menus (CSS) ──────────────────── */
 function heroCardHTML(ch, idx) {
   const n = String(ch.spr).padStart(2, '0');
-  return `<button class="ccell ${idx === selIdx ? 'sel' : ''}" data-i="${idx}">
-      <img src="sprites/hero_${n}_a.png" alt="" style="width:100%;height:auto;image-rendering:auto">
+  const on = idx === selIdx;
+  return `<button type="button" class="ccell ${on ? 'sel' : ''}" data-i="${idx}" aria-pressed="${on}" aria-label="${ch.name} 선택">
+      <span class="pickb">✓ 선택됨</span>
+      <img src="sprites/hero_${n}_a.png" alt="" draggable="false" style="width:100%;height:auto;image-rendering:auto">
       <span class="cn">${ch.name}</span>
     </button>`;
 }
@@ -2965,17 +3276,53 @@ function heroCardHTML(ch, idx) {
 /* ── lobby ──────────────────────────────────────────────── */
 let selIdx = 0;
 
+function paintSelection(opts = {}) {
+  const grid = $('#cgrid');
+  if (!grid) return;
+  const cards = grid.querySelectorAll('.ccell');
+  for (let i = 0; i < cards.length; i++) {
+    const on = i === selIdx;
+    const c = cards[i];
+    c.classList.toggle('sel', on);
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on && opts.roll) {
+      c.classList.remove('roll'); void c.offsetWidth; c.classList.add('roll');
+    }
+  }
+}
+
+function selectHero(idx, opts = {}) {
+  const n = CHARS.length;
+  selIdx = ((idx % n) + n) % n;
+  Store.hero = CHARS[selIdx].id; save(K.hero, Store.hero);
+  paintSelection(opts);
+  Snd.ui();
+  paintDetail(opts);
+  $('#hud-charname') && ($('#hud-charname').textContent = CHARS[selIdx].name);
+  return selIdx;
+}
+
+/* one-tap random pick — always lands on a different hero than the current one so a re-roll visibly changes */
+function randomHero() {
+  const n = CHARS.length;
+  let i = Math.floor(Math.random() * n);
+  if (n > 1 && i === selIdx) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  selectHero(i, { roll: true, random: true });
+  const btn = $('#btn-random');
+  if (btn) { btn.classList.remove('re'); void btn.offsetWidth; btn.classList.add('re'); }
+  const ch = CHARS[selIdx];
+  toast('🎲 랜덤 선택 · ' + ch.name + ' ' + ch.hanja);
+  return selIdx;
+}
+
 function buildLobby() {
   selIdx = Math.max(0, CHARS.findIndex(c => c.id === Store.hero));
   const grid = $('#cgrid');
   grid.innerHTML = CHARS.map((ch, i) => heroCardHTML(ch, i)).join('');
   grid.querySelectorAll('.ccell').forEach(el => {
     el.addEventListener('click', () => {
-      selIdx = +el.dataset.i;
-      Store.hero = CHARS[selIdx].id; save(K.hero, Store.hero);
-      grid.querySelectorAll('.ccell').forEach(e => e.setAttribute('aria-pressed', e === el));
-      Snd.ui();
-      paintDetail();
+      if (+el.dataset.i === selIdx) { paintDetail(); Snd.ui(); return; }
+      selectHero(+el.dataset.i);
     });
   });
   paintDetail();
@@ -2984,13 +3331,15 @@ function buildLobby() {
   $('#hud-charname') && ($('#hud-charname').textContent = CHARS[selIdx].name);
 }
 
-function paintDetail() {
+function paintDetail(opts = {}) {
   const ch = CHARS[selIdx];
   const n = String(ch.spr).padStart(2, '0');
   $('#cd-img').src = `sprites/hero_${n}_a.png`;
   $('#cd-glow').style.background = ch.aura;
   $('#cd-name').textContent = ch.name;
   $('#cd-hanja').textContent = ch.hanja;
+  $('#cd-picked').textContent = opts.random ? '🎲 랜덤 선택' : '✓ 선택됨';
+  $('#cd-picked').classList.toggle('rand', !!opts.random);
   $('#cd-role').textContent = ch.role;
   $('#cd-line').textContent = ch.line;
   $('#cd-tags').innerHTML = ch.tags.map(t => `<span class="tg">${t}</span>`).join('');
@@ -3115,68 +3464,60 @@ function paintHUDLight() {
 
 /* ── render ─────────────────────────────────────────────── */
 function render() {
+  if (!VIGNETTE_C) { buildOverlays(); buildItemSprites(); }
   const sh = G.shake;
+  xfShakeX = sh > 0.4 ? rnd(sh, -sh) * .5 : 0;
+  xfShakeY = sh > 0.4 ? rnd(sh, -sh) * .5 : 0;
+  csAlpha = 1; csSmooth = false; csComp = 'source-over';
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
   ctx.setTransform(SS, 0, 0, SS, 0, 0);
   ctx.clearRect(0, 0, VW, VH);
-  ctx.save();
-  if (sh > 0.4) ctx.translate(rnd(sh, -sh) * .5, rnd(sh, -sh) * .5);
+  xfReset();
 
   drawStageBG(G.stage);
 
-  // ambient particles (drawn from a cached bitmap glow sprite)
+  // ambient particles (pre-rendered glow sprite; positions drift in update())
   const amb = STAGES[G.stage].ambient;
   const ambSpr = glowSpr(amb.color);
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const p of ambP) {
-    p.x += (p.vx * (1 / 60)) * (G.speed || 1);
-    p.y += (p.vy * (1 / 60)) * (G.speed || 1);
-    if (p.x < -10) { p.x = VW + 10; p.y = rnd(VH); }
-    if (p.y > VH + 10) p.y = -10;
-    if (p.y < -10) p.y = VH + 10;
-    ctx.globalAlpha = amb.kind === 'ember' ? .55 + Math.sin(G.time * 3 + p.ph) * .3 : .5;
-    const sz = p.s * (amb.kind === 'snow' ? 2.6 : 3.6);
-    ctx.drawImage(ambSpr, p.x - sz / 2, p.y + Math.sin(G.time * p.sp + p.ph) * 3 - sz / 2, sz, sz);
-  }
-  ctx.restore();
-
-  // items
-  for (const it of G.items) {
-    const bob = Math.sin(it.t * 6) * 2;
-    ctx.save();
-    ctx.translate(it.x, it.y + bob);
-    if (it.kind === 'P') {
-      ctx.fillStyle = '#0d3b2e'; ctx.fillRect(-7, -7, 14, 14);
-      ctx.fillStyle = '#4fd6b0'; ctx.fillRect(-5, -5, 10, 10);
-      ctx.fillStyle = '#062018'; ctx.font = 'bold 9px Galmuri11, monospace';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('P', 0, 1);
-    } else if (it.kind === 'B') {
-      ctx.fillStyle = '#0b1d33'; ctx.fillRect(-7, -7, 14, 14);
-      ctx.fillStyle = '#79b8ff'; ctx.fillRect(-5, -5, 10, 10);
-      ctx.fillStyle = '#04121f'; ctx.font = 'bold 9px Galmuri11, monospace';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('B', 0, 1);
-    } else if (it.kind === 'gem') {
-      ctx.rotate(it.t * 2);
-      ctx.fillStyle = '#ffd27a';
-      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(6, 0); ctx.lineTo(0, 7); ctx.lineTo(-6, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(3, 0); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill();
-    } else {
-      ctx.fillStyle = '#c89a3a'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(-1, -1, 3, 0, TAU); ctx.fill();
+  if (ambP.length) {
+    setComp('lighter'); setSmooth(true);
+    const ambKind = amb.kind;
+    for (let i = 0; i < ambP.length; i++) {
+      const p = ambP[i];
+      setAlpha(ambKind === 'ember' ? .55 + Math.sin(G.time * 3 + p.ph) * .3 : .5);
+      const sz = p.s * (ambKind === 'snow' ? 2.6 : 3.6);
+      ctx.drawImage(ambSpr, p.x - sz / 2, p.y + Math.sin(G.time * p.sp + p.ph) * 3 - sz / 2, sz, sz);
     }
-    ctx.restore();
+    setAlpha(1); setComp('source-over'); setSmooth(false);
+  }
+
+  // items (cached pickup sprites)
+  const items = G.items;
+  if (items.length) {
+    const sprP = ITEM_SPR.P, sprB = ITEM_SPR.B, sprGem = ITEM_SPR.gem, sprCoin = ITEM_SPR.coin;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const bob = Math.sin(it.t * 6) * 2;
+      if (it.kind === 'gem') {
+        xfAt(it.x, it.y + bob, it.t * 2);
+        ctx.drawImage(sprGem, -7, -7, 14, 14);
+        xfReset();
+      } else {
+        ctx.drawImage(it.kind === 'P' ? sprP : it.kind === 'B' ? sprB : sprCoin, it.x - 7, it.y + bob - 7, 14, 14);
+      }
+    }
   }
 
   // foes
-  for (const f of G.foes) {
+  const foes = G.foes;
+  for (let i = 0; i < foes.length; i++) {
+    const f = foes[i];
     drawFoe(f);
     if (f.flash > 0) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.imageSmoothingEnabled = true;
+      setComp('lighter'); setSmooth(true);
       drawGlow('#fff6e0', f.x, f.y, f.r * 1.35, Math.min(.5, f.flash * .55));
       fxDraw('spark_hit', f.x, f.y, f.r * 2.4, { t: (1 - Math.min(1, f.flash)) * .34 + .02, alpha: Math.min(1, f.flash * 1.1) * .85 });
-      ctx.restore();
+      xfReset(); setAlpha(1); setSmooth(false); setComp('source-over');
     }
     // small hp bar for heavy foes
     if (f.kind === 5 && f.hp < f.maxhp) {
@@ -3185,163 +3526,165 @@ function render() {
     }
   }
 
-  // boss
+  // boss (cached aura sprite + additive flash, no gradient allocation)
   if (G.boss) {
     const b = G.boss;
-    // aura
-    const g = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, 130);
-    g.addColorStop(0, (b.phase === 2 ? '#ff5a5a' : BOSSES[b.idx].color) + '33');
-    g.addColorStop(1, 'transparent');
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, 130, 0, TAU); ctx.fill();
-    ctx.restore();
+    setComp('lighter'); setSmooth(true); setAlpha(1);
+    const auraCol = b.phase === 2 ? '#ff5a5a' : BOSSES[b.idx].color;
+    ctx.drawImage(auraSpr(auraCol, '33'), b.x - 130, b.y - 130, 260, 260);
+    setComp('source-over'); setSmooth(false);
     if (b.flash > 0) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(.5, b.flash); drawBossSprite(b); ctx.restore();
+      setComp('lighter'); drawBossSprite(b, Math.min(.5, b.flash)); setComp('source-over');
       b.flash = Math.max(0, b.flash - 0.06);
     }
     drawBossSprite(b);
-    if (b.dead) { /* explosions handle it */ }
   }
 
   // player bullets
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const b of G.pb) {
-    const spr = bulletSprite(b.shape, b.color);
-    const s = b.r * 2.4;
-    ctx.save(); ctx.translate(b.x, b.y);
-    if (b.kind === 'charge') {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      drawGlow(b.color, 0, 0, b.r * 2.8, .55);
-      if (b.style === 'geumgang') {
-        ctx.imageSmoothingEnabled = true;
-        fxDraw('blunt_gold', 0, 0, b.r * 4.2, { t: b.t, loop: false, alpha: .85, rot: b.t * 2.2 });
-      }
-      ctx.restore();
-      if (b.shape === 'shuriken') {
-        ctx.rotate(b.t * 16);
-        const ss = s * 1.2;
-        ctx.drawImage(spr, -ss / 2, -ss / 2, ss, ss);
-        ctx.restore();
+  const pb = G.pb;
+  if (pb.length) {
+    setComp('lighter'); setSmooth(false); setAlpha(1);
+    for (let i = 0; i < pb.length; i++) {
+      const b = pb[i];
+      const spr = b.spr || (b.spr = bulletSprite(b.shape, b.color));
+      const s = b.r * 2.4;
+      if (b.kind === 'charge') {
+        setSmooth(true);
+        drawGlow(b.color, b.x, b.y, b.r * 2.8, .55);
+        if (b.style === 'geumgang') {
+          fxDraw('blunt_gold', b.x, b.y, b.r * 4.2, { t: b.t, loop: false, alpha: .85, rot: b.t * 2.2 });
+          xfReset();
+        }
+        setAlpha(1); setSmooth(false);
+        if (b.shape === 'shuriken') {
+          const ss = s * 1.2;
+          xfAt(b.x, b.y, b.t * 16);
+          ctx.drawImage(spr, -ss / 2, -ss / 2, ss, ss);
+          xfReset();
+          continue;
+        }
+        const cs = s * 1.18;
+        if (b.shape === 'wave' || b.shape === 'needle' || b.shape === 'arrow') {
+          xfAt(b.x, b.y, Math.atan2(b.vy, b.vx));
+          ctx.drawImage(spr, -cs / 2, -cs / 2, cs, cs);
+          xfReset();
+        } else ctx.drawImage(spr, b.x - cs / 2, b.y - cs / 2, cs, cs);
         continue;
       }
-      const cs = s * 1.18;
-      if (b.shape === 'wave' || b.shape === 'needle' || b.shape === 'arrow') ctx.rotate(Math.atan2(b.vy, b.vx));
-      ctx.drawImage(spr, -cs / 2, -cs / 2, cs, cs);
-      ctx.restore();
-      continue;
+      if (b.shape === 'shuriken' || b.shape === 'needle' || b.shape === 'arrow') {
+        const rot = b.rot || (b.rot = Math.atan2(b.vy, b.vx));
+        xfAt(b.x, b.y, rot);
+        ctx.drawImage(spr, -s / 2, -s / 2, s, s);
+        xfReset();
+      } else ctx.drawImage(spr, b.x - s / 2, b.y - s / 2, s, s);
     }
-    if (b.shape === 'shuriken' || b.shape === 'needle' || b.shape === 'arrow') ctx.rotate(Math.atan2(b.vy, b.vx));
-    ctx.drawImage(spr, -s / 2, -s / 2, s, s);
-    ctx.restore();
+    setAlpha(1);
   }
-  // beams (per-character themed)
-  if (G.beams) for (const bm of G.beams) drawBeamStyled(bm);
-  // nova rings (per-character themed)
-  if (G.nova) for (const n of G.nova) drawNova(n);
-  // strikes (thunder)
-  if (G.strikes) for (const s of G.strikes) drawStrike(s);
-  ctx.restore();
+  // beams / nova rings / strikes (per-character themed)
+  if (G.beams) for (let i = 0; i < G.beams.length; i++) drawBeamStyled(G.beams[i]);
+  if (G.nova) for (let i = 0; i < G.nova.length; i++) drawNova(G.nova[i]);
+  if (G.strikes) for (let i = 0; i < G.strikes.length; i++) drawStrike(G.strikes[i]);
+  setComp('source-over'); setSmooth(false); setAlpha(1); xfReset();
 
   // player
   const P = G.p;
   if (P && P.alive) {
     const ch = charDef();
-    // aura
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const ag = ctx.createRadialGradient(P.x, P.y, 2, P.x, P.y, 46);
-    ag.addColorStop(0, ch.aura + '55'); ag.addColorStop(1, 'transparent');
-    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(P.x, P.y, 46, 0, TAU); ctx.fill();
-    ctx.restore();
+    // aura (cached radial sprite)
+    setComp('lighter'); setSmooth(true); setAlpha(1);
+    ctx.drawImage(auraSpr(ch.aura, '55'), P.x - 46, P.y - 46, 92, 92);
     // barrier
     if (G.barrier && ch.sub.kind === 'barrier') {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.imageSmoothingEnabled = true;
       fxDraw('shock_wave', P.x, P.y, 96 + Math.sin(G.time * 6) * 5, { t: G.time, loop: true, alpha: .5 + Math.sin(G.time * 8) * .12, rot: G.time * .9 });
-      ctx.restore();
+      xfReset(); setAlpha(1);
     }
     // orbit orbs
     if (G.orbit.length) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      G.orbit.forEach(o => {
+      const orbSpr = bulletSprite('orb', ch.color);
+      for (let i = 0; i < G.orbit.length; i++) {
+        const o = G.orbit[i];
         const ox = P.x + Math.cos(o.a) * o.r, oy = P.y + Math.sin(o.a) * o.r;
-        const spr = bulletSprite('orb', ch.color);
-        ctx.drawImage(spr, ox - 12, oy - 12, 24, 24);
-      });
-      ctx.restore();
+        ctx.drawImage(orbSpr, ox - 12, oy - 12, 24, 24);
+      }
     }
+    setComp('source-over'); setSmooth(false); setAlpha(1);
     const blink = P.invuln > 0 && Math.floor(G.time * 12) % 2 === 0;
     drawHero(P.x, P.y, P.frame, blink ? .45 : 1);
     if (G.bombT > 0) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.imageSmoothingEnabled = true;
+      setComp('lighter');
       const ns = NOVA_SHEET[ch.id] || 'shock_wave';
       fxDraw(ns, P.x, P.y, 118 + Math.sin(G.time * 9) * 8, { t: G.time, loop: true, alpha: .55, rot: G.time * 1.6 });
-      ctx.restore();
+      xfReset(); setComp('source-over'); setSmooth(false); setAlpha(1);
     }
   }
 
-  // enemy bullets
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const b of G.eb) {
-    const spr = ebulletSpr(b.kind, b.color);
-    const s = b.kind === 'big' ? 27 : b.kind === 'rice' ? 21 : 20;
-    ctx.save(); ctx.translate(b.x, b.y);
-    if (b.kind === 'needle') ctx.rotate(Math.atan2(b.vy, b.vx));
-    ctx.drawImage(spr, -s / 2, -s / 2, s, s);
-    ctx.restore();
+  // enemy bullets (sprite + size pre-resolved at spawn; base transform only)
+  const ebs = G.eb;
+  if (ebs.length) {
+    setComp('lighter'); setSmooth(false); setAlpha(1);
+    for (let i = 0; i < ebs.length; i++) {
+      const b = ebs[i];
+      if (b.kind === 'needle') {
+        xfAt(b.x, b.y, b.rot);
+        ctx.drawImage(b.spr, -b.hs, -b.hs, b.s, b.s);
+        xfReset();
+      } else {
+        ctx.drawImage(b.spr, b.x - b.hs, b.y - b.hs, b.s, b.s);
+      }
+    }
+    setComp('source-over'); setAlpha(1);
   }
-  ctx.restore();
 
   // skill vfx (charge / bomb themed effects)
   drawVfx();
 
-  // fx
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const f of G.fx) {
-    const a = Math.max(0, f.life / f.max);
-    const r = Math.max(1.5, f.size * a * 2.4);
-    ctx.globalAlpha = Math.min(1, a);
-    ctx.drawImage(glowSpr(f.color), f.x - r, f.y - r, r * 2, r * 2);
+  // fx particles (pooled, pre-resolved glow sprite)
+  const fxs = G.fx;
+  if (fxs.length) {
+    setComp('lighter'); setSmooth(true);
+    for (let i = 0; i < fxs.length; i++) {
+      const f = fxs[i];
+      const a = f.life / f.max;
+      if (a <= 0) continue;
+      const r = Math.max(1.5, f.size * a * 2.4);
+      setAlpha(a > 1 ? 1 : a);
+      ctx.drawImage(f.spr, f.x - r, f.y - r, r * 2, r * 2);
+    }
+    setAlpha(1); setComp('source-over'); setSmooth(false);
   }
-  ctx.restore();
 
   // floating texts
-  for (const t of G.texts) {
-    ctx.save(); ctx.globalAlpha = Math.min(1, t.life * 2);
-    ctx.fillStyle = t.color; ctx.font = 'bold 12px Galmuri11, monospace';
-    ctx.textAlign = 'center'; ctx.fillText(t.txt, t.x, t.y);
-    ctx.restore();
+  const texts = G.texts;
+  if (texts.length) {
+    ctx.font = 'bold 12px Galmuri11, monospace';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < texts.length; i++) {
+      const t = texts[i];
+      setAlpha(Math.min(1, t.life * 2));
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.txt, t.x, t.y);
+    }
+    setAlpha(1);
   }
 
-  // vignette
-  ctx.save();
-  const vg = ctx.createRadialGradient(VW / 2, VH * 0.42, VH * 0.36, VW / 2, VH * 0.44, VH * 1.02);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.32)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
-  ctx.restore();
+  // vignette (cached full-frame overlay)
+  ctx.drawImage(VIGNETTE_C, 0, 0, VW, VH);
 
-  ctx.restore(); // shake
-
-  // flash / hit vignette
+  // flash / hit vignette (screen-space, not shaken)
+  ctx.setTransform(SS, 0, 0, SS, 0, 0);
   if (G.flash > 0) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    setComp('lighter'); setAlpha(1);
     ctx.fillStyle = 'rgba(255,240,210,' + (G.flash * .55) + ')';
     ctx.fillRect(0, 0, VW, VH);
-    ctx.restore();
+    setComp('source-over');
   }
   if (G.hitFlash > 0) {
-    ctx.save();
-    const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * .2, VW / 2, VH / 2, VH * .75);
-    g.addColorStop(0, 'transparent'); g.addColorStop(1, 'rgba(220,40,40,' + (G.hitFlash * .55) + ')');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-    ctx.restore();
+    setAlpha(G.hitFlash);
+    ctx.drawImage(HITFLASH_C, 0, 0, VW, VH);
+    setAlpha(1);
   }
 
-  // skill name callout (canvas banner)
+  // skill name callout (baked banner canvas)
   drawCallout();
 }
 
@@ -3621,6 +3964,7 @@ function wire() {
     fitCanvas();
   });
   $('#btn-codex').addEventListener('click', () => openCodex('char'));
+  $('#btn-random').addEventListener('click', randomHero);
   $('#btn-rank').addEventListener('click', () => { Snd.ui(); openRank(); });
   $('#btn-ach').addEventListener('click', openAch);
   $('#rank-close').addEventListener('click', closeRank);
@@ -3730,6 +4074,8 @@ function wire() {
 /* ── boot ───────────────────────────────────────────────── */
 loadPromise.then(() => {
   $('#boot').style.display = 'none';
+  buildOverlays();
+  buildItemSprites();
   wire();
   show('scr-lobby');
   requestAnimationFrame(loop);
@@ -3744,6 +4090,7 @@ window.SKY = {
   bgInfo() { return { sky: BG_IMG.sky ? BG_IMG.sky.naturalWidth : 0, far: BG_IMG.far ? BG_IMG.far.naturalWidth : 0, near: BG_IMG.near ? BG_IMG.near.naturalWidth : 0 }; },
   bgmState() { return BGM.current(); },
   openRank, closeRank, renderRank, submitRank, recordScore,
+  selectHero, randomHero,
   result(win) { showResult(!!win); },
   die() { gameOver(); },
   setStage(i) { G.st = 'play'; startStage(i); },
