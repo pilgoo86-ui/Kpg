@@ -3,6 +3,7 @@
 ## 파일
 - `index.html` — 게임 전체(단일 파일, 외부 요청 0). UI·전투·마을·모달·미니게임이 모두 들어 있다.
 - `sprites/*.png` — 실제 2D 비트맵 투명 PNG 27장. 로비/도감은 `<img>`, 전투는 `ctx.drawImage`(imageSmoothingEnabled=false).
+- `sprites/equip_icons.png` — 장비 아이콘 34종 스프라이트시트(6×6칸, 칸 128px, 768×768, 투명 PNG). 장비 종이 인형·가방 30칸·툴팁 머리·대장간 강화/제작 카드에 `.eic`(CSS 스프라이트 크롭 `<img>`)로 그린다. `tools/sinsi_equip_icons.py`가 SVG 34종을 만들어 헤드리스 Chromium으로 렌더링한다(자체 제작 아트워크).
 - `fx/*.png` — 스킬·전투 이펙트용 스프라이트시트 34장(가로 스트립, 프레임 정사각형). 전부 CC0 공개 에셋을 가공한 것 — 출처는 `CREDITS.md`.
 - `fx/manifest.json` — 시트별 프레임 수·크기·원본 코드(다시 만들 때 쓰는 대장, 페이지는 읽지 않는다).
 
@@ -48,6 +49,27 @@
 - `tmp/sinsi_v2/shots_final.py` — `downloads/sinsi_v2_battle_vfx.png`, `downloads/sinsi_v2_d2_stats_equip.png`, `downloads/sinsi_v2_d2_inventory.png`.
 - 기존 `tools/sinsi_verify.py`(전투·지역·보스·씨름·방어전·시련·저장)도 그대로 통과.
 
+## v4 (2026-12-18) — 절기 무한 순환 버그 · 몬스터 수 · 장비 이미지
+### 1) 24절기 무한 순환 버그 수정
+- 원인: 밤→낮 전환 때 `setNight(false)`가 `G.dayT`를 0으로 되돌리지 않아(수동 전환일 때만 0), `G.dayT`가 `dayLen + nightLen`(약 260) 위에 그대로 남았다. 다음 프레임부터 낮→밤→다음 절기가 매 프레임 반복됐다.
+- 수정: `updateDayNight()`에서 한 바퀴(낮 150초 + 밤)가 끝나면 `G.dayT = 0; S.dayT = 0;`로 되돌린 뒤 낮 전환·절기 +1을 한 번만 수행한다. 필드 외 모드(수련·백귀야행)에서는 시간이 흐르지 않는다.
+- 저장 가드: `sanitizeTimeState()`가 로드(`migrateState`)와 필드 진입(`initField`) 때 `S.term`을 0~23으로 정규화하고, `S.dayT`가 위상 범위(낮 0~150, 밤 150~150+nightLen)를 벗어나거나 음수/비숫자면 깨끗이 초기화한다. 이미 오염된 `dayT:99999` 저장도 0(밤이면 150)에서 다시 시작한다.
+- 검증 훅: `__SN.dayNight()`, `__SN.advanceDay(dt)`.
+
+### 2) 몬스터 수 축소 ("몬스터숫자 조금만 줄여봐 너무 많이나와")
+- 필드 첫 입장 9 → **5** (`FIELD_MOB_INIT`), 필드 동시 상한 8 → **5** (`FIELD_MOB_CAP`), 일반 스폰 간격 1.6 → **2.4초**.
+- 백귀야행(마을 방어) 동시 상한 10 → **6** (`DEFENSE_MOB_CAP`). 낮↔밤 전환 시 추가 스폰도 상한(5)을 넘지 않게 조정.
+
+### 3) 장비 실제 이미지 추가 ("장비들 이미지 추가해줘")
+- `sprites/equip_icons.png` — 128×128칸 34종(무기 8: 환도·운검·철퇴·각궁·부적·방울·쌍단검·신장의 창 / 투구 4 / 갑옷 4 / 장갑 3 / 허리띠 3 / 장화 3 / 보조 3 / 목걸이 3 / 반지 3). 6×6 격자 768×768.
+- 장비 화면 종이 인형 10칸(빈 칸은 회색 실루엣 아이콘), 가운데 갑옷 칸 좌상단 갑옷 배지, 가방 6×5 30칸, 아이템 툴팁 머리(48px), 대장간 착용 장비 강화 카드(38px)·제작 9부위 아이콘 줄에 표시.
+- 구현: `EQUIP_ICONS`(부위별 베이스 이름 → 시트 번호), `equipIconHTML(it, key)`/`equipIconByIdx(idx, empty)`, CSS `.eic`(칸 크기 컨테이너에 `width/height:600%`, `--c/--r`로 크롭). `image-rendering:auto`로 축소 선명도 유지.
+- 제작: `tools/sinsi_equip_icons.py` (SVG 아트워크 → 헤드리스 Chromium 렌더 → PIL 2× 다운샘플 → `sprites/equip_icons.png`).
+
+### 4) v4 검증
+- `tools/sinsi_fix_verify.py` → `tools/sinsi_fix_verify.json` (모바일 390×844 · 데스크톱 1280×800): 콘솔/페이지 오류 0, 가로 넘침 0, 스프라이트 27/27 + fx 34/34 + equip_icons 768×768 로드, 하루 넘어 절기 정확히 +1(프레임마다 반복 없음)·낮으로 돌아간 뒤 150초까지 밤 false 유지, 오염 저장 4종 정리, 필드 최대 5마리·백귀야행 최대 6마리, 장비/가방/툴팁/대장간 아이콘 전부 `naturalWidth > 0`.
+- 스크린샷: `downloads/sinsi_fix_field.png`, `downloads/sinsi_fix_equip.png` (+ `sinsi_fix_bag.png`, `sinsi_fix_forge.png`, 데스크톱 `sinsi_fix_*_desktop.png`).
+
 ## 스프라이트 구성 (27)
 - 직업 6: hero_hwarang, hero_jangsa, hero_singung, hero_mudang, hero_dosa, hero_jagaek
 - 요괴 9: mob_akgwi, mob_jangdok, mob_bulgae, mob_heotgeot, mob_dalgyal, mob_eoduksini, mob_geuseundae, mob_dokkaebi, mob_haetaegoe
@@ -68,6 +90,7 @@ visibilitychange·pagehide·레벨업·구매·지역 이동·보스 클리어·
 `window.__SN` — `ready() scene() state() dom() dbg() sprites() draws() start(cls,gender,name) enter(mode,region) night(v) boss() killBoss() tactic(t) attack() skill(i) spawnNear(id,stun) spawnAt(id,dx,dy,stun) mobList() hitTest() skillTest(i) resetCds() god(v) auto(v) speed(n) forge() food(i) wrestle.open/jump/press termNext() regionUnlocked(i) modal.open/close exit() save() load() quiet(v)` +
 v2: `char(tab) closeChar() tab(t) select(uid) selectSlot(key) derived() attrs() addStat(k,n) autoStats() resetStats() setLevel(n) giveItem(slot,rar,ilvl) fillBag(n) bagList() equip(uid,key) unequip(key) gear() sell(uid) junk() autoEquip() dropLoot(kind,dist) lootList() autoLoot(v) motion() callout() skillInfo() mp() fxCount() craft(slot) craftCost() pause(v)` +
 v3: `fx()`(시트 34장 로드 상태) `fxlive()`(재생 중인 이펙트) `fxcount()`
+v4: `dayNight()` `advanceDay(dt)` (절기·낮밤 검증용)
 
 이펙트 에셋 출처·라이선스·가공 방법: `CREDITS.md` (open-RPGFXS · CC0 1.0).
 

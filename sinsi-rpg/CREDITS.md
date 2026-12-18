@@ -6,6 +6,8 @@
 
 직업 스프라이트(`sprites/hero_dosa.png`, `hero_jagaek.png`)는 이 저장소의 것이 아니라 게임용으로 새로 생성한 그림이다(2026-12-18).
 
+장비 아이콘 시트(`sprites/equip_icons.png`, 34종)는 외부 에셋을 쓰지 않고 이 게임용으로 새로 그린 아트워크다(2026-12-18, `tools/sinsi_equip_icons.py`의 SVG → Chromium 렌더).
+
 ## 에셋: open-RPGFXS — CC0 1.0
 
 - 저장소: https://github.com/vetyj2/open-RPGFXS

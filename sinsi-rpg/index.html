@@ -303,7 +303,8 @@ input{font-family:inherit}
 .mrow{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(120,90,50,.22)}
 .mrow:last-child{border-bottom:none}
 .mrow .th{width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto}
-.mrow .th img{max-height:38px;max-width:38px;object-fit:contain}
+.mrow .th>img{max-height:38px;max-width:38px;object-fit:contain}
+.mrow .th .eic{width:38px;height:38px}
 .mrow .tx{flex:1;min-width:0}
 .mrow .tx b{font-family:Hahmlet,serif;font-size:13px;font-weight:600;letter-spacing:.04em}
 .mrow .tx p{margin:2px 0 0;font-size:11px;color:#57483a;line-height:1.45}
@@ -384,13 +385,22 @@ html[data-wide] #party-hud{width:160px}
 .d2panel>h4{margin:0 0 7px;font-family:Hahmlet,serif;font-size:12px;letter-spacing:.16em;color:#d9b978;display:flex;align-items:center;gap:6px}
 .d2panel>h4 .sub{margin-left:auto;font-family:Galmuri11,monospace;font-size:8px;color:#8a7857;letter-spacing:0}
 
+/* --- equipment icon sprite (sprites/equip_icons.png · 6x6 cells of 128px) --- */
+.eic{position:relative;display:block;flex:0 0 auto;overflow:hidden;border-radius:6px;pointer-events:none;
+  border:1px solid #4a3a26;background:radial-gradient(circle at 50% 35%,rgba(86,68,42,.55),rgba(12,10,7,.9))}
+.eic>img{position:absolute;max-width:none;max-height:none;width:600%;height:600%;left:calc(var(--c,0) * -100%);top:calc(var(--r,0) * -100%);
+  object-fit:fill;filter:none;image-rendering:auto;pointer-events:none}
+.eic.empty{border-color:#3f3323;background:radial-gradient(circle at 50% 35%,rgba(64,54,38,.5),rgba(12,10,7,.85))}
+.eic.empty>img{filter:grayscale(1) brightness(.55);opacity:.42}
+
 /* --- paper doll --- */
 .paper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
   grid-template-areas:"amulet helm ring1" "weapon body ring2" "offhand body belt" "gloves body boots";grid-auto-rows:minmax(56px,auto)}
 .pslot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:56px;
   border:1px solid #55432c;border-radius:8px;background:radial-gradient(circle at 50% 28%,rgba(78,62,38,.5),rgba(12,10,7,.92));padding:4px 2px;color:#a89471}
-.pslot .pg{font-family:Hahmlet,serif;font-size:18px;line-height:1}
+.pslot .eic{width:40px;height:40px;margin-bottom:1px}
 .pslot .pl{font-family:Galmuri11,monospace;font-size:8px;opacity:.62}
+@media (min-width:760px){.pslot .eic{width:46px;height:46px}}
 .pslot .pi{font-family:Hahmlet,serif;font-size:9px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ffe9bd}
 .pslot.r0{border-color:#8d8474;color:#efe9d8}
 .pslot.r1{border-color:#4f80b4;color:#9fc6ff;box-shadow:0 0 7px rgba(90,150,220,.22) inset}
@@ -402,7 +412,9 @@ html[data-wide] #party-hud{width:160px}
   background:radial-gradient(75% 62% at 50% 34%,rgba(74,58,36,.72),rgba(9,7,5,.96))}
 .bodycell:before{content:'';position:absolute;inset:0;background:
   radial-gradient(50% 40% at 50% 88%,rgba(232,197,106,.12),transparent 70%)}
-.bodycell img{position:relative;height:84%;max-height:200px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.75))}
+.bodycell>img{position:relative;height:84%;max-height:200px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.75))}
+.bodycell .bodyic{position:absolute;left:6px;top:6px;width:34px;height:34px;z-index:2}
+.bodycell .bodyic .eic{width:100%;height:100%}
 .bodycell .bn{position:absolute;left:0;right:0;bottom:0;padding:3px 2px;text-align:center;font-family:Galmuri11,monospace;font-size:8px;
   background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));color:#e9d9b4}
 .bodycell.r1 .bn{color:#9fc6ff}
@@ -435,12 +447,12 @@ html[data-wide] #party-hud{width:160px}
 .bagbar button{padding:5px 8px;border-radius:7px;border:1px solid #6b5836;background:#241c15;color:#dfceaa;font-family:Galmuri11,monospace;font-size:9px}
 .bagbar button.on{border-color:#8a6516;background:linear-gradient(180deg,#e8c56a,#bd8a22);color:#241a08;font-weight:700}
 .baggrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.bcell{position:relative;aspect-ratio:1/1;min-width:0;border:1px solid #3f3323;border-radius:7px;
+.bcell{position:relative;aspect-ratio:1/1;min-width:0;padding:0;border:1px solid #3f3323;border-radius:7px;
   background:linear-gradient(180deg,#1a1510,#0e0b08);display:flex;align-items:center;justify-content:center;color:#4f4433;
   font-family:Hahmlet,serif;font-size:15px;box-shadow:0 0 0 1px rgba(0,0,0,.5) inset}
 .bcell.it{color:#d8c9a6;background:linear-gradient(180deg,#221b13,#14100b)}
 .bcell.it.sel{outline:2px solid #ffd98a;outline-offset:1px}
-.bcell .g{line-height:1;font-family:Hahmlet,serif;font-size:17px;text-shadow:0 1px 3px #000}
+.bcell .eic{width:82%;height:82%}
 .bcell .q{position:absolute;right:3px;bottom:1px;font-family:Galmuri11,monospace;font-size:7px;opacity:.85}
 .bcell .qdot{position:absolute;right:4px;bottom:4px;width:5px;height:5px;border-radius:50%;box-shadow:0 0 5px currentColor}
 .bcell .fq{position:absolute;left:3px;top:1px;font-family:Galmuri11,monospace;font-size:7px;color:#8fd8a0}
@@ -451,6 +463,9 @@ html[data-wide] #party-hud{width:160px}
 
 /* --- item tooltip --- */
 .itip{margin-top:8px;border:1px solid #6b5836;border-radius:9px;background:linear-gradient(180deg,#231c14,#0d0a07);padding:8px 9px}
+.itip .tiphead{display:flex;align-items:center;gap:8px}
+.itip .tiphead .eic{width:48px;height:48px}
+.itip .tiphead .tt2{flex:1;min-width:0}
 .itip .nm{font-family:Hahmlet,serif;font-size:14px;letter-spacing:.03em}
 .itip .nm.r0{color:#efe9d8}.itip .nm.r1{color:#9fc6ff}.itip .nm.r2{color:#ffe07a}.itip .nm.r3{color:#ffb066}
 .itip .sub{font-family:Galmuri11,monospace;font-size:9px;color:#a99573;margin-top:1px}
@@ -463,6 +478,10 @@ html[data-wide] #party-hud{width:160px}
 .itip .acts button.pri{border-color:#8a6516;background:linear-gradient(180deg,#e8c56a,#bd8a22);color:#241a08;font-weight:700}
 .itip .acts button.danger{color:#ff9a8a;border-color:#7a3a2e}
 .emptyhint{font-family:Galmuri11,monospace;font-size:9px;color:#8a7857;margin-top:6px;line-height:1.5}
+.craftstrip{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.craftstrip .ci{display:flex;flex-direction:column;align-items:center;gap:2px;width:42px}
+.craftstrip .ci .eic{width:32px;height:32px}
+.craftstrip .ci span{font-family:Galmuri11,monospace;font-size:7px;color:#8a7857;white-space:nowrap}
 
 </style>
 </head>
@@ -949,6 +968,7 @@ function migrateState(old) {
   S.items = S.items.filter(it => it && it.uid && it.slot);
   if (typeof S.autoLoot !== 'boolean') S.autoLoot = true;
   if (!Array.isArray(S.seen)) S.seen = [];
+  sanitizeTimeState();
 }
 
 function ensureParty() {
@@ -1076,6 +1096,7 @@ function initField(mode, regionIdx) {
   resizeCanvas();
   G.mode = mode || 'field';
   G.region = regionIdx == null ? S.region : regionIdx;
+  sanitizeTimeState();
   G.night = mode === 'defense' ? true : !!S.night;
   G.dayT = S.dayT || 0;
   const ws = worldSize();
@@ -1091,7 +1112,7 @@ function initField(mode, regionIdx) {
   if (mode === 'defense') { startDefense(); }
   else if (mode === 'trial') { startTrialField(); }
   else {
-    for (let i = 0; i < 9; i++) spawnRandomMob();
+    for (let i = 0; i < FIELD_MOB_INIT; i++) spawnRandomMob();
   }
   G.on = true; G.paused = false; G.started = false;
   G.lastT = performance.now();
@@ -1315,6 +1336,9 @@ function drawGate(c, x, y, R) {
 }
 
 /* ---------------- spawning ---------------- */
+const FIELD_MOB_INIT = 5;   // 필드 첫 입장 몬스터 수 (기존 9 → 5)
+const FIELD_MOB_CAP = 5;    // 필드 동시 몬스터 상한 (기존 8 → 5)
+const DEFENSE_MOB_CAP = 6;  // 백귀야행 동시 몬스터 상한 (기존 10 → 6)
 function regionScale(idx) { return 1 + idx * 0.55; }
 
 function spawnMob(id, x, y, opts) {
@@ -1408,7 +1432,7 @@ function update(dt) {
   updateCallout(dt);
   if (G.mode === 'field' && !G.boss) {
     G.spawnT -= dt;
-    if (G.spawnT <= 0 && G.mobs.length < 8) { spawnRandomMob(); G.spawnT = 1.6; }
+    if (G.spawnT <= 0 && G.mobs.length < FIELD_MOB_CAP) { spawnRandomMob(); G.spawnT = 2.4; }
   }
   if (G.mode === 'defense') updateDefense(dt);
   if (G.mode === 'trial') updateTrialField(dt);
@@ -1426,12 +1450,34 @@ function updateCamera(dt) {
 }
 
 function updateDayNight(dt) {
+  if (G.mode !== 'field') return;
   G.dayT += dt;
   S.dayT = G.dayT;
   const dayLen = 150, nightLen = Math.round(110 * (termNow().nightMul || 1));
-  if (G.mode !== 'field') return;
   if (!G.night && G.dayT > dayLen) { setNight(true); }
-  else if (G.night && G.dayT > dayLen + nightLen) { setNight(false); S.term = (S.term + 1) % 24; toast(termNow().n + ' — ' + (termNow().note || '절기가 바뀌었다')); saveGame(); syncHud(); }
+  else if (G.night && G.dayT > dayLen + nightLen) {
+    // 한 바퀴(낮+밤)가 끝나면 시간을 0으로 되돌린 뒤 낮으로 전환하고 절기를 한 번만 넘긴다
+    G.dayT = 0; S.dayT = 0;
+    setNight(false);
+    S.term = (S.term + 1) % 24;
+    toast(termNow().n + ' — ' + (termNow().note || '절기가 바뀌었다'));
+    saveGame(); syncHud();
+  }
+}
+
+// 저장된 dayT가 범위를 벗어났거나 손상됐으면 현재 낮/밤 위상에 맞게 정리한다
+function sanitizeTimeState() {
+  if (typeof S.term !== 'number' || !isFinite(S.term)) S.term = 0;
+  S.term = ((Math.trunc(S.term) % 24) + 24) % 24;
+  S.night = !!S.night;
+  const dayLen = 150, nightLen = Math.round(110 * (termNow().nightMul || 1));
+  if (typeof S.dayT !== 'number' || !isFinite(S.dayT) || S.dayT < 0) S.dayT = 0;
+  if (S.night) {
+    if (S.dayT > dayLen + nightLen || S.dayT < dayLen) S.dayT = dayLen;
+  } else if (S.dayT > dayLen) {
+    S.dayT = 0;
+  }
+  return S.dayT;
 }
 
 function setNight(v, manual) {
@@ -1445,7 +1491,8 @@ function setNight(v, manual) {
     const w = m.def.when;
     return w === 'both' || (v ? w === 'night' : w === 'day');
   });
-  for (let i = 0; i < 2; i++) spawnRandomMob();
+  const addN = Math.min(2, Math.max(0, FIELD_MOB_CAP - G.mobs.length));
+  for (let i = 0; i < addN; i++) spawnRandomMob();
   syncHud();
   updateBossCall();
 }
@@ -2241,7 +2288,7 @@ function updateDefense(dt) {
   const d = G.defense; if (!d) return;
   d.t += dt; d.spawnT -= dt;
   const cx = G.world.w / 2, cy = G.world.h / 2;
-  if (d.spawnT <= 0 && G.mobs.length < 10) {
+  if (d.spawnT <= 0 && G.mobs.length < DEFENSE_MOB_CAP) {
     d.spawnT = 1.1;
     const m = spawnRandomMob();
     if (m) { const a = rnd(0, 6.28); m.x = clamp(cx + Math.cos(a) * 520, 80, G.world.w - 80); m.y = clamp(cy + Math.sin(a) * 460, 80, G.world.h - 80); m.siege = true; }
@@ -3063,7 +3110,7 @@ function forgeModal() {
     const it = equippedItem(k);
     if (!it) return '';
     const R = rarityOf(it);
-    return '<div class="mrow"><div class="th" style="font-family:Hahmlet,serif;font-size:18px">' + SLOTS[k].g + '</div>' +
+    return '<div class="mrow"><div class="th">' + equipIconHTML(it, k) + '</div>' +
       '<div class="tx"><b style="color:' + R.color + '">' + esc(itemLabel(it)) + '</b><p>' + R.k + ' · 장비 강화 +' + (it.forge || 0) + ' / 10</p></div>' +
       '<button class="btn dark" data-iforge="' + k + '" style="flex:0 0 auto;padding:7px 10px;font-size:11px">강화</button></div>';
   }).join('');
@@ -3072,7 +3119,9 @@ function forgeModal() {
     '<p style="font-size:11px;color:#7a6547;margin-top:8px">다음 강화 비용 <span class="cost">' + won(cost) + ' 엽전</span>' + (S.activeSpirit === 'bulgasari' ? ' (불가사리 −20%)' : '') + '<br>강화는 실패하지 않는다. 최대 20단계.</p>' +
     '<div class="sec-title" style="margin-top:10px">착용 장비 강화 — 부위마다 +8%</div>' + (eqRows || '<p class="emptyhint" style="color:#8a7857">착용한 장비가 없다. 가방에서 먼저 장착하라.</p>') +
     '<div class="sec-title" style="margin-top:10px">제작 — ' + won(craftCost()) + ' 엽전</div>' +
-    '<p style="font-size:11px;color:#8a7857">지금 레벨 기준 장비를 무작위 부위로 만든다. 만들수록 좋은 것이 나온다.</p>';
+    '<p style="font-size:11px;color:#8a7857">지금 레벨 기준 장비를 무작위 부위로 만든다. 만들수록 좋은 것이 나온다.</p>' +
+    '<div class="craftstrip">' + [['무기', 0], ['투구', 9], ['갑옷', 13], ['장갑', 18], ['허리띠', 19], ['장화', 22], ['방패', 25], ['목걸이', 30], ['반지', 31]]
+      .map(x => '<div class="ci">' + equipIconByIdx(x[1], false) + '<span>' + x[0] + '</span></div>').join('') + '</div>';
   const m = openModal('대장간 — 쇠를 두드린다', body, [
     { label: '강화하기', cls: 'primary', disabled: S.weaponLvl >= 20, fn: () => { doForge(); } },
     { label: '장비 제작', cls: 'dark', keepOpen: true, fn: () => {
@@ -3447,6 +3496,8 @@ window.__SN = {
   fxcount: () => G.fx.length,
   draws: () => G.stats.draws,
   dbg: () => ({ on: G.on, paused: G.paused, raf: G.raf, t: +G.t.toFixed(2), mode: G.mode, player: G.player ? [Math.round(G.player.x), Math.round(G.player.y), G.player.dir] : null, mobs: G.mobs.length, canvas: [G.w, G.h], world: [G.world.w, G.world.h], cam: [Math.round(G.cam.x), Math.round(G.cam.y)], draws: G.stats.draws, modal: $('#overlay').classList.contains('on') }),
+  dayNight: () => ({ dayT: +G.dayT.toFixed(3), night: G.night, sNight: !!S.night, sDayT: +(+S.dayT || 0).toFixed(3), term: S.term, termName: termNow().n, mode: G.mode }),
+  advanceDay: (dt) => { updateDayNight(dt); return { dayT: +G.dayT.toFixed(3), night: G.night, sNight: !!S.night, sDayT: +(+S.dayT || 0).toFixed(3), term: S.term, termName: termNow().n }; },
   state: () => ({
     scene: __SN.scene(), cls: S.cls, gender: S.gender, name: S.name, lvl: S.lvl, exp: S.exp, gold: S.gold,
     hp: G.player ? Math.round(G.player.hp) : S.hp, hpMax: G.player ? G.player.hpMax : derived().hpMax,
@@ -3579,6 +3630,40 @@ const SLOTS = {
   boots:   { n: '장화',       g: '靴', area: 'boots' }
 };
 const SLOT_ORDER = ['helm', 'amulet', 'armor', 'weapon', 'offhand', 'gloves', 'belt', 'ring1', 'ring2', 'boots'];
+
+/* 장비 아이콘 — sprites/equip_icons.png (6x6 칸, 한 칸 128px) */
+const EQUIP_ICON_SHEET = 'sprites/equip_icons.png';
+const EQUIP_ICON_COLS = 6;
+const EQUIP_ICONS = {
+  weapon:  { '환도': 0, '운검': 1, '철퇴': 2, '각궁': 3, '부적': 4, '방울': 5, '쌍단검': 6, '신장의 창': 7 },
+  helm:    { '전립': 8, '투구': 9, '가면': 10, '화관': 11 },
+  armor:   { '솜옷': 12, '두정갑': 13, '신단갑': 14, '수호의 갑': 15 },
+  gloves:  { '궁갑': 16, '호완': 17, '무사의 장갑': 18 },
+  belt:    { '전대': 19, '노리개': 20, '대님': 21 },
+  boots:   { '짚신': 22, '행전': 23, '초혼의 장화': 24 },
+  offhand: { '방패': 25, '손거울': 26, '부적 방패': 27 },
+  amulet:  { '노리개': 28, '만장': 29, '호신부': 30 },
+  ring:    { '은가락지': 31, '옥가락지': 32, '호안석': 33 }
+};
+const EQUIP_ICON_FALLBACK = { helm: 9, amulet: 30, armor: 13, weapon: 0, offhand: 25, gloves: 18, belt: 19, ring1: 31, ring2: 31, boots: 22 };
+function equipIconByIdx(idx, empty) {
+  idx = Math.max(0, Math.min(EQUIP_ICON_COLS * EQUIP_ICON_COLS - 1, idx | 0));
+  const c = idx % EQUIP_ICON_COLS, r = Math.floor(idx / EQUIP_ICON_COLS);
+  return '<span class="eic' + (empty ? ' empty' : '') + '" data-icon="' + idx + '" style="--c:' + c + ';--r:' + r + '">' +
+    '<img src="' + EQUIP_ICON_SHEET + '" alt="" draggable="false"></span>';
+}
+function equipIconIdx(it) {
+  if (!it) return -1;
+  const m = EQUIP_ICONS[it.slot];
+  if (m && it.base && it.base.n in m) return m[it.base.n];
+  return -1;
+}
+function equipIconHTML(it, key) {
+  let idx = equipIconIdx(it);
+  if (idx < 0) idx = EQUIP_ICON_FALLBACK[key || (it && it.slot) || 'weapon'];
+  if (idx == null) idx = 0;
+  return equipIconByIdx(idx, !it);
+}
 const EQ_KEYS = ['helm', 'amulet', 'armor', 'weapon', 'offhand', 'gloves', 'belt', 'ring1', 'ring2', 'boots'];
 
 const BASES = {
@@ -4391,7 +4476,7 @@ function pslotHTML(key) {
   const R = it ? rarityOf(it) : null;
   const sel = CHAR_SEL && CHAR_SEL.src === 'eq' && CHAR_SEL.key === key ? ' sel' : '';
   return '<button class="pslot' + (R ? ' ' + R.cls : '') + sel + '" data-act="slot" data-key="' + key + '" style="grid-area:' + key + '">' +
-    '<span class="pg">' + meta.g + '</span>' +
+    equipIconHTML(it, key) +
     (it ? '<span class="pi">' + esc(itemLabel(it)) + '</span>' : '<span class="pl">' + meta.n + '</span>') + '</button>';
 }
 function bodyCellHTML() {
@@ -4399,6 +4484,7 @@ function bodyCellHTML() {
   const R = it ? rarityOf(it) : null;
   const sel = CHAR_SEL && CHAR_SEL.src === 'eq' && CHAR_SEL.key === 'armor' ? ' sel' : '';
   return '<button class="bodycell' + (R ? ' ' + R.cls : '') + sel + '" data-act="slot" data-key="armor">' +
+    (it ? '<span class="bodyic">' + equipIconHTML(it, 'armor') + '</span>' : '') +
     '<img src="sprites/' + CLASSES[S.cls].sprite + '.png" alt="">' +
     '<span class="bn">' + (it ? esc(itemLabel(it)) : '갑옷 — 비어 있음') + '</span></button>';
 }
@@ -4460,7 +4546,7 @@ function bagCellHTML(it, i) {
   const R = rarityOf(it);
   const sel = CHAR_SEL && CHAR_SEL.src === 'bag' && CHAR_SEL.uid === it.uid ? ' sel' : '';
   return '<button class="bcell it ' + R.cls + sel + '" data-act="item" data-uid="' + it.uid + '">' +
-    '<span class="g">' + (SLOTS[it.slot] || SLOTS.helm).g + '</span>' +
+    equipIconHTML(it) +
     ((it.forge || 0) > 0 ? '<span class="fq">+' + it.forge + '</span>' : '') +
     '<span class="qdot" style="background:' + R.color + '"></span></button>';
 }
@@ -4541,8 +4627,9 @@ function itemTipHTML(it, ctx) {
     myth = mythList[h % mythList.length];
   }
   const cmpName = cur && cur.uid !== it.uid ? '착용 중: ' + esc(itemLabel(cur)) : (ctx === 'bag' ? '이 부위는 비어 있다' : '');
-  return '<div class="itip"><div class="nm ' + R.cls + '">' + esc(itemLabel(it)) + '</div>' +
-    '<div class="sub">' + R.k + ' · ' + slotName(it) + ' · Lv.' + it.ilvl + '</div>' +
+  return '<div class="itip"><div class="tiphead">' + equipIconHTML(it, ctx === 'eq' ? CHAR_SEL.key : null) +
+    '<div class="tt2"><div class="nm ' + R.cls + '">' + esc(itemLabel(it)) + '</div>' +
+    '<div class="sub">' + R.k + ' · ' + slotName(it) + ' · Lv.' + it.ilvl + '</div></div></div>' +
     '<div class="base">' + (it.base.atk ? '공격력 ' : '방어력 ') + baseVal + baseDiff + '</div>' +
     '<div class="aff">' + (aff || '<div style="color:#8a7857">추가 속성 없음</div>') + '</div>' +
     (myth ? '<div class="myth">' + esc(myth) + '</div>' : '') +
