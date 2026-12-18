@@ -57,6 +57,43 @@
 | sprites/fx_honbul_cheoyong.png | 처용 | ORFX-06-001-03 | 바람 · 접선 탈락 뒤 작은 수렴 나선 | 14 → 16 | 에메랄드 #46d98a |
 | sprites/fx_honbul_cheongnang.png | 청낭 | ORFX-07-010-00 | 그림자 보호 · 시작 보존 | 30 → 26 | 전기 파랑·금 #5ec8ff |
 
+## BGM — zuujis-cc0 OpenGameArt Music 미러 (CC0 1.0)
+
+OpenGameArt에 CC0 1.0으로 공개된 곡을 GitHub `zuujis-cc0/opengameart-music-*` 저장소에서 내려받아
+(https://raw.githubusercontent.com/zuujis-cc0/<repo>/main/<path>), `ffmpeg`로 **64 kbps 모노 MP3**로 변환하고
+1MB 이하가 되도록 105초 안팎으로 다듬었습니다(2.2초 페이드아웃). 원본 곡의 저작권자는 아래 표에 그대로 적었습니다.
+가공 스크립트: tools/gy_pack_props.py 옆의 커맨드(`ffmpeg -i <src> -t <sec> -ac 1 -ar 44100 -c:a libmp3lame -b:a 64k <out>`).
+
+| 게임 파일 | 사용처 | GitHub 저장소 | 곡 제목 | 작가 | 원문 출처 |
+|---|---|---|---|---|---|
+| bgm/lobby.mp3 | 로비 | zuujis-cc0/opengameart-music-39 (`oriental-somber/orientalsomber_0.ogg`) | Oriental Somber | Tozan | https://opengameart.org/content/oriental-somber |
+| bgm/stage_seonang.mp3 | 스테이지 · 안개 서낭길 | zuujis-cc0/opengameart-music-77 (`asianoriental1/asianoriental1_0.ogg`) | Asianoriental1 | Tozan | https://opengameart.org/content/asianoriental1 |
+| bgm/stage_pond.mp3 | 스테이지 · 폐궁의 연못 | zuujis-cc0/opengameart-music-75 (`orient-tune-again/tuneorient2_0.ogg`) | Orient Tune Again | Tozan | https://opengameart.org/content/orient-tune-again |
+| bgm/stage_gate.mp3 | 스테이지 · 저승 문턱 | zuujis-cc0/opengameart-music-80 (`dark-shrine-loop/qubodup-yd-DarkShrineLoop-OpenGameArt.mp3`) | Dark Shrine Loop | qubodup (yd) | https://opengameart.org/content/dark-shrine-loop |
+| bgm/stage_snow.mp3 | 스테이지 · 설산 당집 | zuujis-cc0/opengameart-music-81 (`snowfall/Snowfall (Looped ver.)_0.ogg`) | Snowfall (Looped ver.) | Kistol | https://opengameart.org/content/snowfall |
+| bgm/battle.mp3 | 보름달 · 반달 · 그믐달 (전투 격화) | zuujis-cc0/opengameart-music-77 (`asianoriental2/asianoriental2_0.ogg`) | Asianoriental2 | Tozan | https://opengameart.org/content/asianoriental2 |
+| bgm/boss.mp3 | 보스전 | zuujis-cc0/opengameart-music-74 (`great-boss/Great Boss_0.ogg`) | Great Boss | Spring Spring | https://opengameart.org/content/great-boss |
+| bgm/blood.mp3 | 핏빛 달 · 핏빛 저주 | zuujis-cc0/opengameart-music-40 (`red-moon/red_moon_0.mp3`) | Red Moon | Pro Sensory | https://opengameart.org/content/red-moon |
+| bgm/endless.mp3 | 무한 야행 | zuujis-cc0/opengameart-music-78 (`night-prowler/S31-Night Prowler.ogg`) | Night Prowler | section31 | https://opengameart.org/content/night-prowler |
+| bgm/bossrush.mp3 | 보스 러시 | zuujis-cc0/opengameart-music-63 (`evil-boss-music/Evil Boss.mp3`) | Evil boss music | Kosmo The Cat | https://opengameart.org/content/evil-boss-music |
+
+## 월드 소품 · 픽업 · 펫 · 유물 아이콘 (sprites/world_props.png, sprites/relic_icons.png)
+
+새 픽업(엽전·회복·보물상자), 지형 소품(장승·등불·항아리·얼음 기둥·신단수 제단·바위 등), 펫, 유물 아이콘은
+아래 **CC0 1.0** GitHub 자료를 잘라·키워·틴트해 하나의 아틀라스로 묶었습니다(가공 스크립트: tools/gy_pack_props.py).
+
+| 원본 (GitHub) | 파일 | 작가 | 사용 스프라이트 |
+|---|---|---|---|
+| zuujis-cc0/free-game-assets-props | `pixel/items.png` | Zuujis (CC0) | 엽전 4프레임(coin0–3), 회복 하트(heal) |
+| zuujis-cc0/opengameart-2d-art-24 | `pixel-chest-and-money-redo/.../Brown Chest Closed.png` · `Brown Chest Open.png` | TokyoGeisha | 보물상자(chest, chest_rare, chest_open) |
+| zuujis-cc0/opengameart-2d-art-22 | `crystals/Crystals/Crystals/BlueCrystal.png` | IgnasD | 얼음 기둥(icepillar) |
+| zuujis-cc0/opengameart-2d-art-14 | `fantastic-pillar-16x64/pillar_01_withshadow.png` | InThePixel | 돌기둥(pillar) |
+| zuujis-cc0/opengameart-2d-art-25 | `tree-16x16/tree-dark-green-isaiah658.png` · `pine-tree-16x16/pine-tree-isaiah658.png` | isaiah658 | 나무(tree, pine) |
+| zuujis-cc0/free-game-assets-icons | 32개 PNG 아이콘 (128×128 → 64×64) | Zuujis (CC0) | sprites/relic_icons.png 8×4 격자: lantern, honeyjar, iceshard, wind, bolt, vortex, portal, sunburst, wand, leaf, spark, cape, herb, mushroom, compass, hourglass, pendant, crown, heart, pouch, scroll, diamond, amethyst, emerald, ruby, sapphire, topaz, helmet, bone, goldcoin, openbook, orb |
+
+그 밖에 위 표에 없는 world_props.png 스프라이트(jangseung 장승, lantern 등불, jar 항아리, altar 신단수 제단, rock 바위, bones, grass, magnet, club, moonlight, talis_thunder, talis_wind, dash, chaos_tome, pet_crow0/1, pet_dokkaebi0/1, pet_fox0/1, gold_dokkaebi0/1)는
+이 프로젝트에서 같은 5단 음영 + 1px 외곽선 픽셀 화풍으로 직접 그렸습니다.
+
 ## 그 밖
-- BGM·효과음: Web Audio API로 실시간 합성 (외부 음원 없음)
+- 효과음: Web Audio API로 실시간 합성 (외부 음원 없음)
 - 폰트: 시스템 폰트 / Galmuri11, Do Hyeon (앱 런타임 로드)
