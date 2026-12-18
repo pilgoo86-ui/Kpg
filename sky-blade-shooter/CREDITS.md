@@ -46,3 +46,84 @@
 
 두 팩 모두 CC0(퍼블릭 도메인)이라 상업적 이용·수정·재배포에 제약이 없고 출처 표기는
 의무가 아니지만, 제작자에게 감사의 뜻으로 여기에 남깁니다.
+
+---
+
+# v3 추가분 (보스 6–10 · 비트맵 배경 · 스테이지 BGM)
+
+## 3. 보스 6–10 스프라이트 (자체 제작)
+
+`sprites/boss_6.png` ~ `sprites/boss_10.png` — 무명 노승 · 혈매 검귀 · 백뢰 설랑 · 염라대왕 · 태고마제.
+이 미니앱을 위해 새로 만든 오리지널 이미지입니다(외부 게임·캐릭터 IP 사용 없음).
+보스마다 **통상(1형태) + 격노(2형태)** 2프레임을 가로로 이어 붙인 832×352 스프라이트 시트 1장으로
+패킹했고, 생성 이미지의 흰 배경을 제거·256색 양자화해 게임 팔레트에 맞췄습니다.
+
+## 4. 맵 배경 비트맵 아틀라스 — OpenGameArt **CC0 1.0** (GitHub 미러 `zuujis-cc0`)
+
+이전의 절차적 도형(호·직선·원) 배경 렌더링을 **완전히 제거**하고, 아래 오픈소스 CC0 2D 아트를
+팔레트 램프로 색조정・타일링・크로스페이드해 3장의 PNG 아틀라스로 패킹했습니다.
+게임에서는 이 PNG들만 `ctx.drawImage`로 그립니다(런타임 도형 그리기 0).
+
+- `sprites/bg_sky.png` — 10무대 × 360×560 (하늘·달·구름)
+- `sprites/bg_far.png` — 10무대 × 720×560 (원경 산맥·숲, 좌우 타일링)
+- `sprites/bg_near.png` — 10무대 × 720×560 (근경 사찰·토리이·벚꽃·대나무·탑·설원·용암 + 지면, 좌우 타일링)
+
+모두 [OpenGameArt](https://opengameart.org)의 CC0(퍼블릭 도메인) 자산을 게임 제작용으로 미러링한
+[github.com/zuujis-cc0](https://github.com/zuujis-cc0) 저장소에서 가져왔습니다.
+
+| GitHub 저장소 (zuujis-cc0) | 원본 에셋 | 사용한 파일 |
+| --- | --- | --- |
+| `opengameart-2d-art` | Japanese style simple backgrounds | `temple_0.png`(토리이), `sakura_tree_0.png`(벚꽃), `bamboo_3.png`(대나무) |
+| `opengameart-2d-art` | My random Japanese pixel art | `tower_1/tower.png`(탑) |
+| `opengameart-2d-art` | Burning background | `burningbg.png`(화염) |
+| `opengameart-2d-art-2` | Pixel art firey crimson moon | `crimson_moon_meteor_0.png`(혈월) |
+| `opengameart-2d-art-8` | Background Nightsky | `nightsky.png`(별밤) |
+| `opengameart-2d-art-8` | Background Clouds And Mountains Parallax | `Background01/02`, `BackgroundMountain_01/Muntain02`, `Cloud01/02` |
+| `opengameart-2d-art-8` | Full Moon | `moon_3.png`(달) |
+| `opengameart-2d-art-8` | Mountains and trees parallax background detail | `mountainsfardetail_0.png`(원경 산맥) |
+| `opengameart-2d-art-19` | Forest - Backgrounds | `1.png`~`4.png`(숲 원경) |
+| `opengameart-2d-art-20` | Pixel-Art Backgrounds | `Fog_Soft_256x150.png`(안개) |
+| `opengameart-2d-art-22` | Rocky Night | `skyBG.png`(별) |
+| `opengameart-2d-art-22` | Nicesky | `nicesky_0.png`(구름 하늘) |
+| `opengameart-2d-art-22` | Sky Tiles | `sky_3.png`(산 능선) |
+| `opengameart-2d-art-22` | Dark winter background | `ingame_0.png`(겨울 나무) |
+| `opengameart-2d-art-22` | Winter Tileset [16x16] | `snowy_tileset_zaph_0.png`(설원 지면) |
+| `opengameart-2d-art-23` | Lava tileset | `lava tiles.png`(용암 지면) |
+| `opengameart-2d-art-24` | Perfectly Seamless Night Sky | `Starbasesnow.png`(성운) |
+| `opengameart-2d-art-24` | Pixel Art Backgrounds! "Mountain" and "Forest" | `bg_bg1_0.png`(밤 능선) |
+| `opengameart-2d-art-25` | Sunset Temple Tiles | `SunsetTempleBackground.png`, `TempleTIles.png`(사찰 지붕·기둥·현수막·나무) |
+| `opengameart-2d-art-26` | Parallax Mountain Background | `ground.png`(지면), `clouds.png`(구름) |
+
+무대별 사용 예:
+- 1장 밤구름 능선 = nightsky + px_bg1 능선 + forest + 토리이 + 소나무
+- 2장 단풍산 = Sunset Temple 배경 + forestbg(단풍) + 벚꽃 + 토리이
+- 3장 월하 성곽 = nightsky + sky_3 + bcm 산 + 탑·사찰
+- 4장 불타는 요새 = bcm_bg02 + mtn_far + 용암·화염 + 탑·토리이
+- 5장 천공 신전 = nicesky + mtn_far + Sunset Temple 사찰 + 구름바다
+- 6장 안개 폐사원 = nicesky(안개 팔레트) + forestbg 3·4 + 대나무 + 기울어진 토리이
+- 7장 혈매 계곡 = Starbasesnow + crimson_moon + Sunset Temple 배경 + 벚꽃(혈홍)
+- 8장 뇌운 설산 = nightsky + mtn_far + forestbg 1 + 겨울 나무 + snowy_tiles
+- 9장 무간 지옥문 = bcm_bg02 + mtn_far + burningbg + lava + 대형 토리이
+- 10장 천마 신궁 = Starbasesnow + sky_3 + Sunset Temple + 탑·사찰
+
+## 5. 스테이지 BGM — OpenGameArt **CC0 1.0** (GitHub 미러 `zuujis-cc0`)
+
+원본은 OpenGameArt의 CC0 음원을 미러링한 `zuujis-cc0/opengameart-music-*` 저장소에서 받았고,
+`ffmpeg`로 **64 kbps 모노 MP3**로 변환해 용량을 줄였습니다(`bgm/stage_01.mp3` ~ `stage_10.mp3`).
+
+| 무대 | 파일 | 곡 | GitHub | OpenGameArt |
+| --- | --- | --- | --- | --- |
+| 1장 밤구름 능선 | `bgm/stage_01.mp3` | Asianoriental1 | [opengameart-music-77](https://github.com/zuujis-cc0/opengameart-music-77/tree/main/asianoriental1) | <https://opengameart.org/content/asianoriental1> |
+| 2장 단풍산 | `bgm/stage_02.mp3` | Orient 5 | [opengameart-music-39](https://github.com/zuujis-cc0/opengameart-music-39/tree/main/orient-5) | <https://opengameart.org/content/orient-5> |
+| 3장 월하 성곽 | `bgm/stage_03.mp3` | Dark Shrine Loop | [opengameart-music-80](https://github.com/zuujis-cc0/opengameart-music-80/tree/main/dark-shrine-loop) | <https://opengameart.org/content/dark-shrine-loop> |
+| 4장 불타는 요새 | `bgm/stage_04.mp3` | Lava Dungeon Battle | [opengameart-music-19](https://github.com/zuujis-cc0/opengameart-music-19/tree/main/lava-dungeon-battle) | <https://opengameart.org/content/lava-dungeon-battle> |
+| 5장 천공 신전 | `bgm/stage_05.mp3` | Shrine | [opengameart-music-81](https://github.com/zuujis-cc0/opengameart-music-81/tree/main/shrine) | <https://opengameart.org/content/shrine> |
+| 6장 안개 폐사원 | `bgm/stage_06.mp3` | Oriental Somber | [opengameart-music-39](https://github.com/zuujis-cc0/opengameart-music-39/tree/main/oriental-somber) | <https://opengameart.org/content/oriental-somber> |
+| 7장 혈매 계곡 | `bgm/stage_07.mp3` | Red Moon | [opengameart-music-40](https://github.com/zuujis-cc0/opengameart-music-40/tree/main/red-moon) | <https://opengameart.org/content/red-moon> |
+| 8장 뇌운 설산 | `bgm/stage_08.mp3` | Snow Stage | [opengameart-music-8](https://github.com/zuujis-cc0/opengameart-music-8/tree/main/snow-stage) | <https://opengameart.org/content/snow-stage> |
+| 9장 무간 지옥문 | `bgm/stage_09.mp3` | Boss_Koto | [opengameart-music-2](https://github.com/zuujis-cc0/opengameart-music-2/tree/main/bosskoto) | <https://opengameart.org/content/bosskoto> |
+| 10장 천마 신궁 | `bgm/stage_10.mp3` | The Final Battle | [opengameart-music-76](https://github.com/zuujis-cc0/opengameart-music-76/tree/main/the-final-battle) | <https://opengameart.org/content/the-final-battle> |
+
+- 라이선스: 모두 **CC0 1.0 Universal** (퍼블릭 도메인). 재생은 `<audio>` 태그(루프) 기반이며
+  HUD·로비의 🎵 버튼으로 켜고 끌 수 있습니다.
+- 변환: OGG/MP3 원본 → 44.1kHz 모노, 64 kbps MP3 (`libmp3lame`).

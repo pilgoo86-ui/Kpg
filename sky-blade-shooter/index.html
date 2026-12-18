@@ -217,9 +217,36 @@ canvas{display:block}
   background:linear-gradient(180deg,#ff7a5c,var(--verm) 45%,#a52b1a 100%);
   border-color:#ff9f84;box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 8px 20px -10px rgba(226,80,60,.9);
 }
-.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.row2 .btn{min-width:0;white-space:nowrap;font-size:11px;padding:0 4px}
-.row2 .btn .em{font-size:13px;line-height:1}
+.row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.row2 .btn{min-width:0;white-space:nowrap;font-size:10.5px;padding:0 2px;gap:4px}
+.row2 .btn .em{font-size:12px;line-height:1}
+
+/* rank entry + top-30 leaderboard */
+.rank-entry{margin-top:11px;padding:10px 11px 9px;border-radius:13px;background:rgba(232,194,104,.06);border:1px solid rgba(232,194,104,.30)}
+.rank-entry .re-title{font-family:var(--f-pixel);font-size:10px;color:var(--gold);letter-spacing:.14em;margin-bottom:7px;display:flex;justify-content:space-between;align-items:baseline}
+.rank-entry .re-title span{color:var(--muted2);font-size:9px}
+.re-row{display:flex;gap:7px}
+.tag-input{flex:1;min-width:0;min-height:44px;border-radius:11px;background:#0a0714;border:1px solid rgba(232,194,104,.42);color:var(--gold-l);font-family:var(--f-arc);font-size:15px;letter-spacing:.18em;text-align:center;text-transform:uppercase;padding:0 8px;outline:none}
+.tag-input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,194,104,.25)}
+.tag-input::placeholder{color:var(--muted2)}
+.tag-input:disabled{opacity:.55}
+.re-hint{font-family:var(--f-pixel);font-size:8.5px;color:var(--muted2);margin-top:6px;letter-spacing:.05em;text-align:center}
+.re-done{margin-top:8px;font-size:12.5px;color:var(--gold-l);text-align:center;line-height:1.5}
+.re-done b{font-family:var(--f-arc);color:#fff3cd}
+.rank-table{max-height:60vh;overflow-y:auto;overflow-x:hidden;display:grid;gap:3px}
+.rk-row{display:grid;grid-template-columns:26px minmax(0,1fr) 44px 46px 76px;gap:4px;align-items:center;padding:6px 7px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(232,194,104,.08);font-size:11px}
+.rk-row.head{background:none;border:0;padding:2px 7px 4px;font-family:var(--f-pixel);font-size:8px;color:var(--muted2);letter-spacing:.08em}
+.rk-row .r{font-family:var(--f-arc);font-size:10px;color:var(--muted)}
+.rk-row .t{font-family:var(--f-arc);font-size:10.5px;color:var(--gold-l);letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-row .c{color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-row .s{color:#d9cfe6;font-family:var(--f-pixel);font-size:9.5px;white-space:nowrap}
+.rk-row .sc{font-family:var(--f-arc);font-size:10px;color:#fff3cd;text-align:right;white-space:nowrap}
+.rk-row.top1{border-color:rgba(232,194,104,.55);background:linear-gradient(90deg,rgba(232,194,104,.18),rgba(232,194,104,.03))}
+.rk-row.top2{border-color:rgba(200,210,230,.35);background:rgba(200,210,230,.07)}
+.rk-row.top3{border-color:rgba(210,140,90,.4);background:rgba(210,140,90,.08)}
+.rk-row.me{border-color:var(--jade);box-shadow:0 0 0 1px rgba(79,214,176,.35)}
+.rk-empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+.bsheet{width:74px;height:62px;flex:none;background-size:200% 100%;background-position:0 0;background-repeat:no-repeat;image-rendering:pixelated}
 
 /* settings toggles */
 .togs{display:grid;gap:7px;margin-top:14px}
@@ -395,6 +422,7 @@ canvas{display:block}
   overflow-y:auto;
 }
 .overlay.on{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.overlay.on .card{margin:auto 0}
 .card{
   width:100%;max-width:380px;border-radius:20px;padding:18px 16px 16px;
   background:linear-gradient(170deg,#1c1529,#120e1c 60%,#0d0a15);
@@ -491,7 +519,7 @@ canvas{display:block}
   .cgrid{gap:8px}
   .ccell .cn{font-size:11.5px}
   .actions{grid-template-columns:1fr;gap:9px}
-  .row2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row2{grid-template-columns:repeat(4,minmax(0,1fr))}
   #scr-game .hud{padding-left:18px;padding-right:18px}
   .deck{padding-left:24px;padding-right:24px}
   .pad{width:78px;height:78px}
@@ -530,7 +558,10 @@ canvas{display:block}
   <section id="scr-lobby" class="screen on">
     <div class="lob-head">
       <span class="tag">ARCADE · 飛天劍舞</span>
-      <button id="btn-sound" class="icon-btn" aria-label="소리">🔊</button>
+      <div style="display:flex;gap:6px">
+        <button id="btn-bgm-lobby" class="icon-btn" aria-label="배경음악">🎵</button>
+        <button id="btn-sound" class="icon-btn" aria-label="소리">🔊</button>
+      </div>
     </div>
 
     <div class="scroll">
@@ -558,7 +589,7 @@ canvas{display:block}
           <div class="cell"><span class="k">최고 점수</span><span class="v" id="rec-score">0</span></div>
           <div class="cell"><span class="k">도달</span><span class="v small" id="rec-stage">—</span></div>
           <div class="cell"><span class="k">보스 러시</span><span class="v small" id="rush-best">—</span></div>
-          <div class="cell"><span class="k">업적</span><span class="v small" id="rec-ach">0/13</span></div>
+          <div class="cell"><span class="k">업적</span><span class="v small" id="rec-ach">0/18</span></div>
         </div>
 
         <div class="sect-head">
@@ -585,6 +616,7 @@ canvas{display:block}
           <button class="btn" id="btn-start">출격 <span class="k">SORTIE</span></button>
           <div class="row2">
             <button class="btn ghost" id="btn-rush"><span class="em">☠️</span> 보스 러시</button>
+            <button class="btn ghost" id="btn-rank"><span class="em">🏆</span> 랭킹</button>
             <button class="btn ghost" id="btn-codex"><span class="em">📖</span> 도감</button>
             <button class="btn ghost" id="btn-ach"><span class="em">🏅</span> 업적</button>
           </div>
@@ -615,7 +647,7 @@ canvas{display:block}
           </div>
         </div>
 
-        <p class="foot-note">화면을 끌어 비행 · 자동 연사 · 차지 버튼을 눌러 차지샷<br>5개 장 · 5대 마왕 · 10인의 무사</p>
+        <p class="foot-note">화면을 끌어 비행 · 자동 연사 · 차지 버튼을 눌러 차지샷<br>10개 장 · 10대 마왕 · 10인의 무사</p>
       </div>
     </div>
   </section>
@@ -641,6 +673,7 @@ canvas{display:block}
         <span class="k">BOMB</span>
         <span class="pips b" id="hud-bombs"></span>
       </div>
+      <button class="icon-btn" id="btn-bgm" aria-label="배경음악">🎵</button>
       <button class="icon-btn" id="btn-pause" aria-label="일시정지">❚❚</button>
     </div>
 
@@ -736,8 +769,18 @@ canvas{display:block}
         <div class="s"><span class="k">무사</span><span class="v px" id="res-char">—</span></div>
       </div>
       <div class="newrec" id="res-new" style="display:none">신기록</div>
+      <div class="rank-entry" id="rank-entry">
+        <div class="re-title">명예의 전당 기록 <span>TOP 30 · A-Z 0-9</span></div>
+        <div class="re-row">
+          <input id="tag-input" class="tag-input" maxlength="8" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="TAG" aria-label="이름 입력 (영문·숫자 최대 8자)" value="SKY">
+          <button class="btn" id="rank-submit" style="min-height:44px;font-size:15px;padding:0 13px">기록</button>
+        </div>
+        <div class="re-hint">영문 A-Z · 숫자 0-9 · 최대 8자</div>
+        <div class="re-done" id="rank-done" style="display:none"></div>
+      </div>
       <div class="btns">
         <button class="btn verm" id="res-again">다시 도전</button>
+        <button class="btn ghost" id="res-rank">🏆 명예의 전당 TOP 30</button>
         <button class="btn ghost" id="res-lobby">로비로</button>
       </div>
     </div>
@@ -752,7 +795,7 @@ canvas{display:block}
       </div>
       <div class="tabs" id="codex-tabs">
         <button data-t="char" class="on">무사 · 10</button>
-        <button data-t="boss">마왕 · 5</button>
+        <button data-t="boss">마왕 · 10</button>
       </div>
       <div class="dx-grid" id="codex-body" style="max-height:62vh;overflow-y:auto;overflow-x:hidden"></div>
     </div>
@@ -763,10 +806,23 @@ canvas{display:block}
     <div class="card" style="max-width:440px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
         <h3 style="flex:1;text-align:left;font-size:20px">업적</h3>
-        <span class="cc px" id="ach-count" style="color:var(--muted)">0 / 13</span>
+        <span class="cc px" id="ach-count" style="color:var(--muted)">0 / 18</span>
         <button class="icon-btn" id="ach-close" aria-label="닫기">✕</button>
       </div>
       <div style="display:grid;gap:7px;max-height:64vh;overflow-y:auto;overflow-x:hidden" id="ach-body"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ TOP-30 LEADERBOARD ══════════ -->
+  <div class="overlay" id="overlay-rank">
+    <div class="card" style="max-width:440px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+        <h3 style="flex:1;text-align:left;font-size:20px">명예의 전당</h3>
+        <span class="cc px" style="color:var(--muted)">TOP 30</span>
+        <button class="icon-btn" id="rank-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="sub" style="text-align:left;margin:0 0 10px 2px">ARCADE HIGH SCORES</div>
+      <div class="rank-table" id="rank-body"></div>
     </div>
   </div>
 
@@ -805,6 +861,8 @@ const K = {
   hero: 'sky_blade_v1_hero',
   rush: 'sky_blade_v1_bossrush',
   plays: 'sky_blade_v1_plays',
+  rank: 'sky_blade_v1_leaderboard',
+  tag: 'sky_blade_v1_tag',
 };
 function load(k, def) {
   try {
@@ -819,11 +877,13 @@ function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch 
 
 const Store = {
   best: load(K.best, { score: 0, stage: 0, combo: 0 }),
-  settings: load(K.settings, { musin: false, auto: false, speed: 1, sfx: true }),
+  settings: load(K.settings, { musin: false, auto: false, speed: 1, sfx: true, bgm: true }),
   ach: load(K.ach, {}),
   codex: load(K.codex, {}),
   hero: load(K.hero, 'yeonhwa'),
   rush: load(K.rush, { cleared: 0, best: 0 }),
+  rank: (() => { const r = load(K.rank, []); return Array.isArray(r) ? r.filter(e => e && typeof e === 'object' && isFinite(e.score)) : []; })(),
+  tag: (() => { const t = load(K.tag, 'SKY'); return typeof t === 'string' && t ? t : 'SKY'; })(),
 };
 
 /* ── audio (tiny synth) ──────────────────────────────────── */
@@ -877,6 +937,58 @@ const Snd = (() => {
   };
 })();
 
+/* ── BGM · stage-matching CC0 tracks (bgm/stage_01..10.mp3 · CREDITS.md) ── */
+const BGM = (() => {
+  const TRACKS = Array.from({ length: 10 }, (_, i) => `bgm/stage_${String(i + 1).padStart(2, '0')}.mp3`);
+  let el = null, cur = -1, unlocked = false;
+  function audio() {
+    if (!el) { el = new Audio(); el.loop = true; el.preload = 'auto'; el.volume = 0.55; }
+    return el;
+  }
+  function enabled() { return Store.settings.bgm !== false; }
+  function tryPlay() {
+    if (!enabled() || !unlocked || cur < 0) return;
+    const a = audio();
+    try { const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+  }
+  function playStage(i) {
+    const k = Math.max(0, Math.min(9, i | 0));
+    const a = audio();
+    if (cur !== k) { cur = k; a.src = TRACKS[k]; a.load(); }
+    a.loop = true;
+    tryPlay();
+    updateBgmButtons();
+  }
+  function stop() { if (el) { try { el.pause(); } catch (e) { } } updateBgmButtons(); }
+  function pause() { if (el && !el.paused) { try { el.pause(); } catch (e) { } } }
+  function resume() { tryPlay(); }
+  function unlock() { unlocked = true; tryPlay(); }
+  function setEnabled(on) {
+    Store.settings.bgm = !!on; save(K.settings, Store.settings);
+    if (on) { unlocked = true; tryPlay(); } else stop();
+    updateBgmButtons();
+  }
+  function toggle() { setEnabled(!enabled()); }
+  function current() {
+    return {
+      track: cur, src: cur >= 0 ? TRACKS[cur] : null,
+      enabled: enabled(), unlocked,
+      paused: el ? el.paused : true,
+      currentSrc: el ? (el.currentSrc || el.src || '') : '',
+      readyState: el ? el.readyState : 0, duration: el && isFinite(el.duration) ? el.duration : 0,
+      count: TRACKS.length,
+    };
+  }
+  return { TRACKS, playStage, stop, pause, resume, unlock, setEnabled, toggle, current, enabled };
+})();
+function updateBgmButtons() {
+  const on = Store.settings.bgm !== false;
+  ['#btn-bgm', '#btn-bgm-lobby'].forEach(s => {
+    const b = document.querySelector(s);
+    if (b) { b.textContent = on ? '🎵' : '🔇'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.style.opacity = on ? '1' : '.55'; }
+  });
+}
+
 /* ── screen helpers ──────────────────────────────────────── */
 function show(id) {
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
@@ -911,6 +1023,7 @@ const NEED = [];
 for (let i = 1; i <= 10; i++) { NEED.push(`hero_${String(i).padStart(2, '0')}_a`, `hero_${String(i).padStart(2, '0')}_b`); }
 for (let i = 1; i <= 5; i++) { NEED.push(`foe_${i}`); }
 for (let i = 1; i <= 5; i++) { NEED.push(`boss_${i}_1`, `boss_${i}_2`); }
+for (let i = 6; i <= 10; i++) { NEED.push(`boss_${i}`); }
 
 /* ── effect sprite sheets (fx/*.png · open-source, see CREDITS.md) ── */
 const FXS = {
@@ -942,6 +1055,10 @@ const FXS = {
   beam_cyan:     { fw: 221, fh: 101, n: 24, cols: 8, fps: 8.0 },
 };
 const FXIMG = {};
+/* bitmap stage background atlases (CC0 OpenGameArt · see CREDITS.md) */
+const BG_SHEETS = { sky: 'sprites/bg_sky.png', far: 'sprites/bg_far.png', near: 'sprites/bg_near.png' };
+const BG_IMG = { sky: null, far: null, near: null };
+const BGW = 720, BGH = 560;
 
 let loadDone = 0;
 const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
@@ -954,360 +1071,50 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
   im.onload = () => { FXIMG[k] = im; loadDone++; res(); };
   im.onerror = () => { FXIMG[k] = null; loadDone++; res(); };
   im.src = `fx/${k}.png`;
+}))).concat(Object.keys(BG_SHEETS).map(k => new Promise(res => {
+  const im = new Image();
+  im.onload = () => { BG_IMG[k] = im; loadDone++; res(); };
+  im.onerror = () => { BG_IMG[k] = null; loadDone++; res(); };
+  im.src = BG_SHEETS[k];
 }))));
 
-/* ── stage palettes ─────────────────────────────────────── */
+/* ── stage definitions (10 stages) ──────────────────────── */
 const STAGES = [
-  {
-    name: '제1장 · 밤구름 능선', sub: 'NIGHT CLOUD RIDGE', bg: 'night',
-    sky: ['#070a1c', '#131735', '#2a2148', '#4a2f52', '#7b3f52'],
-    moon: '#f6ecd8', mtn: ['#2b3358', '#1d2340', '#131730'], rim: '#8fa6d8',
-    cloud: '#1a1f3c', ground: '#0c1024', accent: '#79b8ff',
-    ambient: { kind: 'leaf', color: '#9fd0ff', n: 26 },
-  },
-  {
-    name: '제2장 · 단풍산', sub: 'MAPLE RIDGE', bg: 'maple',
-    sky: ['#241020', '#4a1c2e', '#8a3438', '#c85a34', '#e8934a'],
-    moon: '#ffd9a0', mtn: ['#6b2434', '#4a1828', '#2c0f1c'], rim: '#ffb070',
-    cloud: '#5a2233', ground: '#2a0d16', accent: '#ff8a4a',
-    ambient: { kind: 'leaf', color: '#ff9a4a', n: 34 },
-  },
-  {
-    name: '제3장 · 월하 성곽', sub: 'MOONLIT RAMPART', bg: 'castle',
-    sky: ['#050c18', '#0e1c2e', '#1c3244', '#31515f', '#5d7c78'],
-    moon: '#e8f4ff', mtn: ['#22384a', '#17293a', '#0d1724'], rim: '#9fd6ff',
-    cloud: '#183040', ground: '#0a1420', accent: '#9fd6ff',
-    ambient: { kind: 'snow', color: '#cfeaff', n: 22 },
-  },
-  {
-    name: '제4장 · 불타는 요새', sub: 'BURNING FORTRESS', bg: 'fortress',
-    sky: ['#1c0503', '#48100a', '#8a2410', '#cc4a1c', '#f08a34'],
-    moon: '#ffb066', mtn: ['#5c1c10', '#3d120a', '#260806'], rim: '#ff9a4a',
-    cloud: '#3a0f08', ground: '#180404', accent: '#ff7a3c',
-    ambient: { kind: 'ember', color: '#ffb066', n: 46 },
-  },
-  {
-    name: '제5장 · 천공 신전', sub: 'SKY TEMPLE', bg: 'temple',
-    sky: ['#08182e', '#123054', '#2a5a80', '#6fa8c8', '#cfe8f4'],
-    moon: '#fff8e0', mtn: ['#2c5a78', '#1e3f5c', '#122638'], rim: '#ffe7a9',
-    cloud: '#8fc4dc', ground: '#0e1c2c', accent: '#ffe7a9',
-    ambient: { kind: 'star', color: '#fff3c4', n: 30 },
-  },
+  { name: '제1장 · 밤구름 능선', sub: 'NIGHT CLOUD RIDGE', accent: '#79b8ff', ambient: { kind: 'leaf', color: '#9fd0ff', n: 26 } },
+  { name: '제2장 · 단풍산', sub: 'MAPLE RIDGE', accent: '#ff8a4a', ambient: { kind: 'leaf', color: '#ff9a4a', n: 34 } },
+  { name: '제3장 · 월하 성곽', sub: 'MOONLIT RAMPART', accent: '#9fd6ff', ambient: { kind: 'snow', color: '#cfeaff', n: 22 } },
+  { name: '제4장 · 불타는 요새', sub: 'BURNING FORTRESS', accent: '#ff7a3c', ambient: { kind: 'ember', color: '#ffb066', n: 46 } },
+  { name: '제5장 · 천공 신전', sub: 'SKY TEMPLE', accent: '#ffe7a9', ambient: { kind: 'star', color: '#fff3c4', n: 30 } },
+  { name: '제6장 · 안개 폐사원', sub: 'MISTY RUINED SHRINE', accent: '#5fd6b0', ambient: { kind: 'snow', color: '#bfe8d8', n: 28 } },
+  { name: '제7장 · 혈매 계곡', sub: 'BLOOD BLOSSOM VALLEY', accent: '#ff5a86', ambient: { kind: 'leaf', color: '#ff6a8a', n: 38 } },
+  { name: '제8장 · 뇌운 설산', sub: 'THUNDER SNOW PEAK', accent: '#9fe6ff', ambient: { kind: 'snow', color: '#dff4ff', n: 44 } },
+  { name: '제9장 · 무간 지옥문', sub: 'GATE OF THE UNDERWORLD', accent: '#ff5a2a', ambient: { kind: 'ember', color: '#ff7a3c', n: 56 } },
+  { name: '제10장 · 천마 신궁', sub: 'DEMON EMPEROR PALACE', accent: '#c08bff', ambient: { kind: 'star', color: '#e0c0ff', n: 40 } },
 ];
 
-/* ── background builder ─────────────────────────────────── */
-const BGC = {};           // stage index -> {layers:[{c,speed}], amb}
-const LAYW = 1440, LAYH = VH * SS;
-
-function rrect(x, X, Y, W, H, r, fill) {
-  x.beginPath();
-  x.moveTo(X + r, Y);
-  x.arcTo(X + W, Y, X + W, Y + H, r);
-  x.arcTo(X + W, Y + H, X, Y + H, r);
-  x.arcTo(X, Y + H, X, Y, r);
-  x.arcTo(X, Y, X + W, Y, r);
-  x.closePath(); x.fillStyle = fill; x.fill();
-}
-
-function ridge(x, yBase, amp, w, seed, fill, rim, step = 40) {
-  const rng = (() => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
-  const pts = [];
-  for (let px = 0; px <= w + step; px += step) {
-    pts.push([px, yBase - amp * (0.35 + rng() * 0.65) - Math.sin(px * 0.011 + seed) * amp * 0.35]);
+/* ── bitmap stage backgrounds ───────────────────────────────
+   Every stage's sky / far mountains / near scenery + ground is
+   drawn from CC0 OpenGameArt bitmap atlases (GitHub mirrors,
+   see CREDITS.md). Three packed sheets, zero procedural shapes:
+     sprites/bg_sky.png  10 panels of 360x560 (stage columns)
+     sprites/bg_far.png  10 tileable strips 720x560 (stage rows)
+     sprites/bg_near.png 10 tileable strips 720x560 (stage rows)
+   ─────────────────────────────────────────────────────────── */
+function drawStageBG(idx) {
+  const i = Math.max(0, Math.min(STAGES.length - 1, idx | 0));
+  ctx.imageSmoothingEnabled = false;
+  const sky = BG_IMG.sky, far = BG_IMG.far, near = BG_IMG.near;
+  if (sky && sky.naturalWidth) ctx.drawImage(sky, i * 360, 0, 360, 560, 0, 0, 360, 560);
+  const offF = ((G.scroll * 14 / 60) % BGW + BGW) % BGW;
+  const offN = ((G.scroll * 48 / 60) % BGW + BGW) % BGW;
+  if (far && far.naturalWidth) {
+    ctx.drawImage(far, 0, i * BGH, BGW, BGH, -offF, 0, BGW, BGH);
+    ctx.drawImage(far, 0, i * BGH, BGW, BGH, BGW - offF, 0, BGW, BGH);
   }
-  x.beginPath();
-  x.moveTo(-step, yBase + 400);
-  pts.forEach(p => x.lineTo(p[0], p[1]));
-  x.lineTo(w + step, yBase + 400);
-  x.closePath();
-  x.fillStyle = fill; x.fill();
-  if (rim) {
-    x.beginPath();
-    pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]));
-    x.strokeStyle = rim; x.lineWidth = 2; x.globalAlpha = .5; x.stroke(); x.globalAlpha = 1;
+  if (near && near.naturalWidth) {
+    ctx.drawImage(near, 0, i * BGH, BGW, BGH, -offN, 0, BGW, BGH);
+    ctx.drawImage(near, 0, i * BGH, BGW, BGH, BGW - offN, 0, BGW, BGH);
   }
-  return pts;
-}
-
-function pineTree(x, px, py, h, c) {
-  x.fillStyle = c;
-  x.fillRect(px - 2, py - h * 0.25, 4, h * 0.3);
-  for (let i = 0; i < 4; i++) {
-    const w = h * (0.45 - i * 0.08), yy = py - h * 0.2 - i * h * 0.22;
-    x.beginPath();
-    x.moveTo(px, yy - h * 0.34);
-    x.lineTo(px - w, yy);
-    x.lineTo(px + w, yy);
-    x.closePath(); x.fill();
-  }
-}
-
-function mapleTree(x, px, py, h, c1, c2) {
-  x.strokeStyle = c1; x.lineWidth = 5;
-  x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - h * 0.55); x.stroke();
-  const r = h * 0.36;
-  for (let i = 0; i < 7; i++) {
-    const a = i * 1.2, rr = r * (0.55 + (i % 3) * 0.2);
-    x.beginPath();
-    x.arc(px + Math.cos(a) * r * 0.55, py - h * 0.62 + Math.sin(a) * r * 0.4, rr, 0, TAU);
-    x.fillStyle = i % 2 ? c1 : c2; x.globalAlpha = .92; x.fill();
-  }
-  x.globalAlpha = 1;
-}
-
-function torii(x, px, py, w, c) {
-  x.fillStyle = c;
-  const h = w * 0.9;
-  x.fillRect(px - w * 0.42, py - h, w * 0.1, h);
-  x.fillRect(px + w * 0.32, py - h, w * 0.1, h);
-  x.fillRect(px - w * 0.56, py - h - w * 0.06, w * 1.12, w * 0.1);
-  x.fillRect(px - w * 0.46, py - h * 0.72, w * 0.92, w * 0.07);
-  x.fillRect(px - w * 0.03, py - h, w * 0.06, h);
-}
-
-function mixHex(a, b, t) {
-  const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const A = p(a), B = p(b);
-  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
-}
-function hexA(a) {
-  const v = Math.max(0, Math.min(1, a));
-  return Math.round(v * 255).toString(16).padStart(2, '0');
-}
-function softCloud(x, px, py, w, col, alpha) {
-  const g = x.createRadialGradient(px, py, 1, px, py, w);
-  g.addColorStop(0, col + hexA(alpha));
-  g.addColorStop(0.55, col + hexA(alpha * 0.5));
-  g.addColorStop(1, col + '00');
-  x.fillStyle = g;
-  x.beginPath(); x.ellipse(px, py, w, w * 0.42, 0, 0, TAU); x.fill();
-}
-
-function buildBG(idx) {
-  const S = STAGES[idx];
-  const layers = [];
-  let seed = idx * 137 + 9;
-  const rng = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-
-  /* ① sky */
-  {
-    const { c, x } = mk(LAYW, LAYH);
-    const g = x.createLinearGradient(0, 0, 0, LAYH);
-    S.sky.forEach((col, i) => g.addColorStop(i / (S.sky.length - 1), col));
-    x.fillStyle = g; x.fillRect(0, 0, LAYW, LAYH);
-    for (let i = 0; i < 220; i++) {
-      const px = rng() * LAYW, py = rng() * LAYH * 0.6;
-      x.globalAlpha = 0.12 + rng() * 0.75;
-      x.fillStyle = '#eef4ff';
-      const sz = rng() > .88 ? 2.6 : 1.4;
-      x.fillRect(px, py, sz, sz);
-    }
-    x.globalAlpha = 1;
-    // moon
-    const mx = LAYW * 0.7, my = LAYH * 0.2, mr = idx === 2 ? 104 : idx === 4 ? 92 : 74;
-    const halo = x.createRadialGradient(mx, my, mr * .4, mx, my, mr * 4.4);
-    halo.addColorStop(0, S.moon + 'cc'); halo.addColorStop(0.18, S.moon + '44'); halo.addColorStop(1, '#00000000');
-    x.fillStyle = halo; x.beginPath(); x.arc(mx, my, mr * 4.4, 0, TAU); x.fill();
-    x.fillStyle = S.moon; x.beginPath(); x.arc(mx, my, mr, 0, TAU); x.fill();
-    if (idx === 2) {
-      x.globalCompositeOperation = 'destination-out';
-      x.beginPath(); x.arc(mx + 46, my - 30, mr * .9, 0, TAU); x.fill();
-      x.globalCompositeOperation = 'source-over';
-    }
-    // horizon glow
-    const hg = x.createLinearGradient(0, LAYH * .52, 0, LAYH * .8);
-    hg.addColorStop(0, '#00000000'); hg.addColorStop(.7, S.rim + '22'); hg.addColorStop(1, '#00000000');
-    x.fillStyle = hg; x.fillRect(0, LAYH * .52, LAYW, LAYH * .3);
-    layers.push({ c, speed: 6 });
-  }
-
-  /* ② far cloud banks + farthest ridge */
-  {
-    const { c, x } = mk(LAYW, LAYH);
-    for (let i = 0; i < 22; i++) {
-      const px = rng() * LAYW, py = LAYH * (0.3 + rng() * 0.24), w = 110 + rng() * 210;
-      softCloud(x, px, py, w, S.cloud, 0.18 + rng() * 0.22);
-    }
-    ridge(x, LAYH * 0.62, LAYH * 0.17, LAYW, idx * 13 + 7, S.mtn[0], S.rim, 58);
-    // rim mist
-    const m = x.createLinearGradient(0, LAYH * .5, 0, LAYH * .72);
-    m.addColorStop(0, '#00000000'); m.addColorStop(.8, S.rim + '1e'); m.addColorStop(1, '#00000000');
-    x.fillStyle = m; x.fillRect(0, LAYH * .5, LAYW, LAYH * .24);
-    layers.push({ c, speed: 14 });
-  }
-
-  /* ③ second ridge + mist */
-  {
-    const { c, x } = mk(LAYW, LAYH);
-    ridge(x, LAYH * 0.72, LAYH * 0.13, LAYW, idx * 29 + 3, S.mtn[1], S.rim, 42);
-    const g = x.createLinearGradient(0, LAYH * .62, 0, LAYH * .84);
-    g.addColorStop(0, '#00000000'); g.addColorStop(.55, S.cloud + '77'); g.addColorStop(1, '#00000000');
-    x.fillStyle = g; x.fillRect(0, LAYH * .6, LAYW, LAYH * .26);
-    layers.push({ c, speed: 26 });
-  }
-
-  /* ④ mid scenery */
-  {
-    const { c, x } = mk(LAYW, LAYH);
-    const gy = LAYH * 0.83;
-    if (S.bg === 'night') {
-      for (let i = 0; i < 24; i++) pineTree(x, i * 62 + (i % 3) * 14, gy - 6, 96 + (i % 4) * 24, mixHex(S.mtn[2], S.rim, 0.12));
-      for (let i = 0; i < 3; i++) torii(x, 210 + i * 512, gy, 86, '#7b2b38');
-      for (let i = 0; i < 9; i++) {
-        const lx = 60 + i * 170, ly = gy - 150 - (i % 3) * 26;
-        const lg = x.createRadialGradient(lx, ly, 1, lx, ly, 34);
-        lg.addColorStop(0, '#ffe7a9cc'); lg.addColorStop(1, '#ffe7a900');
-        x.fillStyle = lg; x.beginPath(); x.arc(lx, ly, 34, 0, TAU); x.fill();
-        x.fillStyle = '#ffd27a'; x.beginPath(); x.arc(lx, ly, 4.5, 0, TAU); x.fill();
-      }
-    } else if (S.bg === 'maple') {
-      for (let i = 0; i < 20; i++) mapleTree(x, 20 + i * 74, gy, 132 + (i % 3) * 34, '#8f2331', '#c94a2e');
-      for (let i = 0; i < 14; i++) pineTree(x, 58 + i * 110, gy + 4, 84, '#38131e');
-      for (let i = 0; i < 7; i++) torii(x, 140 + i * 400, gy, 70, '#a33a2c');
-    } else if (S.bg === 'castle') {
-      x.fillStyle = '#16242f'; x.fillRect(0, gy - 170, LAYW, 190);
-      x.fillStyle = '#223744';
-      for (let i = 0; i < LAYW / 44; i++) for (let j = 0; j < 4; j++)
-        x.fillRect(i * 44 + (j % 2) * 21, gy - 170 + j * 40, 40, 36);
-      x.fillStyle = '#0d1820';
-      for (let i = 0; i < LAYW / 88; i++) x.fillRect(i * 88 + 10, gy - 186, 44, 18);
-      for (let i = 0; i < 5; i++) {
-        const bx = 130 + i * 300;
-        x.fillStyle = '#131f29'; x.fillRect(bx, gy - 270, 132, 104);
-        x.beginPath(); x.moveTo(bx - 34, gy - 270); x.lineTo(bx + 66, gy - 322); x.lineTo(bx + 166, gy - 270); x.closePath();
-        x.fillStyle = '#2a4457'; x.fill();
-        x.fillStyle = '#0e1a22'; x.fillRect(bx + 52, gy - 236, 28, 40);
-        // banner
-        x.fillStyle = '#8d2a33'; x.fillRect(bx + 8, gy - 250, 20, 62);
-        x.fillStyle = '#e8c268'; x.fillRect(bx + 15, gy - 232, 6, 22);
-      }
-      for (let i = 0; i < 12; i++) {
-        const lx = 40 + i * 120, ly = gy - 200;
-        const lg = x.createRadialGradient(lx, ly, 1, lx, ly, 26);
-        lg.addColorStop(0, '#9fd6ffbb'); lg.addColorStop(1, '#9fd6ff00');
-        x.fillStyle = lg; x.beginPath(); x.arc(lx, ly, 26, 0, TAU); x.fill();
-      }
-    } else if (S.bg === 'fortress') {
-      for (let i = 0; i < 10; i++) {
-        const bx = i * 152 + 12, bh = 120 + (i % 3) * 54;
-        x.fillStyle = '#210805'; x.fillRect(bx, gy - bh, 132, bh + 24);
-        x.fillStyle = '#120303';
-        for (let k = 0; k < 3; k++) x.fillRect(bx + 16 + k * 38, gy - bh + 26, 20, 28);
-        const fg = x.createLinearGradient(0, gy - bh - 30, 0, gy);
-        fg.addColorStop(0, '#ff8a3c00'); fg.addColorStop(.45, '#ff6a2a88'); fg.addColorStop(1, '#ff4a1a00');
-        x.fillStyle = fg; x.fillRect(bx - 10, gy - bh - 30, 152, bh + 40);
-        for (let k = 0; k < 4; k++) {
-          const fx = bx + 22 + k * 30, fh = 26 + ((i + k) % 4) * 16;
-          const fgd = x.createLinearGradient(0, gy - fh, 0, gy + 6);
-          fgd.addColorStop(0, '#ffe08a99'); fgd.addColorStop(.5, '#ff7a3c77'); fgd.addColorStop(1, '#ff3a0a00');
-          x.fillStyle = fgd;
-          x.beginPath(); x.moveTo(fx - 9, gy + 4); x.quadraticCurveTo(fx - 3, gy - fh, fx, gy - fh * 1.25);
-          x.quadraticCurveTo(fx + 4, gy - fh, fx + 9, gy + 4); x.closePath(); x.fill();
-        }
-      }
-    } else if (S.bg === 'temple') {
-      // floating colonnade
-      for (let i = 0; i < 6; i++) {
-        const bx = 70 + i * 250;
-        x.fillStyle = '#183c52'; x.fillRect(bx, gy - 330, 30, 330);
-        x.fillStyle = '#245b78'; x.fillRect(bx - 14, gy - 344, 58, 18);
-        x.fillStyle = '#132e40'; x.fillRect(bx - 8, gy - 60, 46, 60);
-        // glow orb
-        const lg = x.createRadialGradient(bx + 15, gy - 360, 1, bx + 15, gy - 360, 60);
-        lg.addColorStop(0, '#ffe7a9cc'); lg.addColorStop(1, '#ffe7a900');
-        x.fillStyle = lg; x.beginPath(); x.arc(bx + 15, gy - 360, 60, 0, TAU); x.fill();
-        x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(bx + 15, gy - 360, 12, 0, TAU); x.fill();
-      }
-      // pagoda
-      for (let i = 0; i < 3; i++) {
-        const bx = 300 + i * 470;
-        for (let t = 0; t < 3; t++) {
-          const w = 150 - t * 34, yy = gy - 150 - t * 78;
-          x.fillStyle = '#173b52'; x.fillRect(bx - w / 2 + 20, yy - 26, w - 40, 30);
-          x.beginPath();
-          x.moveTo(bx - w / 2 - 18, yy - 26); x.quadraticCurveTo(bx, yy - 66, bx + w / 2 + 18, yy - 26);
-          x.quadraticCurveTo(bx, yy - 40, bx - w / 2 - 18, yy - 26); x.closePath();
-          x.fillStyle = '#2b6081'; x.fill();
-        }
-      }
-      // cloud sea
-      for (let i = 0; i < 26; i++) {
-        const px = rng() * LAYW, py = gy - 20 + rng() * 80;
-        softCloud(x, px, py, 130 + rng() * 160, '#dff0ff', 0.2 + rng() * .22);
-      }
-    }
-    layers.push({ c, speed: 44 });
-  }
-
-  /* ⑤ ground band */
-  {
-    const { c, x } = mk(LAYW, LAYH);
-    const gy = LAYH * 0.855;
-    const temple = S.bg === 'temple';
-    const g = x.createLinearGradient(0, gy - 40, 0, LAYH);
-    if (temple) {
-      g.addColorStop(0, '#dff0ff00');
-      g.addColorStop(0.4, '#c7e4f6aa');
-      g.addColorStop(1, '#9cc4dd');
-    } else {
-      g.addColorStop(0, S.ground + '00');
-      g.addColorStop(0.3, mixHex(S.ground, S.rim, 0.24));
-      g.addColorStop(1, mixHex(S.mtn[2], S.rim, 0.42));
-    }
-    x.beginPath(); x.moveTo(0, LAYH);
-    for (let px = 0; px <= LAYW; px += 46) x.lineTo(px, gy - rng() * 26);
-    x.lineTo(LAYW, LAYH); x.closePath();
-    x.fillStyle = g; x.fill();
-    // horizon mist + rim light
-    const mst = x.createLinearGradient(0, gy - 70, 0, gy + 30);
-    mst.addColorStop(0, S.rim + '00'); mst.addColorStop(.55, S.rim + '2a'); mst.addColorStop(1, S.rim + '00');
-    x.fillStyle = mst; x.fillRect(0, gy - 70, LAYW, 100);
-    x.beginPath();
-    for (let px = 0; px <= LAYW; px += 46) { const y = gy - 10 - rng() * 12; px ? x.lineTo(px, y) : x.moveTo(px, y); }
-    x.strokeStyle = S.rim + '3a'; x.lineWidth = 2; x.stroke();
-    // near grass silhouette with rim
-    for (let i = 0; i < 220; i++) {
-      const px = rng() * LAYW, hy = 10 + rng() * 26;
-      x.strokeStyle = i % 5 ? S.rim + '22' : S.rim + '55'; x.lineWidth = 1.8;
-      x.beginPath(); x.moveTo(px, LAYH); x.lineTo(px + rnd(6, -6), LAYH - hy); x.stroke();
-    }
-    // rocks & grass
-    for (let i = 0; i < (S.bg === 'temple' ? 0 : 26); i++) {
-      const px = rng() * LAYW, py = gy + rng() * (LAYH - gy);
-      const rw = 14 + rng() * 46, rh = 8 + rng() * 20;
-      x.fillStyle = '#00000055';
-      x.beginPath(); x.ellipse(px, py, rw, rh, 0, 0, TAU); x.fill();
-      x.fillStyle = S.mtn[2];
-      x.beginPath(); x.ellipse(px, py - 3, rw * .8, rh * .62, 0, 0, TAU); x.fill();
-    }
-    for (let i = 0; i < (S.bg === 'temple' ? 0 : 160); i++) {
-      const px = rng() * LAYW, py = gy + rng() * (LAYH - gy) * .9;
-      x.strokeStyle = S.mtn[0] + 'aa'; x.lineWidth = 1.6;
-      x.beginPath(); x.moveTo(px, py); x.lineTo(px + rnd(4, -4), py - 6 - rng() * 10); x.stroke();
-    }
-    if (S.bg === 'fortress') {
-      for (let i = 0; i < 40; i++) {
-        const px = rng() * LAYW, py = gy + rng() * (LAYH - gy);
-        const lg = x.createRadialGradient(px, py, 1, px, py, 26);
-        lg.addColorStop(0, '#ff8a3c99'); lg.addColorStop(1, '#ff4a1a00');
-        x.fillStyle = lg; x.beginPath(); x.arc(px, py, 26, 0, TAU); x.fill();
-      }
-    }
-    if (S.bg === 'temple') {
-      for (let i = 0; i < 30; i++) {
-        const px = rng() * LAYW, py = gy + rng() * (LAYH - gy) * .8;
-        softCloud(x, px, py, 90 + rng() * 120, '#e8f6ff', 0.14 + rng() * .16);
-      }
-    }
-    layers.push({ c, speed: 82 });
-  }
-
-  return { layers, amb: S.ambient, S };
-}
-
-function getBG(idx) {
-  if (!BGC[idx]) BGC[idx] = buildBG(idx);
-  return BGC[idx];
 }
 
 /* ── ambient particles ──────────────────────────────────── */
@@ -1554,32 +1361,57 @@ const CHARS = [
   },
 ];
 
-/* ── bosses ─────────────────────────────────────────────── */
+/* ── bosses (10 · 6–10 use 2-frame sheets sprites/boss_6..10.png) ── */
 const BOSSES = [
   {
-    name: '강철 거북선', hanja: '鐵龜船', spr: 1, hp: 940, w: 200, h: 170,
+    name: '강철 거북선', hanja: '鐵龜船', spr: 1, hp: 4200, w: 200, h: 170,
     color: '#8fd8ff', lore: '쇠로 된 거북선. 용머리에서 포탄을 뿜는다.',
     patterns: ['cannon', 'ring', 'aim'],
   },
   {
-    name: '요괴 텐구 대장', hanja: '天狗將', spr: 2, hp: 1180, w: 200, h: 176,
+    name: '요괴 텐구 대장', hanja: '天狗將', spr: 2, hp: 5600, w: 200, h: 176,
     color: '#ff8f6d', lore: '붉은 가면의 텐구 장군. 깃부채로 폭풍을 일으킨다.',
     patterns: ['feather', 'aim', 'spiral'],
   },
   {
-    name: '화염 귀무사', hanja: '鬼武者', spr: 3, hp: 1420, w: 200, h: 176,
+    name: '화염 귀무사', hanja: '鬼武者', spr: 3, hp: 7200, w: 200, h: 176,
     color: '#ffb347', lore: '불타는 대검을 든 귀신 무사. 검기로 하늘을 태운다.',
-    patterns: ['slash', 'cannon', 'ring'],
+    patterns: ['slash', 'cannon', 'ring', 'aim'],
   },
   {
-    name: '빙룡', hanja: '氷龍', spr: 4, hp: 1680, w: 208, h: 168,
+    name: '빙룡', hanja: '氷龍', spr: 4, hp: 9200, w: 208, h: 168,
     color: '#9fe6ff', lore: '얼음 결정의 날개를 편 용. 입김으로 세상을 얼린다.',
-    patterns: ['breath', 'spiral', 'aim'],
+    patterns: ['breath', 'spiral', 'aim', 'ring'],
   },
   {
-    name: '마왕 아수라', hanja: '阿修羅', spr: 5, hp: 2100, w: 204, h: 176,
+    name: '마왕 아수라', hanja: '阿修羅', spr: 5, hp: 11800, w: 204, h: 176,
     color: '#c08bff', lore: '여섯 팔의 마왕. 모든 것을 베어내는 검풍을 휘두른다.',
-    patterns: ['blades', 'spiral', 'ring', 'aim'],
+    patterns: ['blades', 'spiral', 'ring', 'aim', 'blades'],
+  },
+  {
+    name: '무명 노승', hanja: '無名老僧', spr: 6, hp: 15000, w: 200, h: 184,
+    color: '#5fe6b0', lore: '안개 폐사원의 망령 승려. 염주와 부적으로 혼을 묶는다.',
+    patterns: ['seals', 'ring', 'aim', 'spiral'],
+  },
+  {
+    name: '혈매 검귀', hanja: '血梅鬼', spr: 7, hp: 19000, w: 200, h: 186,
+    color: '#ff5a86', lore: '피로 핀 매화를 휘두르는 검귀. 꽃잎 탄막이 사방을 물들인다.',
+    patterns: ['petals', 'slash', 'aim', 'spiral'],
+  },
+  {
+    name: '백뢰 설랑', hanja: '白雷雪狼', spr: 8, hp: 24000, w: 214, h: 178,
+    color: '#9fe6ff', lore: '뇌운을 부르는 설원의 거대 늑대. 낙뢰와 냉기가 하늘을 가른다.',
+    patterns: ['thunder', 'breath', 'aim', 'ring'],
+  },
+  {
+    name: '염라대왕', hanja: '閻羅大王', spr: 9, hp: 30000, w: 204, h: 188,
+    color: '#ff6a3c', lore: '무간 지옥문의 주인. 업경과 사슬로 모든 죄를 심판한다.',
+    patterns: ['judgement', 'chain', 'cannon', 'ring'],
+  },
+  {
+    name: '태고마제', hanja: '太古魔帝', spr: 10, hp: 38000, w: 216, h: 196,
+    color: '#c08bff', lore: '천마 신궁의 옥좌에 앉은 마계의 황제. 흑염과 모든 재앙을 다룬다.',
+    patterns: ['blackflame', 'petals', 'thunder', 'chain', 'judgement'],
   },
 ];
 
@@ -1612,10 +1444,18 @@ function drawHero(x, y, frame, alpha = 1) {
 }
 function drawBossSprite(b, alpha = 1) {
   const def = BOSSES[b.idx];
-  const im = IMG[`boss_${def.spr}_${b.phase}`];
-  if (!im) return;
   ctx.globalAlpha = alpha;
-  ctx.drawImage(im, b.x - def.w / 2, b.y - def.h / 2, def.w, def.h);
+  if (def.spr > 5) {
+    const im = IMG[`boss_${def.spr}`];
+    if (im && im.naturalWidth) {
+      const fw = im.naturalWidth / 2, fh = im.naturalHeight;
+      const sx = (b.phase === 2 ? 1 : 0) * fw;
+      ctx.drawImage(im, sx, 0, fw, fh, b.x - def.w / 2, b.y - def.h / 2, def.w, def.h);
+    }
+  } else {
+    const im = IMG[`boss_${def.spr}_${b.phase}`];
+    if (im) ctx.drawImage(im, b.x - def.w / 2, b.y - def.h / 2, def.w, def.h);
+  }
   ctx.globalAlpha = 1;
 }
 function drawFoe(f) {
@@ -1654,6 +1494,7 @@ function playerInvincible() {
 
 function startGame(mode) {
   G.mode = mode;
+  BGM.unlock();
   G.charIdx = Math.max(0, CHARS.findIndex(c => c.id === Store.hero));
   G.score = 0; G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.kills = 0;
   G.stats = { bombs: 0, charges: 0, bossKills: 0 };
@@ -1683,9 +1524,8 @@ function startStage(i) {
   if (G.vfx) G.vfx.length = 0; G.callout = null;
   G.waveIdx = 0;
   G.waves = makeWaves(i);
-  getBG(i);
-  Object.keys(BGC).forEach(k => { if (+k !== i) delete BGC[k]; });
   initAmbient(i);
+  BGM.playStage(i);
   if (G.mode === 'bossrush') {
     G.waves = [];
     G.bossWarn = 1.6;
@@ -1701,34 +1541,46 @@ function makeWaves(stage) {
   const w = [];
   const Y = v => Math.round(v * VH / 480);
   const A = (t, fn) => w.push({ t, fn });
+  const dens = Math.floor(stage / 2);                 // extra foes per group (0..4)
+  const sp = 1 - Math.min(0.36, stage * 0.034);        // time compression per stage
+  const gk = 1 - Math.min(0.32, stage * 0.03);         // spacing compression
   const line = (kind, n, y, gap, extra = {}) => () => {
-    for (let i = 0; i < n; i++) spawnFoe(kind, VW + 40 + i * gap, Y(y), extra);
+    for (let i = 0; i < n + dens * 2; i++) spawnFoe(kind, VW + 40 + i * gap * gk, Y(y), extra);
   };
   const sine = (kind, n, y, gap, extra = {}) => () => {
-    for (let i = 0; i < n; i++) spawnFoe(kind, VW + 40 + i * gap, Y(y), Object.assign({ sine: true, amp: 40 + i * 4 }, extra));
+    for (let i = 0; i < n + dens * 2; i++) spawnFoe(kind, VW + 40 + i * gap * gk, Y(y), Object.assign({ sine: true, amp: 40 + (i % 5) * 6 }, extra));
   };
   const col = (kind, n, x, gap, extra = {}) => () => {
-    for (let i = 0; i < n; i++) spawnFoe(kind, VW + 40 + x, Y(90 + i * gap), extra);
+    for (let i = 0; i < n + Math.floor(dens / 2); i++) spawnFoe(kind, VW + 40 + x, Y(80 + i * gap * gk), extra);
   };
-  let t = 2.2;
-  A(t, line(4, 5, 140, 46));                       t += 2.6;
-  A(t, sine(1, 4, 220, 60));                       t += 3.0;
-  A(t, col(2, 3, 0, 54, { stopX: 300 }));          t += 3.2;
-  A(t, line(1, 5, 330, 52));                       t += 2.8;
-  A(t, line(4, 7, 180, 38));                       t += 3.4;
-  A(t, col(3, 2, 30, 70, { stopX: 290 }));         t += 3.6;
-  A(t, sine(2, 5, 300, 56));                       t += 3.2;
-  A(t, line(5, 1, 250, 0, { stopX: 280 }));        t += 4.0;
-  A(t, line(1, 6, 120, 44));                       t += 2.6;
-  A(t, sine(4, 8, 260, 34));                       t += 3.0;
-  A(t, col(2, 4, 10, 48, { stopX: 300 }));         t += 3.6;
-  A(t, line(3, 3, 170, 80, { stopX: 280 }));       t += 3.4;
-  A(t, sine(1, 6, 360, 50));                       t += 2.8;
-  A(t, line(4, 6, 210, 40));                       t += 3.0;
-  A(t, line(5, 2, 150, 90, { stopX: 280 }));       t += 4.2;
-  A(t, sine(2, 6, 240, 46));                       t += 3.2;
-  A(t, col(3, 3, 20, 60, { stopX: 290 }));         t += 3.4;
-  A(t, line(1, 8, 300, 36));                       t += 2.6;
+  let t = 1.8;
+  A(t, line(4, 5, 140, 46));                       t += 2.4 * sp;
+  A(t, sine(1, 4, 220, 60));                       t += 2.6 * sp;
+  A(t, col(2, 3, 0, 54, { stopX: 300 }));          t += 2.8 * sp;
+  A(t, line(1, 5, 330, 52));                       t += 2.4 * sp;
+  A(t, line(4, 7, 180, 38));                       t += 2.8 * sp;
+  if (stage >= 1) { A(t, sine(3, 2, 120, 120, { stopX: 290 })); t += 1.2 * sp; }
+  A(t, col(3, 2, 30, 70, { stopX: 290 }));         t += 3.0 * sp;
+  A(t, sine(2, 5, 300, 56));                       t += 2.8 * sp;
+  A(t, line(5, 1, 250, 0, { stopX: 280 }));        t += 3.2 * sp;
+  A(t, line(1, 6, 120, 44));                       t += 2.2 * sp;
+  A(t, sine(4, 8, 260, 34));                       t += 2.6 * sp;
+  A(t, col(2, 4, 10, 48, { stopX: 300 }));         t += 3.0 * sp;
+  A(t, line(3, 3, 170, 80, { stopX: 280 }));       t += 2.8 * sp;
+  A(t, sine(1, 6, 360, 50));                       t += 2.4 * sp;
+  A(t, line(4, 6, 210, 40));                       t += 2.6 * sp;
+  if (stage >= 3) { A(t, sine(2, 5, 150, 46)); t += 2.4 * sp; }
+  A(t, line(5, 2, 150, 90, { stopX: 280 }));       t += 3.2 * sp;
+  A(t, sine(2, 6, 240, 46));                       t += 2.6 * sp;
+  A(t, col(3, 3, 20, 60, { stopX: 290 }));         t += 2.8 * sp;
+  A(t, line(1, 8, 300, 36));                       t += 2.4 * sp;
+  if (stage >= 5) {
+    A(t, sine(4, 10, 200, 30));                    t += 2.2 * sp;
+    A(t, line(5, 2, 120, 100, { stopX: 270 }));    t += 2.8 * sp;
+    A(t, col(2, 5, 0, 42, { stopX: 300 }));        t += 2.6 * sp;
+    A(t, sine(4, 12, 300, 28));                    t += 2.2 * sp;
+    A(t, line(3, 4, 240, 66, { stopX: 280 }));     t += 2.6 * sp;
+  }
   return w;
 }
 
@@ -1742,13 +1594,15 @@ const FOE_DEF = {
 
 function spawnFoe(kind, x, y, extra = {}) {
   const d = FOE_DEF[kind];
-  const hpScale = 1 + G.stage * 0.32 + (G.mode === 'bossrush' ? 0 : 0);
+  const hpScale = 1 + G.stage * 0.40 + Math.pow(G.stage, 1.3) * 0.06;
+  const spdScale = 1 + G.stage * 0.03;
   const f = {
     kind, x, y, t: 0, hp: d.hp * hpScale, maxhp: d.hp * hpScale,
-    r: d.r, w: d.w, h: d.h, vx: -d.spd, vy: 0, flash: 0,
-    fireT: 0.8 + Math.random() * 1.2, score: d.score,
+    r: d.r, w: d.w, h: d.h, vx: -d.spd * spdScale, vy: 0, flash: 0,
+    fireT: 0.6 + Math.random() * 1.0, score: d.score,
     baseY: y, sine: !!extra.sine, amp: extra.amp || 0, stopX: extra.stopX || 0,
-    stopped: false, dead: false, shots: d.shots, fireRate: d.fire,
+    stopped: false, dead: false, shots: d.shots,
+    fireRate: d.fire * Math.max(0.5, 1 - G.stage * 0.05),
   };
   G.foes.push(f);
 }
@@ -2382,6 +2236,7 @@ function hitPlayer() {
 
 function gameOver() {
   G.st = 'over';
+  BGM.stop();
   unlockAch('first', true);
   setTimeout(() => showResult(false), 700);
 }
@@ -2392,7 +2247,7 @@ function stageCleared() {
     G.rushIdx++;
     if (G.rushIdx >= BOSSES.length) { showResult(true); return; }
     G.boss = null; G.bossSpawned = false;
-    G.stage = G.rushIdx; getBG(G.stage); initAmbient(G.stage);
+    G.stage = G.rushIdx; initAmbient(G.stage); BGM.playStage(G.stage);
     G.p.bombs = Math.min(5, G.p.bombs + 1);
     G.p.power = Math.min(3, G.p.power + 1);
     $('#hud-stage').textContent = STAGES[G.stage].name.split(' · ')[0];
@@ -2441,18 +2296,18 @@ function bossUpdate(b, dt) {
   // hover
   const spd = b.phase === 2 ? 1.5 : 1;
   b.y = VH * 0.46 + Math.sin(b.t * 0.9 * spd) * 92 + Math.sin(b.t * 1.7) * 22;
-  b.x = VW - 104 + Math.sin(b.t * 0.55) * 16;
+  b.x = VW - 104 + Math.sin(b.t * 0.55 * spd) * 16;
   b.patT += dt;
-  const cycle = b.phase === 2 ? 2.6 : 3.4;
+  const cycle = b.phase === 2 ? 2.1 : 2.9;
   if (b.patT > cycle) { b.patT = 0; b.pat = (b.pat + 1) % BOSSES[b.idx].patterns.length; }
   const pat = BOSSES[b.idx].patterns[b.pat];
   b.fireT -= dt;
-  const rate = b.phase === 2 ? 0.78 : 1;
+  const rate = b.phase === 2 ? 0.66 : 0.9;
   if (b.fireT <= 0) {
     b.fireT = runBossPattern(b, pat) * rate;
   }
   // phase 2 aura particles
-  if (b.phase === 2 && Math.random() < dt * 20) {
+  if (b.phase === 2 && Math.random() < dt * 24) {
     addFx(b.x + rnd(80, -80), b.y + rnd(60, -60), 1, { color: '#ff7a6a', sp: 40, life: .5, size: 4 });
   }
 }
@@ -2460,87 +2315,185 @@ function bossUpdate(b, dt) {
 function runBossPattern(b, pat) {
   const p2 = b.phase === 2;
   const col = STAGES[G.stage].accent;
-  const add = 0;
+  const spd = 1 + b.idx * 0.03 + (p2 ? 0.08 : 0);
   if (pat === 'cannon') {
-    // heavy aimed volleys
-    const n = p2 ? 7 : 5;
-    const [ax, ay] = aimAt(b.x, b.y, 150);
+    const n = p2 ? 9 : 6;
+    const [ax, ay] = aimAt(b.x, b.y, 150 * spd);
+    const base = Math.atan2(ay, ax);
     for (let i = 0; i < n; i++) {
-      const sp = (i - (n - 1) / 2) * 0.16;
-      eb(b.x - 30, b.y + 10, Math.cos(Math.atan2(ay, ax) + sp) * 165, Math.sin(Math.atan2(ay, ax) + sp) * 165,
+      const sp = (i - (n - 1) / 2) * 0.14;
+      eb(b.x - 30, b.y + 10, Math.cos(base + sp) * 170 * spd, Math.sin(base + sp) * 170 * spd,
         { kind: 'big', r: 7, color: '#ffb066' });
     }
     if (p2) {
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * TAU + b.t;
-        eb(b.x, b.y, Math.cos(a) * 120, Math.sin(a) * 120, { kind: 'rice', r: 4, color: col });
+      const n2 = 18;
+      for (let i = 0; i < n2; i++) {
+        const a = (i / n2) * TAU + b.t;
+        eb(b.x, b.y, Math.cos(a) * 128 * spd, Math.sin(a) * 128 * spd, { kind: 'rice', r: 4, color: col });
       }
     }
-    return 1.5;
+    return 1.35;
   }
   if (pat === 'ring') {
-    const n = p2 ? 22 : 16;
+    const n = p2 ? 26 : 18;
+    const spin = b.t * 0.5;
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU;
-      eb(b.x + 20, b.y, Math.cos(a) * 118, Math.sin(a) * 118, { kind: 'rice', r: 4, color: col });
+      const a = spin + (i / n) * TAU;
+      eb(b.x + 20, b.y, Math.cos(a) * 132 * spd, Math.sin(a) * 132 * spd, { kind: 'rice', r: 4, color: col });
     }
-    return 1.9;
-  }
-  if (pat === 'aim') {
-    const n = p2 ? 5 : 3;
-    for (let i = 0; i < n; i++) {
-      const [ax, ay] = aimAt(b.x, b.y, 210);
-      const sp = (i - (n - 1) / 2) * 0.11;
-      eb(b.x - 20, b.y + 20, ax * Math.cos(sp) - ay * Math.sin(sp), ax * Math.sin(sp) + ay * Math.cos(sp),
-        { kind: 'orb', r: 5, color: '#ff8f6d' });
-    }
-    return 1.1;
-  }
-  if (pat === 'spiral') {
-    const arms = p2 ? 4 : 3;
-    const base = b.t * (p2 ? 2.4 : 1.8);
-    for (let k = 0; k < arms; k++) {
-      const a = base + (k / arms) * TAU;
-      eb(b.x + 10, b.y, Math.cos(a) * 140, Math.sin(a) * 140, { kind: 'orb', r: 4.6, color: col });
-    }
-    return 0.14;
-  }
-  if (pat === 'feather') {
-    const n = p2 ? 9 : 6;
-    for (let i = 0; i < n; i++) {
-      const a = Math.PI * 0.42 + (i / n) * Math.PI * 0.16 + Math.sin(b.t) * .2;
-      eb(b.x - 10, b.y - 20, -Math.cos(a) * 160 - 30, Math.sin(a) * 120, { kind: 'rice', r: 4, color: '#ffd0a0' });
-    }
-    return 1.2;
-  }
-  if (pat === 'slash') {
-    const n = p2 ? 3 : 2;
-    for (let i = 0; i < n; i++) {
-      const y = b.y + (i - (n - 1) / 2) * 46;
-      for (let k = 0; k < 8; k++) {
-        setTimeout(() => {
-          if (!G.boss || G.boss.dead || G.st !== 'play') return;
-          eb(VW + 10, y, -300, 0, { kind: 'needle', r: 4, color: '#ffb347' });
-        }, k * 40);
+    if (p2) {
+      for (let i = 0; i < 12; i++) {
+        const a = -spin + (i / 12) * TAU;
+        eb(b.x + 20, b.y, Math.cos(a) * 98 * spd, Math.sin(a) * 98 * spd, { kind: 'orb', r: 4.4, color: '#fff3c4' });
       }
     }
-    return 1.6;
+    return 1.7;
   }
-  if (pat === 'breath') {
-    const n = p2 ? 12 : 8;
+  if (pat === 'aim') {
+    const n = p2 ? 7 : 4;
+    const [ax, ay] = aimAt(b.x, b.y, 215 * spd);
+    const base = Math.atan2(ay, ax);
     for (let i = 0; i < n; i++) {
-      const a = Math.PI + (i / n - .5) * (p2 ? 1.1 : .8);
-      eb(b.x - 40, b.y + 20, Math.cos(a) * 190, Math.sin(a) * 190, { kind: 'big', r: 6, color: '#9fe6ff' });
-    }
-    return 1.4;
-  }
-  if (pat === 'blades') {
-    const n = p2 ? 7 : 5;
-    for (let i = 0; i < n; i++) {
-      const a = -0.5 + (i / (n - 1)) * 1.0;
-      eb(b.x, b.y, Math.cos(a) * 200, Math.sin(a) * 200, { kind: 'rice', r: 5, color: '#c08bff' });
+      const sp = (i - (n - 1) / 2) * 0.10;
+      eb(b.x - 20, b.y + 20, Math.cos(base + sp) * 215 * spd, Math.sin(base + sp) * 215 * spd,
+        { kind: 'orb', r: 5, color: '#ff8f6d' });
     }
     return 1.0;
+  }
+  if (pat === 'spiral') {
+    const arms = p2 ? 5 : 3;
+    const base = b.t * (p2 ? 2.6 : 2.0);
+    for (let k = 0; k < arms; k++) {
+      const a = base + (k / arms) * TAU;
+      eb(b.x + 10, b.y, Math.cos(a) * 152 * spd, Math.sin(a) * 152 * spd, { kind: 'orb', r: 4.6, color: col });
+    }
+    return 0.12;
+  }
+  if (pat === 'feather') {
+    const n = p2 ? 11 : 7;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * 0.42 + (i / n) * Math.PI * 0.16 + Math.sin(b.t) * .2;
+      eb(b.x - 10, b.y - 20, (-Math.cos(a) * 185 - 30) * spd, Math.sin(a) * 140 * spd, { kind: 'rice', r: 4, color: '#ffd0a0' });
+    }
+    return 1.05;
+  }
+  if (pat === 'slash') {
+    const n = p2 ? 4 : 2;
+    for (let i = 0; i < n; i++) {
+      const y = b.y + (i - (n - 1) / 2) * 40;
+      for (let k = 0; k < 10; k++) {
+        setTimeout(() => {
+          if (!G.boss || G.boss.dead || G.st !== 'play') return;
+          eb(VW + 10, y, -350 * spd, 0, { kind: 'needle', r: 4, color: '#ffb347' });
+        }, k * 34);
+      }
+    }
+    return 1.45;
+  }
+  if (pat === 'breath') {
+    const n = p2 ? 16 : 11;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + (i / n - .5) * (p2 ? 1.15 : .85);
+      eb(b.x - 40, b.y + 20, Math.cos(a) * 205 * spd, Math.sin(a) * 205 * spd, { kind: 'big', r: 6, color: '#9fe6ff' });
+    }
+    return 1.3;
+  }
+  if (pat === 'blades') {
+    const n = p2 ? 9 : 6;
+    for (let i = 0; i < n; i++) {
+      const a = -0.55 + (i / (n - 1)) * 1.1;
+      eb(b.x, b.y, Math.cos(a) * 225 * spd, Math.sin(a) * 225 * spd, { kind: 'rice', r: 5, color: '#c08bff' });
+    }
+    return 0.9;
+  }
+  if (pat === 'seals') {
+    // 6: rotating talisman rings + green aimed orbs
+    const n = p2 ? 22 : 15;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + b.t * 0.8;
+      eb(b.x + 10, b.y, Math.cos(a) * 128 * spd, Math.sin(a) * 128 * spd,
+        { kind: i % 2 ? 'rice' : 'orb', r: 4.4, color: i % 3 ? '#ffd27a' : '#5fe6b0' });
+    }
+    const [ax, ay] = aimAt(b.x, b.y, 230 * spd);
+    const base = Math.atan2(ay, ax);
+    for (let i = -1; i <= 1; i += 2) {
+      eb(b.x - 20, b.y, Math.cos(base + i * 0.16) * 230 * spd, Math.sin(base + i * 0.16) * 230 * spd,
+        { kind: 'big', r: 6.5, color: '#5fe6b0' });
+    }
+    return 1.45;
+  }
+  if (pat === 'petals') {
+    // 7: high-speed crimson blossom spiral + falling petal needles
+    const n = p2 ? 18 : 12;
+    const base = b.t * 2.2;
+    for (let i = 0; i < n; i++) {
+      const a = base + (i / n) * TAU;
+      eb(b.x, b.y, Math.cos(a) * 148 * spd, Math.sin(a) * 148 * spd, { kind: 'rice', r: 4.2, color: i % 2 ? '#ff5a86' : '#ff9ab0' });
+    }
+    const m = p2 ? 6 : 4;
+    for (let i = 0; i < m; i++) {
+      const x = rnd(VW - 20, 20);
+      eb(x, -10, rnd(30, -30), 250 * spd, { kind: 'needle', r: 4, color: '#ff5a86' });
+    }
+    return 0.5;
+  }
+  if (pat === 'thunder') {
+    // 8: lightning lanes striking from above, tracking the player
+    const lanes = p2 ? 6 : 4;
+    for (let i = 0; i < lanes; i++) {
+      const tx = clamp(i === 0 ? G.p.x : G.p.x + (i % 2 ? 1 : -1) * (28 + i * 24) + rnd(14, -14), 18, VW - 18);
+      setTimeout(() => {
+        if (G.st !== 'play' || !G.boss || G.boss.dead) return;
+        for (let k = 0; k < 5; k++) {
+          setTimeout(() => {
+            if (G.st === 'play') eb(tx, -8, 0, 440 * spd, { kind: 'needle', r: 4.2, color: '#9fe6ff' });
+          }, k * 48);
+        }
+      }, i * 95);
+    }
+    return 1.35;
+  }
+  if (pat === 'chain') {
+    // 9: twin counter-rotating chains
+    const arms = p2 ? 4 : 3;
+    for (let k = 0; k < arms; k++) {
+      for (let s = -1; s <= 1; s += 2) {
+        const a = b.t * 1.55 * s + (k / arms) * TAU;
+        eb(b.x, b.y, Math.cos(a) * 150 * spd, Math.sin(a) * 150 * spd, { kind: 'orb', r: 4.6, color: '#ff6a3c' });
+      }
+    }
+    return 0.2;
+  }
+  if (pat === 'judgement') {
+    // 9/10: walls of bullets with narrow gaps
+    const rows = p2 ? 3 : 2;
+    for (let r = 0; r < rows; r++) {
+      const gapY = rnd(VH - 90, 90), gapH = p2 ? 44 : 56;
+      for (let y = 26; y < VH - 20; y += 24) {
+        if (Math.abs(y - gapY) < gapH) continue;
+        setTimeout(() => {
+          if (G.st === 'play' && G.boss && !G.boss.dead) eb(VW + 16, y, -185 * spd, 0, { kind: 'rice', r: 4.4, color: '#ffb066' });
+        }, r * 260 + (y % 3) * 10);
+      }
+    }
+    return 1.8;
+  }
+  if (pat === 'blackflame') {
+    // 10: alternating rings + aimed black-flame orbs
+    const n = p2 ? 30 : 22;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + b.t;
+      const rr = (i % 2 ? 128 : 170) * spd;
+      eb(b.x, b.y, Math.cos(a) * rr, Math.sin(a) * rr,
+        { kind: i % 5 ? 'orb' : 'big', r: i % 5 ? 4.4 : 6.6, color: i % 2 ? '#c08bff' : '#ff5a86' });
+    }
+    const [ax, ay] = aimAt(b.x, b.y, 245 * spd);
+    const base = Math.atan2(ay, ax);
+    for (let i = -2; i <= 2; i++) {
+      eb(b.x - 30, b.y + 10, Math.cos(base + i * 0.13) * 225 * spd, Math.sin(base + i * 0.13) * 225 * spd,
+        { kind: 'big', r: 7, color: '#c08bff' });
+    }
+    return 1.05;
   }
   return 1.2;
 }
@@ -2647,25 +2600,29 @@ function update(dt) {
       if (f.fireT <= 0 && f.x < VW - 10 && f.x > 30) {
         f.fireT = f.fireRate;
         const col = STAGES[G.stage].accent;
+        const bs = 1 + G.stage * 0.04;
         if (f.kind === 1) {
-          const [ax, ay] = aimAt(f.x, f.y, 150);
+          const [ax, ay] = aimAt(f.x, f.y, 150 * bs);
           eb(f.x - 10, f.y, ax, ay, { kind: 'orb', color: col });
         } else if (f.kind === 2) {
-          for (let i = -1; i <= 1; i++) {
-            const [ax, ay] = aimAt(f.x, f.y, 160);
-            const a = Math.atan2(ay, ax) + i * 0.22;
-            eb(f.x - 10, f.y, Math.cos(a) * 160, Math.sin(a) * 160, { kind: 'rice', color: col });
+          const cnt = G.stage >= 6 ? 5 : 3;
+          for (let i = 0; i < cnt; i++) {
+            const [ax, ay] = aimAt(f.x, f.y, 160 * bs);
+            const a = Math.atan2(ay, ax) + (i - (cnt - 1) / 2) * 0.2;
+            eb(f.x - 10, f.y, Math.cos(a) * 160 * bs, Math.sin(a) * 160 * bs, { kind: 'rice', color: col });
           }
         } else if (f.kind === 3) {
-          for (let i = 0; i < 6; i++) {
-            const a = (i / 6) * TAU + f.t;
-            eb(f.x, f.y, Math.cos(a) * 110, Math.sin(a) * 110, { kind: 'orb', color: '#ffd0a0' });
+          const cnt = G.stage >= 5 ? 8 : 6;
+          for (let i = 0; i < cnt; i++) {
+            const a = (i / cnt) * TAU + f.t;
+            eb(f.x, f.y, Math.cos(a) * 110 * bs, Math.sin(a) * 110 * bs, { kind: 'orb', color: '#ffd0a0' });
           }
         } else if (f.kind === 5) {
-          const [ax, ay] = aimAt(f.x, f.y, 130);
-          for (let i = 0; i < 5; i++) {
-            const a = Math.atan2(ay, ax) + (i - 2) * 0.2;
-            eb(f.x - 14, f.y, Math.cos(a) * 140, Math.sin(a) * 140, { kind: 'big', r: 6, color: '#ffb066' });
+          const cnt = G.stage >= 5 ? 7 : 5;
+          const [ax, ay] = aimAt(f.x, f.y, 130 * bs);
+          for (let i = 0; i < cnt; i++) {
+            const a = Math.atan2(ay, ax) + (i - (cnt - 1) / 2) * 0.18;
+            eb(f.x - 14, f.y, Math.cos(a) * 140 * bs, Math.sin(a) * 140 * bs, { kind: 'big', r: 6, color: '#ffb066' });
           }
         }
       }
@@ -2927,6 +2884,8 @@ function autoPilot(P, dt) {
 /* ── input ──────────────────────────────────────────────── */
 const Keys = { left: false, right: false, up: false, down: false };
 addEventListener('keydown', e => {
+  const kt = e.target && e.target.tagName;
+  if (kt === 'INPUT' || kt === 'TEXTAREA' || kt === 'SELECT') return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') Keys.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') Keys.right = true;
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') Keys.up = true;
@@ -2936,6 +2895,8 @@ addEventListener('keydown', e => {
   if (e.key === 'Shift' && G.st === 'play') { G.p.charging = true; }
 });
 addEventListener('keyup', e => {
+  const kt = e.target && e.target.tagName;
+  if (kt === 'INPUT' || kt === 'TEXTAREA' || kt === 'SELECT') return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') Keys.left = false;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') Keys.right = false;
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') Keys.up = false;
@@ -2955,7 +2916,12 @@ const ACH = [
   { id: 'clear2', name: '제2장 정화', desc: '단풍산의 요기를 걷어냈다', icon: '🍁' },
   { id: 'clear3', name: '제3장 정화', desc: '월하 성곽을 되찾았다', icon: '🏯' },
   { id: 'clear4', name: '제4장 정화', desc: '불타는 요새를 껐다', icon: '🔥' },
-  { id: 'clear5', name: '천하무적', desc: '다섯 장을 모두 정화했다', icon: '👑' },
+  { id: 'clear5', name: '제5장 정화', desc: '천공 신전을 되찾았다', icon: '☁️' },
+  { id: 'clear6', name: '제6장 정화', desc: '안개 폐사원의 원한을 달랬다', icon: '🎐' },
+  { id: 'clear7', name: '제7장 정화', desc: '혈매 계곡의 꽃을 꺾었다', icon: '🌸' },
+  { id: 'clear8', name: '제8장 정화', desc: '뇌운 설산의 폭풍을 잠재웠다', icon: '⚡' },
+  { id: 'clear9', name: '제9장 정화', desc: '무간 지옥문을 닫았다', icon: '🔥' },
+  { id: 'clear10', name: '천하평정', desc: '천마 신궁을 무너뜨리고 열 장을 모두 정화했다', icon: '👑' },
   { id: 'musin', name: '무신 강림', desc: '무신 모드로 한 장을 돌파했다', icon: '⚡' },
   { id: 'combo50', name: '연격 50', desc: '한 번에 50연격을 쌓았다', icon: '🌀' },
   { id: 'score100k', name: '십만 점', desc: '한 판에 100,000점을 넘겼다', icon: '💎' },
@@ -3055,7 +3021,7 @@ function paintRecord() {
   $('#rec-stage').textContent = b.stage ? STAGES[b.stage - 1].name.split(' · ')[1] : '—';
   const got = ACH.filter(a => Store.ach[a.id]).length;
   $('#rec-ach').textContent = got + '/' + ACH.length;
-  $('#rush-best').textContent = Store.rush.cleared ? Store.rush.cleared + '/5' : '—';
+  $('#rush-best').textContent = Store.rush.cleared ? Store.rush.cleared + '/' + BOSSES.length : '—';
 }
 
 function paintToggles() {
@@ -3148,15 +3114,6 @@ function paintHUDLight() {
 }
 
 /* ── render ─────────────────────────────────────────────── */
-function drawLayer(canvas, offX, alpha) {
-  const w = 720, h = VH;
-  let o = ((offX % w) + w) % w;
-  ctx.globalAlpha = alpha == null ? 1 : alpha;
-  ctx.drawImage(canvas, -o, 0, w, h);
-  ctx.drawImage(canvas, w - o, 0, w, h);
-  ctx.globalAlpha = 1;
-}
-
 function render() {
   const sh = G.shake;
   ctx.setTransform(SS, 0, 0, SS, 0, 0);
@@ -3164,11 +3121,11 @@ function render() {
   ctx.save();
   if (sh > 0.4) ctx.translate(rnd(sh, -sh) * .5, rnd(sh, -sh) * .5);
 
-  const bg = getBG(G.stage);
-  for (const L of bg.layers) drawLayer(L.c, G.scroll * L.speed / 60);
+  drawStageBG(G.stage);
 
-  // ambient
+  // ambient particles (drawn from a cached bitmap glow sprite)
   const amb = STAGES[G.stage].ambient;
+  const ambSpr = glowSpr(amb.color);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (const p of ambP) {
@@ -3178,8 +3135,8 @@ function render() {
     if (p.y > VH + 10) p.y = -10;
     if (p.y < -10) p.y = VH + 10;
     ctx.globalAlpha = amb.kind === 'ember' ? .55 + Math.sin(G.time * 3 + p.ph) * .3 : .5;
-    ctx.fillStyle = amb.color;
-    ctx.fillRect(p.x, p.y + Math.sin(G.time * p.sp + p.ph) * 3, p.s, p.s * (amb.kind === 'snow' ? 1 : 1.6));
+    const sz = p.s * (amb.kind === 'snow' ? 2.6 : 3.6);
+    ctx.drawImage(ambSpr, p.x - sz / 2, p.y + Math.sin(G.time * p.sp + p.ph) * 3 - sz / 2, sz, sz);
   }
   ctx.restore();
 
@@ -3391,6 +3348,7 @@ function render() {
 /* ── screens / flow ─────────────────────────────────────── */
 function showResult(win) {
   G.st = 'result';
+  BGM.stop();
   const best = Store.best;
   const isNew = G.score > (best.score || 0);
   if (isNew) { Store.best.score = G.score; save(K.best, Store.best); }
@@ -3398,33 +3356,103 @@ function showResult(win) {
   if (stageNo > (Store.best.stage || 0)) { Store.best.stage = stageNo; save(K.best, Store.best); }
   if (G.maxCombo > (Store.best.combo || 0)) { Store.best.combo = G.maxCombo; save(K.best, Store.best); }
   if (G.mode === 'bossrush' && win) {
-    Store.rush.cleared = 5; save(K.rush, Store.rush);
+    Store.rush.cleared = BOSSES.length; save(K.rush, Store.rush);
     unlockAch('bossrush');
   }
-  if (win && G.stage >= STAGES.length - 1) {
-    for (let i = 1; i <= 5; i++) unlockAch('clear' + i);
-  } else if (win) {
+  if (win && G.mode !== 'bossrush' && G.stage >= STAGES.length - 1) {
+    for (let i = 1; i <= STAGES.length; i++) unlockAch('clear' + i);
+  } else if (win && G.mode !== 'bossrush') {
     unlockAch('clear' + (G.stage + 1));
   }
   if (win && Store.settings.musin) unlockAch('musin');
 
+  G.resultWin = !!win;
+  G.resultSubmitted = false;
+  G.resultRank = 0;
   $('#res-title').textContent = win ? '천하평정' : '전사';
-  $('#res-sub').textContent = win ? 'ALL STAGES CLEARED' : 'GAME OVER';
+  $('#res-sub').textContent = win ? (G.mode === 'bossrush' ? 'BOSS RUSH CLEARED' : 'ALL STAGES CLEARED') : 'GAME OVER';
   $('#res-score').textContent = G.score.toLocaleString();
-  $('#res-stage').textContent = STAGES[G.stage].name.split(' · ')[1] || '—';
+  $('#res-stage').textContent = G.mode === 'bossrush'
+    ? ('러시 ' + Math.min(BOSSES.length, G.rushIdx + 1) + ' / ' + BOSSES.length)
+    : (STAGES[G.stage].name.split(' · ')[1] || '—');
   $('#res-combo').textContent = G.maxCombo + '';
   $('#res-kills').textContent = G.kills + '';
   $('#res-new').style.display = isNew ? '' : 'none';
   $('#res-char').textContent = charDef().name;
   $('#res-ach').textContent = ACH.filter(a => Store.ach[a.id]).length + '/' + ACH.length;
+  // arcade top-30 score entry
+  const ti = $('#tag-input'), done = $('#rank-done'), sb = $('#rank-submit');
+  ti.value = normalizeTag(Store.tag || 'SKY');
+  ti.disabled = false; sb.disabled = false; sb.style.opacity = '1';
+  done.style.display = 'none'; done.innerHTML = '';
   $('#overlay-result').classList.add('on');
   paintRecord();
 }
 
+/* ── Top-30 arcade leaderboard (localStorage · sky_blade_v1_leaderboard) ── */
+function sanitizeTagInput(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
+function normalizeTag(s) { const t = sanitizeTagInput(s); return t || 'SKY'; }
+function leaderboardTop() {
+  return (Store.rank || []).filter(e => e && typeof e === 'object' && isFinite(e.score))
+    .slice().sort((a, b) => b.score - a.score || (a.ts || 0) - (b.ts || 0)).slice(0, 30);
+}
+function recordScore(tag) {
+  const entry = {
+    tag: normalizeTag(tag), char: charDef().name, charId: charDef().id,
+    stage: Math.min(STAGES.length, G.stage + 1), mode: G.mode,
+    score: Math.max(0, G.score | 0), ts: Date.now(),
+  };
+  const list = (Store.rank || []).slice();
+  list.push(entry);
+  list.sort((a, b) => b.score - a.score || (a.ts || 0) - (b.ts || 0));
+  const top = list.slice(0, 30);
+  Store.rank = top;
+  save(K.rank, top);
+  Store.tag = entry.tag; save(K.tag, Store.tag);
+  const idx = top.indexOf(entry);
+  return { rank: idx >= 0 ? idx + 1 : 0, entry, list: top };
+}
+function submitRank() {
+  if (G.resultSubmitted || G.st !== 'result') return;
+  const input = $('#tag-input'), btn = $('#rank-submit'), done = $('#rank-done');
+  const tag = normalizeTag(input.value);
+  input.value = tag;
+  const res = recordScore(tag);
+  G.resultSubmitted = true; G.resultRank = res.rank;
+  input.disabled = true; btn.disabled = true; btn.style.opacity = '.5';
+  done.style.display = '';
+  if (res.rank > 0) {
+    done.innerHTML = `🏆 <b>${res.rank}위</b> 명예의 전당 등재!<br><span style="color:var(--muted)">${res.entry.tag} · ${res.entry.char} · 제${res.entry.stage}장 · ${res.entry.score.toLocaleString()}점</span>`;
+    toast('명예의 전당 ' + res.rank + '위', 'jade');
+  } else {
+    const cut = res.list[29] ? res.list[29].score.toLocaleString() : '0';
+    done.innerHTML = `아쉽게 <b>TOP 30</b> 밖입니다.<br><span style="color:var(--muted)">${res.entry.score.toLocaleString()}점 — 30위 ${cut}점</span>`;
+  }
+  Snd.unlock(); Snd.item();
+  renderRank();
+}
+function openRank() { $('#overlay-rank').classList.add('on'); renderRank(); }
+function closeRank() { $('#overlay-rank').classList.remove('on'); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function renderRank() {
+  const host = $('#rank-body');
+  if (!host) return;
+  const list = leaderboardTop();
+  if (!list.length) { host.innerHTML = '<div class="rk-empty">아직 기록이 없습니다.<br>첫 출격으로 명예의 전당을 채워 보세요.</div>'; return; }
+  const rows = list.map((e, i) => {
+    const cls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    const st = e.mode === 'bossrush' ? ('러시 ' + e.stage) : ('제' + e.stage + '장');
+    return `<div class="rk-row ${cls}" data-rank="${i + 1}"><span class="r">${String(i + 1).padStart(2, '0')}</span><span class="t">${escapeHtml(e.tag || 'SKY')}</span><span class="c">${escapeHtml(e.char || '—')}</span><span class="s">${st}</span><span class="sc">${Number(e.score || 0).toLocaleString()}</span></div>`;
+  }).join('');
+  host.innerHTML = '<div class="rk-row head"><span>#</span><span>TAG</span><span>무사</span><span>도달</span><span style="text-align:right">SCORE</span></div>' + rows;
+}
+
 function toLobby() {
   G.st = 'lobby';
+  BGM.stop();
   $('#overlay-result').classList.remove('on');
   $('#overlay-pause').classList.remove('on');
+  closeRank();
   show('scr-lobby');
   buildLobby();
   paintRecord();
@@ -3433,12 +3461,13 @@ function toLobby() {
 function togglePause() {
   if (G.st === 'play') {
     G.st = 'pause';
+    BGM.pause();
     $('#overlay-pause').classList.add('on');
     paintToggles();
   } else if (G.st === 'pause') {
     G.st = 'play';
     $('#overlay-pause').classList.remove('on');
-    Snd.unlock();
+    Snd.unlock(); BGM.resume();
   }
 }
 
@@ -3467,8 +3496,11 @@ function renderCodex() {
   } else {
     host.innerHTML = BOSSES.map((b, i) => {
       const got = Store.codex['boss' + i];
+      const thumb = b.spr > 5
+        ? `<div class="bsheet" style="background-image:url('sprites/boss_${b.spr}.png')"></div>`
+        : `<img src="sprites/boss_${b.spr}_1.png" alt="" style="width:70px">`;
       return `<div class="dx ${got ? '' : 'locked'}">
-        <img src="sprites/boss_${b.spr}_1.png" alt="" style="width:70px">
+        ${thumb}
         <div class="in">
           <div class="nm"><b>${got ? b.name : '???'}</b><span>${b.hanja}</span></div>
           <div class="ds">${got ? b.lore : '아직 마주치지 못한 마왕이다.'}</div>
@@ -3538,7 +3570,7 @@ function cvPos(e) {
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (G.st !== 'play' || !G.p) return;
-  Snd.unlock();
+  Snd.unlock(); BGM.unlock();
   dragId = e.pointerId; cv.setPointerCapture(e.pointerId);
   const p = cvPos(e); lastX = p.x; lastY = p.y;
   G.p.drag = { dx: 0, dy: 0 };
@@ -3577,19 +3609,35 @@ function loop(ts) {
 /* ── wiring ─────────────────────────────────────────────── */
 function wire() {
   $('#btn-start').addEventListener('click', () => {
-    Snd.unlock();
+    Snd.unlock(); BGM.unlock();
     Store.plays = (Store.plays || 0) + 1; save(K.plays, Store.plays);
     unlockAch('first', true);
     startGame('arcade');
     fitCanvas();
   });
   $('#btn-rush').addEventListener('click', () => {
-    Snd.unlock();
+    Snd.unlock(); BGM.unlock();
     startGame('bossrush');
     fitCanvas();
   });
   $('#btn-codex').addEventListener('click', () => openCodex('char'));
+  $('#btn-rank').addEventListener('click', () => { Snd.ui(); openRank(); });
   $('#btn-ach').addEventListener('click', openAch);
+  $('#rank-close').addEventListener('click', closeRank);
+  $('#res-rank').addEventListener('click', openRank);
+  $('#rank-submit').addEventListener('click', submitRank);
+  const tagInput = $('#tag-input');
+  tagInput.addEventListener('input', () => {
+    const v = sanitizeTagInput(tagInput.value);
+    if (tagInput.value !== v) tagInput.value = v;
+  });
+  tagInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submitRank(); }
+  });
+  const bgmToggle = () => { BGM.unlock(); BGM.toggle(); Snd.unlock(); Snd.ui(); };
+  $('#btn-bgm').addEventListener('click', bgmToggle);
+  $('#btn-bgm-lobby').addEventListener('click', bgmToggle);
+  updateBgmButtons();
   $('#btn-sound').addEventListener('click', () => {
     Store.settings.sfx = !Store.settings.sfx; save(K.settings, Store.settings);
     paintToggles();
@@ -3691,8 +3739,20 @@ window.__SKY_FX = () => Object.keys(FXS).map(k => ({ n: k, w: FXIMG[k] ? FXIMG[k
 
 /* debug hooks for automated checks */
 window.SKY = {
-  G, CHARS, BOSSES, STAGES, Store,
+  G, CHARS, BOSSES, STAGES, Store, BGM,
   start: startGame,
+  bgInfo() { return { sky: BG_IMG.sky ? BG_IMG.sky.naturalWidth : 0, far: BG_IMG.far ? BG_IMG.far.naturalWidth : 0, near: BG_IMG.near ? BG_IMG.near.naturalWidth : 0 }; },
+  bgmState() { return BGM.current(); },
+  openRank, closeRank, renderRank, submitRank, recordScore,
+  result(win) { showResult(!!win); },
+  die() { gameOver(); },
+  setStage(i) { G.st = 'play'; startStage(i); },
+  sheetState() {
+    const out = {};
+    Object.keys(IMG).forEach(k => { out[k] = IMG[k] ? IMG[k].naturalWidth : 0; });
+    Object.keys(BG_IMG).forEach(k => { out['bg_' + k] = BG_IMG[k] ? BG_IMG[k].naturalWidth : 0; });
+    return out;
+  },
   boss(i) { G.bossSpawned = true; spawnBoss(i); },
   goto(i) { startStage(i); },
   killBoss() { if (G.boss) { G.boss.entering = 0; damageBoss(G.boss, 999999); } },
