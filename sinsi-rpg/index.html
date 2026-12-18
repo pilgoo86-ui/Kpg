@@ -2734,10 +2734,6 @@ function updateBossCall() {
   const can = G.on && G.night && !G.boss && G.mode === 'field' && !chapterDone(R.boss);
   $('#boss-call').classList.toggle('on', can);
   if (can) $('#boss-call').textContent = '귀문 열기 — ' + BOSSES[R.boss].name;
-  else if (G.on && G.night && chapterDone(R.boss) && !G.boss && G.mode === 'field') {
-    $('#boss-call').classList.add('on');
-    $('#boss-call').textContent = '이미 씻긴 원혼 — ' + BOSSES[R.boss].name;
-  }
 }
 
 function updateDefenseHud() {
