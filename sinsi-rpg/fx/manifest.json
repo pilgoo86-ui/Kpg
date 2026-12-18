@@ -372,5 +372,137 @@
   "src": "open-RPGFXS ORFX-04-011-01",
   "srcName": "물 · 직선 압력 분사",
   "license": "CC0-1.0"
+ },
+ "swing_trail": {
+  "file": "fx/swing_trail.png",
+  "w": 128,
+  "h": 128,
+  "n": 10,
+  "fps": 60.0,
+  "__dur": 166.66666657142858,
+  "src": "open-RPGFXS ORFX-03-005-03",
+  "srcName": "앞섬·지연 군집",
+  "license": "CC0-1.0"
+ },
+ "slash_cross": {
+  "file": "fx/slash_cross.png",
+  "w": 112,
+  "h": 112,
+  "n": 10,
+  "fps": 24.0,
+  "__dur": 416.6666666666667,
+  "src": "open-RPGFXS ORFX-03-008-03",
+  "srcName": "물리 · 얕은 곡선 교차 베기",
+  "license": "CC0-1.0"
+ },
+ "slash_cross_fire": {
+  "file": "fx/slash_cross_fire.png",
+  "w": 112,
+  "h": 112,
+  "n": 10,
+  "fps": 24.0,
+  "__dur": 416.6666666666667,
+  "src": "open-RPGFXS ORFX-03-010-03",
+  "srcName": "불 · 얕은 곡선 교차 베기",
+  "license": "CC0-1.0"
+ },
+ "slash_cross_ice": {
+  "file": "fx/slash_cross_ice.png",
+  "w": 112,
+  "h": 112,
+  "n": 10,
+  "fps": 24.0,
+  "__dur": 416.6666666666667,
+  "src": "open-RPGFXS ORFX-03-012-03",
+  "srcName": "얼음 · 얕은 곡선 교차 베기",
+  "license": "CC0-1.0"
+ },
+ "bolt_stream": {
+  "file": "fx/bolt_stream.png",
+  "w": 128,
+  "h": 128,
+  "n": 18,
+  "fps": 18.8,
+  "__dur": 958.3333333333334,
+  "src": "open-RPGFXS ORFX-04-009-03",
+  "srcName": "번개 · 오른쪽 연속 방전",
+  "license": "CC0-1.0"
+ },
+ "impact_rock": {
+  "file": "fx/impact_rock.png",
+  "w": 128,
+  "h": 128,
+  "n": 14,
+  "fps": 24.0,
+  "__dur": 583.3333333333334,
+  "src": "open-RPGFXS ORFX-04-014-03",
+  "srcName": "바위 · 직선 충격과 운동량 파쇄 복합",
+  "license": "CC0-1.0"
+ },
+ "impact_ice": {
+  "file": "fx/impact_ice.png",
+  "w": 128,
+  "h": 128,
+  "n": 13,
+  "fps": 24.0,
+  "__dur": 541.6666666666666,
+  "src": "open-RPGFXS ORFX-04-015-03",
+  "srcName": "얼음 · 직선 충격과 운동량 파쇄 복합",
+  "license": "CC0-1.0"
+ },
+ "ward_light": {
+  "file": "fx/ward_light.png",
+  "w": 128,
+  "h": 128,
+  "n": 16,
+  "fps": 21.3,
+  "__dur": 750.0,
+  "src": "open-RPGFXS ORFX-07-009-00",
+  "srcName": "빛 보호 · 시작 보존",
+  "license": "CC0-1.0"
+ },
+ "ward_fire": {
+  "file": "fx/ward_fire.png",
+  "w": 128,
+  "h": 128,
+  "n": 16,
+  "fps": 21.3,
+  "__dur": 750.0,
+  "src": "open-RPGFXS ORFX-07-007-00",
+  "srcName": "불 보호 · 시작 보존",
+  "license": "CC0-1.0"
+ },
+ "shards": {
+  "file": "fx/shards.png",
+  "w": 112,
+  "h": 112,
+  "n": 16,
+  "fps": 10.4,
+  "__dur": 1541.6666666666667,
+  "src": "open-RPGFXS ORFX-09-012-00",
+  "srcName": "파편 산탄 · 자갈 낙하 원형 5회",
+  "license": "CC0-1.0"
+ },
+ "leaves_fall": {
+  "file": "fx/leaves_fall.png",
+  "w": 112,
+  "h": 112,
+  "n": 16,
+  "fps": 6.6,
+  "__dur": 2416.6666670000004,
+  "src": "open-RPGFXS ORFX-06-007-03",
+  "srcName": "낙엽 · 채택 A 원형의 넓은 회오리",
+  "license": "CC0-1.0"
+ },
+ "sparkle": {
+  "file": "fx/sparkle.png",
+  "w": 96,
+  "h": 96,
+  "n": 14,
+  "fps": 8.2,
+  "__dur": 1708.3333333333333,
+  "src": "open-RPGFXS ORFX-06-003-03",
+  "srcName": "환경 · 빗줄기",
+  "license": "CC0-1.0"
  }
 }

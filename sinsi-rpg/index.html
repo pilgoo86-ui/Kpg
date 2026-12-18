@@ -357,7 +357,6 @@ html[data-wide] #party-hud{width:160px}
 /* ================= v2: skill callout · mp ================= */
 .bar.mp{height:4px;margin-top:3px}
 .bar.mp>i{background:linear-gradient(90deg,#2f5f8f,#7fd0ff)}
-}
 
 /* ================= v2: Diablo2 sheet ================= */
 #overlay.d2{align-items:stretch;justify-content:center;background:rgba(3,3,4,.88);padding:0}
@@ -483,6 +482,91 @@ html[data-wide] #party-hud{width:160px}
 .craftstrip .ci .eic{width:32px;height:32px}
 .craftstrip .ci span{font-family:Galmuri11,monospace;font-size:7px;color:#8a7857;white-space:nowrap}
 
+/* ================= v5: phase gauge · spirit hud · quick swap · 4 slots ================= */
+#phase-box{position:absolute;left:8px;top:calc(62px + env(safe-area-inset-top));width:150px;background:var(--hud-bg);border:1px solid var(--hud-line);border-radius:10px;padding:4px 8px 5px;display:flex;flex-direction:column;gap:3px;backdrop-filter:blur(4px)}
+#phase-box .ph-line{display:flex;align-items:baseline;gap:5px;font-family:Galmuri11,monospace;font-size:9px;color:#c9b58c}
+#phase-box .ph-line b{font-weight:400;font-size:11px;color:#ffd98a;letter-spacing:.02em}
+#phase-box .ph-line .sub{margin-left:auto;font-size:8px;color:#b3a181;white-space:nowrap}
+#phase-box .bar.phase{height:5px;background:rgba(0,0,0,.5);border:1px solid rgba(230,200,150,.28)}
+#phase-box .bar.phase>i{background:linear-gradient(90deg,#e0a83a,#ffe7a0);border-radius:3px}
+#phase-box[data-phase="night"] .ph-line b{color:#a9c4ff}
+#phase-box[data-phase="night"] .bar.phase>i{background:linear-gradient(90deg,#3d5f9f,#9fb8ff)}
+#phase-box[data-phase="night"].open .ph-line .sub{color:#ff9a8a;font-weight:700}
+#phase-box.defense .bar.phase>i{background:linear-gradient(90deg,#b23a2e,#e0704f)}
+#spirit-hud{position:absolute;left:8px;top:calc(98px + env(safe-area-inset-top));width:150px;display:none;align-items:center;gap:5px;background:var(--hud-bg);border:1px solid var(--hud-line);border-radius:10px;padding:4px 6px;backdrop-filter:blur(4px)}
+#spirit-hud.on{display:flex}
+#spirit-hud .sp-ic{width:34px;height:34px;flex:0 0 auto;border-radius:8px;border:1px solid rgba(230,200,150,.3);background:radial-gradient(circle at 50% 35%,rgba(78,62,38,.6),rgba(12,10,7,.9));display:grid;place-items:center;overflow:hidden}
+#spirit-hud .sp-ic img{height:32px;width:32px;object-fit:contain}
+#spirit-hud .sp-tx{flex:1;min-width:0}
+#spirit-hud .sp-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-family:Galmuri11,monospace;font-size:8px;color:#f0d79a}
+#spirit-hud .sp-top #spirit-cd{color:#c9b58c}
+#spirit-hud.ready .sp-top #spirit-cd{color:#9fe0b0}
+#spirit-hud .sp-skill{font-family:Hahmlet,serif;font-size:9px;color:#e8d7ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
+#spirit-hud .bar.sp{height:4px;background:rgba(0,0,0,.5)}
+#spirit-hud .bar.sp>i{background:linear-gradient(90deg,#8a6516,#f0d79a)}
+#spirit-hud.ready .bar.sp>i{background:linear-gradient(90deg,#2e7d5b,#9fe0b0)}
+@keyframes spcast{0%{box-shadow:0 0 0 0 rgba(255,220,130,.85),0 0 18px rgba(255,220,130,.8);transform:scale(1.04)}100%{box-shadow:0 0 0 12px rgba(255,220,130,0),0 0 0 rgba(255,220,130,0);transform:scale(1)}}
+#spirit-hud.cast{border-color:#ffd98a;animation:spcast .75s ease-out}
+#spirit-hud.cast .sp-ic{box-shadow:0 0 14px rgba(255,220,130,.85)}
+#btn-potion{position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(150,220,170,.65);background:radial-gradient(circle at 40% 32%,#3f7a5e,#1b3a2c);color:#d8f5e2;font-family:Hahmlet,serif;font-size:15px;display:grid;place-items:center}
+#btn-potion small{position:absolute;right:-2px;top:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#f0d79a;color:#241a08;font-family:Galmuri11,monospace;font-size:9px;display:grid;place-items:center;font-weight:700;line-height:1}
+#btn-potion:active{transform:scale(.94)}
+.ptline .autostat{padding:5px 8px;border-radius:7px;border:1px solid #6b5836;background:#241c15;color:#dfceaa;font-family:Galmuri11,monospace;font-size:9px}
+.ptline .autostat.on{border-color:#8a6516;background:linear-gradient(180deg,#e8c56a,#bd8a22);color:#241a08;font-weight:700}
+.qswap{margin-top:8px;border:1px solid #6b5836;border-radius:9px;background:linear-gradient(180deg,#1b1611,#0c0a07);padding:7px 8px}
+.qswap-h{display:flex;align-items:baseline;gap:6px;margin-bottom:5px}
+.qswap-h b{font-family:Hahmlet,serif;font-size:11px;letter-spacing:.08em;color:#f0d79a}
+.qswap-h span{margin-left:auto;font-family:Galmuri11,monospace;font-size:8px;color:#8a7857}
+.qrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed rgba(122,96,60,.25);min-width:0}
+.qrow .th{width:36px;height:36px;flex:0 0 auto}
+.qrow .th .eic{width:36px;height:36px}
+.qrow .tx{flex:1;min-width:0}
+.qrow .tx b{font-family:Hahmlet,serif;font-size:11px;font-weight:600;letter-spacing:.02em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .qsub{font-family:Galmuri11,monospace;font-size:8px;color:#b6a17f;margin-top:1px}
+.qrow .qaffs{margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 6px;font-family:Galmuri11,monospace;font-size:8px;color:#cfe0ff;line-height:1.35}
+.qrow .qaff{white-space:nowrap}
+.qrow em,.qsub em{font-style:normal;color:#8fd8a0}
+.qrow em.dn,.qsub em.dn{color:#ff9a8a}
+.qrow .qnet{font-size:10px;margin-left:4px;color:#8a7857}
+.qrow .qnet.up{color:#8fd8a0}
+.qrow .qnet.dn{color:#ff9a8a}
+.qrow .qacts{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
+.qrow .qacts button{padding:5px 8px;border-radius:6px;border:1px solid #6b5836;background:#241c15;color:#e9d9b4;font-family:Galmuri11,monospace;font-size:9px;white-space:nowrap}
+.qrow .qacts button.pri{border-color:#8a6516;background:linear-gradient(180deg,#e8c56a,#bd8a22);color:#241a08;font-weight:700}
+.qrow .qacts button.danger{color:#ff9a8a;border-color:#7a3a2e}
+.vil-actions{display:flex;gap:8px;align-items:stretch}
+.vil-actions #fieldbtn{flex:1.25;width:auto;margin-top:0}
+#vil-char{flex:1;padding:13px 10px;font-size:12px}
+#vil-char .glyph{font-family:Hahmlet,serif;font-size:14px}
+#slots{background:linear-gradient(180deg,#1c1813,#120f0c);padding-top:env(safe-area-inset-top)}
+.slot-grid{display:grid;grid-template-columns:1fr;gap:10px;padding:2px 14px calc(20px + env(safe-area-inset-bottom))}
+@media (min-width:760px){.slot-grid{grid-template-columns:1fr 1fr;max-width:940px;margin:0 auto;width:100%}}
+.slotcard{border-radius:14px;border:1.5px solid #4d3f2b;background:linear-gradient(180deg,#2a241d,#191511);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.slotcard.active{border-color:var(--gold-l);box-shadow:0 0 0 1px var(--gold-l),0 0 18px rgba(232,197,106,.18)}
+.slotcard.empty{border-style:dashed;border-color:#5b4a33;background:linear-gradient(180deg,#221d17,#15120e)}
+.slot-top{display:flex;gap:10px;align-items:center;min-width:0}
+.slot-art{width:66px;height:78px;border-radius:10px;border:1px solid #4d3f2b;background:radial-gradient(70% 80% at 50% 100%,rgba(200,160,90,.16),transparent 70%),#14110d;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+.slot-art img{height:74px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.slot-art .q{font-family:Hahmlet,serif;font-size:26px;color:#5a4a36}
+.slot-info{flex:1;min-width:0}
+.slot-no{font-family:Galmuri11,monospace;font-size:9px;letter-spacing:.12em;color:#c9a95e;display:flex;gap:6px;align-items:center}
+.slot-no .badge{font-size:8px;background:var(--gold-l);color:#241a08;border-radius:4px;padding:1px 4px;letter-spacing:0}
+.slot-name{font-family:Hahmlet,serif;font-size:16px;margin-top:2px;color:#f7ecd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-meta{font-family:Galmuri11,monospace;font-size:9px;color:#b3a181;margin-top:3px;line-height:1.5}
+.slot-time{font-family:Galmuri11,monospace;font-size:8px;color:#8a7857;margin-top:2px}
+.slot-actions{display:flex;gap:6px;flex-wrap:wrap}
+.slot-actions .btn{padding:9px 8px;font-size:11px;flex:1;min-width:62px}
+.slot-actions .btn.danger2{background:linear-gradient(180deg,#48251f,#2c1714);color:#ffb0a0;border-color:#7a3a2e}
+.slot-actions .btn.ghost{color:#e8d7ae}
+.title-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(300px,82vw);margin-top:4px}
+.tslot{border-radius:10px;border:1px solid #4d3f2b;background:linear-gradient(180deg,#27211a,#17130f);padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:54px;justify-content:flex-end}
+.tslot img{height:26px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.tslot .tn{font-family:Galmuri11,monospace;font-size:8px;color:#c9a95e;letter-spacing:.04em}
+.tslot .tv{font-family:Galmuri11,monospace;font-size:8px;color:#d8c9a6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tslot .tnone{font-family:Hahmlet,serif;font-size:10px;color:#6b5b45}
+.tslot.on{border-color:var(--gold-l);box-shadow:0 0 0 1px var(--gold-l)}
+.tslot.empty{border-style:dashed;border-color:#4b3d2c}
+@media (min-width:760px){#phase-box{width:190px}#spirit-hud{width:190px}#vil-char{flex:.8}}
 </style>
 </head>
 <body>
@@ -509,8 +593,10 @@ html[data-wide] #party-hud{width:160px}
       <p class="title-line">낮에는 사람의 땅을, 밤에는 귀신의 땅을 누빈다</p>
       <div class="title-btns">
         <button id="btn-continue" class="btn primary">이어하기</button>
+        <button id="btn-slots" class="btn">저장 슬롯</button>
         <button id="btn-new" class="btn">새로 시작</button>
       </div>
+      <div class="title-slots" id="title-slots"></div>
       <div class="title-foot" id="title-foot">— 무명객의 첫 밤 —</div>
     </div>
   </section>
@@ -518,7 +604,7 @@ html[data-wide] #party-hud{width:160px}
   <section id="create" class="screen">
     <div class="scr-head"><button class="icon-btn" id="crt-back">←</button><h2>무명객</h2><span class="sp"></span><span class="hint" style="margin:0;font-size:10px">직업 6종 · 성별 · 이름</span></div>
     <div class="scroll">
-      <p class="hint">저승 명부에서 이름이 지워진 자. 죽지도 살지도 못하는 몸이라 두 세계를 오갑니다. 길을 함께할 동료 셋은 고르지 않은 직업 중에서 만납니다.</p>
+      <p class="hint">저승 명부에서 이름이 지워진 자. 죽지도 살지도 못하는 몸이라 두 세계를 오갑니다. 이름 없는 무명객 홀로 요괴와 원혼을 마주합니다.</p>
       <div class="crt-grid" id="crt-classes"></div>
     </div>
     <div class="crt-bottom">
@@ -527,6 +613,20 @@ html[data-wide] #party-hud{width:160px}
         <input class="inp" id="crt-name" maxlength="8" placeholder="이름 (무명객)">
       </div>
       <button class="btn primary" id="crt-start">신시에 들다</button>
+    </div>
+  </section>
+
+  <section id="slots" class="screen">
+    <div class="scr-head">
+      <button class="icon-btn" id="slots-back">←</button>
+      <h2>저장 슬롯</h2>
+      <span class="sp"></span>
+      <span class="hint" style="margin:0;font-size:10px" id="slots-mode-hint">4개의 무명객</span>
+    </div>
+    <div class="dancheong"></div>
+    <div class="scroll">
+      <p class="hint" id="slots-hint">슬롯을 골라 불러오거나, 새 무명객으로 시작한다. 슬롯마다 진행이 따로 쌓인다.</p>
+      <div class="slot-grid" id="slot-grid"></div>
     </div>
   </section>
 
@@ -575,15 +675,16 @@ html[data-wide] #party-hud{width:160px}
           </div>
           <div class="phanji">
             <div class="pb">
-              <div class="sec-title">함께 가는 동료</div>
-              <div class="party-row" id="vil-party"></div>
-              <div class="sec-title" style="margin-top:10px">신수</div>
+              <div class="sec-title">신수</div>
               <div class="spirit-row" id="vil-spirits"></div>
               <div class="termline" style="margin-top:10px" id="vil-terms"></div>
             </div>
           </div>
         </div>
-        <button class="btn primary" id="fieldbtn">들로 나가기</button>
+        <div class="vil-actions">
+          <button class="btn primary" id="fieldbtn">들로 나가기</button>
+          <button class="btn" id="vil-char"><span class="glyph">俠</span> 장비 · 스탯</button>
+        </div>
       </div>
       <div class="panel hanji">
         <div class="ph">마을 일 <span class="sub">두레 · 백귀야행</span></div>
@@ -605,6 +706,18 @@ html[data-wide] #party-hud{width:160px}
         </div>
       </div>
       <div id="top-info"><div class="rg" id="hud-region">신단수 마을</div><div class="tm"><b id="hud-daynight">낮</b><span id="hud-term2">입춘</span></div></div>
+      <div id="phase-box" data-phase="day">
+        <div class="ph-line"><b id="hud-phase-label">낮 2:30</b><span class="sub" id="hud-phase-sub">낮의 땅</span></div>
+        <div class="bar phase"><i id="hud-phase-fill"></i></div>
+      </div>
+      <div id="spirit-hud">
+        <span class="sp-ic"><img id="spirit-ic" alt=""></span>
+        <div class="sp-tx">
+          <div class="sp-top"><span id="spirit-name">신수</span><span id="spirit-cd">준비</span></div>
+          <div class="sp-skill" id="spirit-skill">—</div>
+          <div class="bar sp"><i id="spirit-bar"></i></div>
+        </div>
+      </div>
       <div id="top-actions">
         <button class="icon-btn" id="hud-char">장</button>
         <button class="icon-btn" id="hud-auto">자동</button>
@@ -612,18 +725,13 @@ html[data-wide] #party-hud{width:160px}
         <button class="icon-btn" id="hud-menu">☰</button>
       </div>
       <div id="chip-row"></div>
-      <div id="party-hud"></div>
       <div id="boss-bar"><div class="bn" id="boss-name">원혼</div><div class="bar"><i id="boss-hp"></i></div><div class="phase" id="boss-phase"></div></div>
       <button id="boss-call" class="btn dark">귀문 열기</button>
-      <div id="tactics"><span class="lb">작전</span>
-        <button class="tbtn on" data-t="attack">공격</button>
-        <button class="tbtn" data-t="guard">수호</button>
-        <button class="tbtn" data-t="heal">치유</button>
-      </div>
       <div id="pad"><div id="stick"><div class="ring"></div><div class="knob" id="knob"></div></div></div>
       <div id="action-right">
         <div class="skill-col" id="skill-col"></div>
         <div class="attack-col">
+          <button id="btn-potion" title="약첩 사용">약<small id="btn-potion-n">5</small></button>
           <button id="btn-dodge">회피</button>
           <button id="btn-attack">공격</button>
         </div>
@@ -639,7 +747,52 @@ html[data-wide] #party-hud{width:160px}
 /* =========================================================
    신시: 천부의 시대 — data, state, helpers
    ========================================================= */
-const SAVE_KEY = 'sinsi_rpg_v1';
+const SAVE_KEY = 'sinsi_rpg_v1';            // v1~v4 저장 (슬롯 1으로 한 번 이전한다)
+const SLOT_PREFIX = 'sinsi_rpg_slot';       // sinsi_rpg_slot1 .. sinsi_rpg_slot4
+const ACTIVE_SLOT_KEY = 'sinsi_rpg_active';
+const MIGRATED_KEY = 'sinsi_rpg_migrated';
+const SLOT_COUNT = 4;
+let ACTIVE_SLOT = 1;
+function slotKey(n) { return SLOT_PREFIX + n; }
+function readSlot(n) {
+  try {
+    const raw = localStorage.getItem(slotKey(n));
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || o.v !== 1 || !o.cls) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function writeSlot(n, obj) {
+  try { localStorage.setItem(slotKey(n), JSON.stringify(obj)); return true; } catch (e) { return false; }
+}
+function readActiveSlot() {
+  try {
+    const n = parseInt(localStorage.getItem(ACTIVE_SLOT_KEY) || '1', 10);
+    return (n >= 1 && n <= SLOT_COUNT) ? n : 1;
+  } catch (e) { return 1; }
+}
+function writeActiveSlot(n) {
+  ACTIVE_SLOT = (n >= 1 && n <= SLOT_COUNT) ? n : 1;
+  try { localStorage.setItem(ACTIVE_SLOT_KEY, String(ACTIVE_SLOT)); } catch (e) { }
+}
+// 기존 sinsi_rpg_v1 저장을 처음 한 번만 슬롯 1으로 옮긴다
+function migrateLegacySave() {
+  try {
+    if (localStorage.getItem(MIGRATED_KEY)) return false;
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const o = JSON.parse(raw);
+    if (!o || o.v !== 1 || !o.cls) return false;
+    if (!readSlot(1)) {
+      o.savedAt = o.savedAt || Date.now();
+      writeSlot(1, o);
+    }
+    localStorage.setItem(MIGRATED_KEY, '1');
+    writeActiveSlot(1);
+    return true;
+  } catch (e) { return false; }
+}
 const SPRITE_NAMES = [
   'hero_hwarang','hero_jangsa','hero_singung','hero_mudang','hero_dosa','hero_jagaek',
   'mob_akgwi','mob_jangdok','mob_bulgae','mob_heotgeot','mob_dalgyal','mob_eoduksini','mob_geuseundae','mob_dokkaebi','mob_haetaegoe',
@@ -803,12 +956,12 @@ const BOSSES = {
 
 /* ---------------- 신수 ---------------- */
 const SPIRITS = {
-  haetae: { id: 'haetae', name: '해태', hanja: '海陀', sprite: 'spirit_haetae', glyph: '수', unlock: 'chasa', desc: '수호의 화신 — 파티가 받는 피해 18% 감소', passive: { defMul: .82 }, active: { type: 'shield', cd: 18, dur: 6 } , lore: '화를 다스리고 불을 삼키던 짐승이, 이제 이름 없는 자의 앞장에 선다.' },
-  bulgasari: { id: 'bulgasari', name: '불가사리', hanja: '不可射里', sprite: 'spirit_bulgasari', glyph: '철', unlock: 'dokkaebi', desc: '쇠를 먹는 짐승 — 장비 강화 비용 20% 감소', passive: { smith: .8 }, active: { type: 'aoe', cd: 14, mult: 2.2, radius: 150 } , lore: '쇠를 먹고 자라던 것이, 주인이 없어진 뒤로는 쇠를 아껴 쓴다.' },
-  gumiho: { id: 'gumiho', name: '구미호', hanja: '九尾狐', sprite: 'spirit_gumiho', glyph: '혹', unlock: 'gumiho', desc: '여우 홀림 — 적을 잠시 홀려 멈춘다', passive: { crit: .06 }, active: { type: 'charm', cd: 16, dur: 3, radius: 220 } , lore: '여우 고개의 안개가 걷힌 뒤에도, 여우의 꼬리 하나는 사람을 따라온다.' },
-  cheongryong: { id: 'cheongryong', name: '청룡', hanja: '靑龍', sprite: 'spirit_cheongryong', glyph: '뢰', unlock: 'imugi', desc: '비를 부르는 용 — 경험치 10% 추가', passive: { expMul: 1.1 }, active: { type: 'chain', cd: 15, mult: 2.4, targets: 4 } , lore: '비를 부르던 용의 새끼가 손등에 앉아, 마른 땅의 목마름을 대신 안다.' },
-  baekho: { id: 'baekho', name: '백호', hanja: '白虎', sprite: 'spirit_baekho', glyph: '질', unlock: 'jangsan', desc: '설원의 돌진 — 이동 속도 10% 증가', passive: { spdMul: 1.1 }, active: { type: 'dash', cd: 12, mult: 2.6 } , lore: '눈보라를 뚫고 나온 호랑이가 길을 앞서 걷고, 그 발자국은 눈에 남지 않는다.' },
-  samjogo: { id: 'samjogo', name: '삼족오', hanja: '三足烏', sprite: 'spirit_samjogo', glyph: '양', unlock: 'siwang', desc: '태양의 불꽃 — 공격력 12% 증가', passive: { atkMul: 1.12 }, active: { type: 'proj', cd: 9, mult: 2.0 } , lore: '태양을 물고 오르던 까마귀가 이승과 저승의 틈을 날아 길을 밝힌다.' }
+  haetae: { id: 'haetae', name: '해태', hanja: '海陀', sprite: 'spirit_haetae', glyph: '수', unlock: 'chasa', desc: '수호의 화신 — 무명객이 받는 피해 18% 감소', passive: { defMul: .82 }, active: { type: 'shield', cd: 18, dur: 6, name: '수호의 울타리' } , lore: '화를 다스리고 불을 삼키던 짐승이, 이제 이름 없는 자의 앞장에 선다.' },
+  bulgasari: { id: 'bulgasari', name: '불가사리', hanja: '不可射里', sprite: 'spirit_bulgasari', glyph: '철', unlock: 'dokkaebi', desc: '쇠를 먹는 짐승 — 장비 강화 비용 20% 감소', passive: { smith: .8 }, active: { type: 'aoe', cd: 14, mult: 2.2, radius: 150, name: '쇠먹이 폭발' } , lore: '쇠를 먹고 자라던 것이, 주인이 없어진 뒤로는 쇠를 아껴 쓴다.' },
+  gumiho: { id: 'gumiho', name: '구미호', hanja: '九尾狐', sprite: 'spirit_gumiho', glyph: '혹', unlock: 'gumiho', desc: '여우 홀림 — 적을 잠시 홀려 멈춘다', passive: { crit: .06 }, active: { type: 'charm', cd: 16, dur: 3, radius: 220, name: '홀림의 춤' } , lore: '여우 고개의 안개가 걷힌 뒤에도, 여우의 꼬리 하나는 사람을 따라온다.' },
+  cheongryong: { id: 'cheongryong', name: '청룡', hanja: '靑龍', sprite: 'spirit_cheongryong', glyph: '뢰', unlock: 'imugi', desc: '비를 부르는 용 — 경험치 10% 추가', passive: { expMul: 1.1 }, active: { type: 'chain', cd: 15, mult: 2.4, targets: 4, name: '청룡 번개' } , lore: '비를 부르던 용의 새끼가 손등에 앉아, 마른 땅의 목마름을 대신 안다.' },
+  baekho: { id: 'baekho', name: '백호', hanja: '白虎', sprite: 'spirit_baekho', glyph: '질', unlock: 'jangsan', desc: '설원의 돌진 — 이동 속도 10% 증가', passive: { spdMul: 1.1 }, active: { type: 'dash', cd: 12, mult: 2.6, name: '백호의 돌진' } , lore: '눈보라를 뚫고 나온 호랑이가 길을 앞서 걷고, 그 발자국은 눈에 남지 않는다.' },
+  samjogo: { id: 'samjogo', name: '삼족오', hanja: '三足烏', sprite: 'spirit_samjogo', glyph: '양', unlock: 'siwang', desc: '태양의 불꽃 — 공격력 12% 증가', passive: { atkMul: 1.12 }, active: { type: 'proj', cd: 9, mult: 2.0, name: '태양의 화살' } , lore: '태양을 물고 오르던 까마귀가 이승과 저승의 틈을 날아 길을 밝힌다.' }
 };
 const SPIRIT_ORDER = ['haetae', 'samjogo', 'bulgasari', 'baekho', 'gumiho', 'cheongryong'];
 
@@ -864,6 +1017,7 @@ function defaultState() {
     weaponLvl: 0, food: null, trials: 0,
     kills: 0, ssingim: 0, wrestle: 0, deaths: 0,
     party: [], tactics: {}, created: 0, played: 0,
+    potions: 5, autoHeal: true, autoStat: false,
     stats: { str: 0, dex: 0, vit: 0, ene: 0 }, statPts: 0,
     items: [], equip: { helm: null, amulet: null, armor: null, weapon: null, offhand: null, gloves: null, belt: null, ring1: null, ring2: null, boots: null },
     autoLoot: true, uidSeq: 1, seen: []
@@ -881,15 +1035,16 @@ function derived() {
   const g = gearBonus();
   const a = attrTotals();
   const wp = 1 + (S.weaponLvl || 0) * 0.07;
-  let armor = (g.def || 0) + a.dex * 0.55;
+  let armor = (g.def || 0) + a.dex * 0.6;
   armor *= 1 + (g.defP || 0) / 100;
+  // v5: 동료가 떠난 자리의 솔로 밸런스 — 체력·공격을 조금 올리고 방어를 더한다
   let d = {
-    hpMax: Math.round(c.hp + lv * 24 + (S.weaponLvl || 0) * 6 + a.vit * 9 + (g.hp || 0)),
+    hpMax: Math.round(c.hp * 1.12 + lv * 27 + (S.weaponLvl || 0) * 6 + a.vit * 10 + (g.hp || 0)),
     mpMax: Math.round(70 + a.ene * 7 + lv * 3 + (g.mp || 0)),
-    atk: (c.atk + lv * 3.7 + a.str * 1.55 + (g.atk || 0)) * wp * (1 + (g.atkP || 0) / 100),
+    atk: (c.atk * 1.12 + lv * 4.1 + a.str * 1.65 + (g.atk || 0)) * wp * (1 + (g.atkP || 0) / 100),
     spd: c.spd * (1 + (g.spdP || 0) / 100), range: c.range, atkSpeed: c.atkSpeed,
     defRaw: Math.round(armor),
-    defMul: 1 / (1 + armor / 120),
+    defMul: 1 / (1 + armor / 125),
     crit: clamp(0.05 + a.dex * 0.0025 + (g.crit || 0) / 100, 0, 0.6),
     dodge: clamp(a.dex * 0.0012 + (g.dodge || 0) / 100, 0, 0.35),
     acc: 0.92 + (g.acc || 0) / 100,
@@ -936,21 +1091,47 @@ function saveGame(now) {
   if (!S.created) return;
   try {
     S.savedAt = nowMs();
-    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    localStorage.setItem(slotKey(ACTIVE_SLOT), JSON.stringify(S));
+    localStorage.setItem(ACTIVE_SLOT_KEY, String(ACTIVE_SLOT));
   } catch (e) { /* storage full or blocked */ }
 }
-function loadGame() {
+function loadGame(slot) {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return false;
-    const o = JSON.parse(raw);
-    if (!o || o.v !== 1 || !o.cls) return false;
+    const n = slot || ACTIVE_SLOT || 1;
+    const o = readSlot(n);
+    if (!o) return false;
     S = Object.assign(defaultState(), o);
     migrateState(o);
+    S.party = [];
+    writeActiveSlot(n);
     return true;
   } catch (e) { return false; }
 }
-function resetGame() { S = defaultState(); try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+function resetGame() {
+  S = defaultState();
+  try { localStorage.removeItem(slotKey(ACTIVE_SLOT)); } catch (e) { }
+}
+function slotInfo(n) {
+  const o = readSlot(n);
+  const base = { n: n, empty: !o, active: n === ACTIVE_SLOT };
+  if (!o) return base;
+  const c = CLASSES[o.cls] || CLASSES.hwarang;
+  return Object.assign(base, {
+    name: o.name || '무명객', cls: o.cls, clsName: c.name, sprite: c.sprite,
+    lvl: o.lvl || 1, region: (REGIONS[o.region] || REGIONS[0]).name,
+    chapters: (o.chapters || []).length, savedAt: o.savedAt || o.created || 0
+  });
+}
+function anySlotHasData() {
+  for (let n = 1; n <= SLOT_COUNT; n++) if (readSlot(n)) return true;
+  return false;
+}
+function mostRecentSlot() {
+  if (readSlot(ACTIVE_SLOT)) return ACTIVE_SLOT;
+  let best = 0, bt = -1;
+  for (let n = 1; n <= SLOT_COUNT; n++) { const o = readSlot(n); if (o && (o.savedAt || 0) > bt) { bt = o.savedAt || 0; best = n; } }
+  return best || 1;
+}
 
 // 이전 저장에 없던 v2 필드(스탯·장비·가방)를 메운다
 function migrateState(old) {
@@ -967,19 +1148,19 @@ function migrateState(old) {
   Object.keys(S.equip).forEach(k => { if (S.equip[k] && !S.equip[k].uid) S.equip[k] = null; });
   S.items = S.items.filter(it => it && it.uid && it.slot);
   if (typeof S.autoLoot !== 'boolean') S.autoLoot = true;
+  if (typeof S.potions !== 'number' || S.potions < 0 || !isFinite(S.potions)) S.potions = 5;
+  if (typeof S.autoHeal !== 'boolean') S.autoHeal = true;
+  if (typeof S.autoStat !== 'boolean') S.autoStat = false;
+  S.party = [];
   if (!Array.isArray(S.seen)) S.seen = [];
   sanitizeTimeState();
 }
 
+// v5: AI 동료는 없다 — 혼자 싸우는 무명객
 function ensureParty() {
-  const picks = PARTY_PICK[S.cls] || ['jangsa', 'mudang', 'singung'];
-  const valid = S.party.filter(p => p && CLASSES[p.cls] && p.cls !== S.cls);
-  if (valid.length === 3 && picks.every(c => valid.some(p => p.cls === c))) {
-    S.party = valid;
-  } else {
-    S.party = picks.map(cls => ({ cls: cls, name: COMPANION_NAME[cls], tactic: TACTIC_BY_CLASS[cls] || 'attack' }));
-  }
-  S.tactics = S.tactics || {};
+  S.party = [];
+  S.tactics = {};
+  return S.party;
 }
 
 function addExp(n) {
@@ -1027,6 +1208,7 @@ const G = {
   spawnT: 0, auto: false, speed: 1, msgT: 0, banner: '',
   input: { stick: { on: false, bx: 0, by: 0, dx: 0, dy: 0 }, keys: {} },
   defense: null, trial: null, weatherP: [], tt: 0,
+  hitStop: 0, punch: { x: 0, y: 0, t: 0 }, cutin: null, trails: [], ghosts: [],
   stats: { draws: 0, skills: 0, hits: 0 }
 };
 
@@ -1102,11 +1284,12 @@ function initField(mode, regionIdx) {
   const ws = worldSize();
   G.world = ws;
   G.mobs = []; G.projs = []; G.fx = []; G.texts = []; G.clones = []; G.boss = null;
-  G.parts = []; G.loot = [];
+  G.parts = []; G.loot = []; G.trails = []; G.ghosts = []; G.cutin = null; G.hitStop = 0; G.punch = { x: 0, y: 0, t: 0 };
   G.defense = null; G.trial = null; G.spawnT = 0; G.weatherP = [];
   G.player = makePlayer();
   G.player.x = ws.w / 2; G.player.y = ws.h / 2 + 120;
-  G.party = S.party.map((p, i) => makeCompanion(p, i));
+  G.party = [];
+  S.party = [];
   G.spirit = S.activeSpirit ? makeSpirit(S.activeSpirit) : null;
   buildGround();
   if (mode === 'defense') { startDefense(); }
@@ -1145,7 +1328,8 @@ function makeCompanion(p, i) {
 }
 
 function makeSpirit(id) {
-  return { kind: 'spirit', id: id, sprite: SPIRITS[id].sprite, x: G.player.x - 40, y: G.player.y - 20, h: 48, r: 12, cd: 6, bob: 0, ph: Math.random() * 6 };
+  const A = SPIRITS[id].active || {};
+  return { kind: 'spirit', id: id, sprite: SPIRITS[id].sprite, x: G.player.x - 40, y: G.player.y - 20, h: 48, r: 12, cd: Math.min(4, A.cd || 4), cdMax: A.cd || 10, castT: 0, bob: 0, ph: Math.random() * 6, casts: 0 };
 }
 
 /* ---------------- ground ---------------- */
@@ -1336,9 +1520,10 @@ function drawGate(c, x, y, R) {
 }
 
 /* ---------------- spawning ---------------- */
-const FIELD_MOB_INIT = 5;   // 필드 첫 입장 몬스터 수 (기존 9 → 5)
-const FIELD_MOB_CAP = 5;    // 필드 동시 몬스터 상한 (기존 8 → 5)
-const DEFENSE_MOB_CAP = 6;  // 백귀야행 동시 몬스터 상한 (기존 10 → 6)
+const FIELD_MOB_INIT = 6;   // v5: 필드 첫 입장 몬스터 6마리 (5 → 6)
+const FIELD_MOB_CAP = 7;    // v5: 필드 동시 상한 7마리 (5 → 7)
+const DEFENSE_MOB_CAP = 8;  // v5: 백귀야행 동시 상한 8마리 (6 → 8)
+const FIELD_SPAWN_INTERVAL = 1.9; // v5: 스폰 간격 2.4 → 1.9초
 function regionScale(idx) { return 1 + idx * 0.55; }
 
 function spawnMob(id, x, y, opts) {
@@ -1408,7 +1593,10 @@ function loop(ts) {
   const dt0 = Math.min(0.05, (ts - G.lastT) / 1000 || 0);
   G.lastT = ts;
   if (!G.paused) {
-    const dt = dt0 * (S.speed || 1);
+    // 히트스톱 — 치명타·스킬 적중 순간 짧게 시간이 늦춰진다
+    let scale = S.speed || 1;
+    if (G.hitStop > 0) { G.hitStop = Math.max(0, G.hitStop - dt0); scale *= 0.16; }
+    const dt = dt0 * scale;
     G.t += dt;
     update(dt);
   }
@@ -1432,7 +1620,7 @@ function update(dt) {
   updateCallout(dt);
   if (G.mode === 'field' && !G.boss) {
     G.spawnT -= dt;
-    if (G.spawnT <= 0 && G.mobs.length < FIELD_MOB_CAP) { spawnRandomMob(); G.spawnT = 2.4; }
+    if (G.spawnT <= 0 && G.mobs.length < FIELD_MOB_CAP) { spawnRandomMob(); G.spawnT = FIELD_SPAWN_INTERVAL; }
   }
   if (G.mode === 'defense') updateDefense(dt);
   if (G.mode === 'trial') updateTrialField(dt);
@@ -1447,6 +1635,8 @@ function updateCamera(dt) {
   const ty = clamp(p.y - G.h / 2, 0, Math.max(0, G.world.h - G.h));
   G.cam.x += (tx - G.cam.x) * Math.min(1, dt * 7);
   G.cam.y += (ty - G.cam.y) * Math.min(1, dt * 7);
+  if (G.punch && G.punch.t > 0) G.punch.t = Math.max(0, G.punch.t - dt * 7.5);
+  if (G.hitStop > 0) { /* loop()가 실시간으로 감소시킨다 */ }
 }
 
 function updateDayNight(dt) {
@@ -1577,10 +1767,40 @@ function updatePlayer(dt) {
     p.cds[i] = Math.max(0, (p.cds[i] || 0) - dt);
   });
 
-  // passive regen (작은 회복)
+  // passive regen (작은 회복) — v5 솔로 밸런스: 조금 더 빠르게
   if (p.hp < p.hpMax && p.hitT <= 0) {
-    const regen = p.hpMax * 0.006 * dt;
+    const regen = p.hpMax * 0.012 * dt;
     p.hp = Math.min(p.hpMax, p.hp + regen);
+  }
+  // 자동 모드 자동 회복 — 체력 35% 미만이면 약첩 사용, 없으면 안전 회복
+  p.potionCd = Math.max(0, (p.potionCd || 0) - dt);
+  p.safeCd = Math.max(0, (p.safeCd || 0) - dt);
+  if (S.auto && S.autoHeal && p.hp > 0 && p.hp / p.hpMax < 0.35 && p.potionCd <= 0) {
+    if (S.potions > 0) {
+      S.potions--;
+      p.potionCd = 1.6;
+      const amt = p.hpMax * 0.42;
+      p.hp = Math.min(p.hpMax, p.hp + amt);
+      floatText(p.x, p.y - 82, '약첩 +' + Math.round(amt), '#9fe0b0', { size: 13 });
+      sfx('heal', { x: p.x, y: p.y - 26, size: 98, dur: .6 });
+      sfx('light', { x: p.x, y: p.y - 20, size: 112, dur: .5, a: .5 });
+      saveGame();
+    } else if (p.safeCd <= 0) {
+      p.safeCd = 8;
+      p.potionCd = 1.0;
+      p.inv = Math.max(p.inv, 1.0);
+      const amt = p.hpMax * 0.2;
+      p.hp = Math.min(p.hpMax, p.hp + amt);
+      p.buffs.push({ defMul: .6, t: 2.5, color: '#9fe0c0', name: '안전 회복' });
+      floatText(p.x, p.y - 82, '안전 회복 +' + Math.round(amt), '#bfe8ff', { size: 13 });
+      sfx('ward_light', { x: p.x, y: p.y - 20, size: 120, dur: .7, a: .8 });
+      showFieldMsg('약첩이 떨어졌다 — 안전 회복');
+    }
+  }
+  // 대시 잔상 — 질주·회피 중 짧은 간격으로 고스트를 남긴다
+  if (p.dashT > 0 && spdNow > 170) {
+    p.ghostAcc = (p.ghostAcc || 0) + dt;
+    if (p.ghostAcc > 0.035) { p.ghostAcc = 0; addGhost(p.x - p.dir * 8, p.y, p.dir, p.h, '#bfe4ff'); }
   }
   // contact damage avoidance: mobs handle attacks
 }
@@ -1636,6 +1856,10 @@ function dodge() {
   for (let i = 0; i < 5; i++) puff(p.x - dx * i * 9, p.y + 2, { vx: -dx * 34 + rnd(-18, 18), vy: -10 + rnd(-6, 6), life: .4, r: rnd(2, 4), color: '#cfe3ff', g: .1 });
   sfx('wind', { x: p.x - dx * 34, y: p.y - 24, size: 96, rot: Math.atan2(-dy, -dx), dur: .22, a: .55 });
   ghostFx(p.x - dx * 60, p.y - dy * 60, '#cfe3ff');
+  // 빠른 회피 잔상 3겹 + 낙엽 기둥
+  for (let i = 1; i <= 3; i++) addGhost(p.x - dx * (i * 22), p.y - dy * (i * 22), p.dir, p.h, i === 1 ? '#cfe3ff' : '#9fd8ff');
+  sfx('leaves_fall', { x: p.x - dx * 24, y: p.y - 20, size: 96, dur: .5, a: .55 });
+  punchCam(2.2);
 }
 
 function useSkill(i) {
@@ -1653,9 +1877,12 @@ function useSkill(i) {
   const target = nearestMob(p.x, p.y, (sk.radius || sk.range || 320) + 120);
   if (target) p.dir = target.x >= p.x ? 1 : -1;
   const dmg = st.atk * (sk.mult || 1);
+  const elem = skillElem(sk);
+  const eopts = { elem: elem, skill: true };
   // 이름에 맞는 스킬 이펙트
   const aimX = target ? target.x : p.x + p.dir * (sk.radius ? sk.radius * .55 : 74);
   const aimY = target ? target.y : p.y;
+  const ox = p.x, oy = p.y;
 
   switch (sk.type) {
     case 'dash': {
@@ -1664,10 +1891,19 @@ function useSkill(i) {
         p.x += Math.cos(a) * 46; p.y += Math.sin(a) * 46;
         p.inv = Math.max(p.inv, .35);
       }
+      // 돌진 잔상 4겹 + 연기·낙엽 궤적
+      for (let k = 1; k <= 4; k++) {
+        const f = k / 4;
+        addGhost(ox + (p.x - ox) * f, oy + (p.y - oy) * f, p.dir, p.h, k < 3 ? '#9fd8ff' : '#cfe3ff');
+      }
+      sfx('fog', { x: (ox + p.x) / 2, y: (oy + p.y) / 2 - 24, size: 110, dur: .35, a: .45 });
+      sfx('leaves_fall', { x: (ox + p.x) / 2, y: (oy + p.y) / 2 - 16, size: 96, dur: .45, a: .55 });
+      addTrail(p.x, p.y, p.dir, sk.radius ? Math.min(100, sk.radius) : 70, sk.color || '#ffe0a0', { dur: .28, arc: 2.0 });
       const hx = target ? target.x : p.x + p.dir * 40;
       const hy = target ? target.y : p.y;
-      hitArea(hx, hy, sk.radius, dmg, { stun: sk.stun });
-      if (sk.id === 'ssang') { setTimeout(() => hitArea(hx, hy, sk.radius, dmg * .8, {}), 160); }
+      hitArea(hx, hy, sk.radius, dmg, eopts);
+      if (sk.id === 'ssang') { setTimeout(() => hitArea(hx, hy, sk.radius, dmg * .8, eopts), 160); }
+      punchCam(3.4);
       break;
     }
     case 'proj': {
@@ -1678,7 +1914,7 @@ function useSkill(i) {
         G.projs.push({
           x: p.x + Math.cos(a) * 20, y: p.y - 10 + Math.sin(a) * 20,
           vx: Math.cos(a) * (sk.speed || 600), vy: Math.sin(a) * (sk.speed || 600),
-          dmg: dmg, life: 1.1, friendly: true, color: sk.color, pierce: sk.pierce || 0, r: 14, hitSet: null, kind: 'arrow'
+          dmg: dmg, life: 1.1, friendly: true, color: sk.color, pierce: sk.pierce || 0, r: 14, hitSet: null, kind: 'arrow', elem: elem, skill: true
         });
       }
       break;
@@ -1686,14 +1922,15 @@ function useSkill(i) {
     case 'aoe': {
       const tx = target ? target.x : p.x + p.dir * 70;
       const ty = target ? target.y : p.y;
-      hitArea(tx, ty, sk.radius, dmg, {});
+      hitArea(tx, ty, sk.radius, dmg, eopts);
       if (sk.heal) healParty(p.hpMax * sk.heal);
+      punchCam(3.0);
       break;
     }
     case 'zone': {
       const tx = target ? target.x : p.x + p.dir * 90;
       const ty = target ? target.y : p.y;
-      G.fx.push({ type: 'zone', x: tx, y: ty, r: sk.radius, t: 0, dur: sk.dur, color: sk.color, tick: 0, dmg: dmg });
+      G.fx.push({ type: 'zone', x: tx, y: ty, r: sk.radius, t: 0, dur: sk.dur, color: sk.color, tick: 0, dmg: dmg, elem: elem });
       break;
     }
     case 'chain': {
@@ -1705,7 +1942,8 @@ function useSkill(i) {
       for (let k = 0; k < n; k++) {
         const m = cand[k];
         boltFx(from.x, from.y, m.x, m.y - m.h * .4, sk.color);
-        damageEnemy(m, dmg * (1 - k * .08), {});
+        sfx('bolt_stream', { x: (from.x + m.x) / 2, y: (from.y + m.y - m.h * .4) / 2, size: Math.max(100, dist(from.x, from.y, m.x, m.y - m.h * .4) * 1.1), rot: aimRot(from.x, from.y, m.x, m.y - m.h * .4), dur: .42, a: .9 });
+        damageEnemy(m, dmg * (1 - k * .08), eopts);
         from = { x: m.x, y: m.y - m.h * .4 };
       }
       break;
@@ -1717,15 +1955,14 @@ function useSkill(i) {
     }
     case 'buff': {
       p.buffs.push(Object.assign({}, sk.buff, { t: sk.dur, color: sk.color, name: sk.name }));
-      if (sk.id === 'bangul' || sk.id === 'sinnae') G.party.forEach(c => c.buff = { atkMul: sk.buff.atkMul || 1, defMul: sk.buff.defMul || 1, t: sk.dur });
       break;
     }
     case 'stun': {
-      hitArea(p.x, p.y, sk.radius, dmg, { stun: sk.stun || 1.2 });
+      hitArea(p.x, p.y, sk.radius, dmg, Object.assign({ stun: sk.stun || 1.2 }, eopts));
       break;
     }
     case 'taunt': {
-      hitArea(p.x, p.y, sk.radius, dmg, { taunt: sk.dur || 3 });
+      hitArea(p.x, p.y, sk.radius, dmg, Object.assign({ taunt: sk.dur || 3 }, eopts));
       G.mobs.forEach(m => { if (dist(p.x, p.y, m.x, m.y) < sk.radius) m.taunt = sk.dur || 3; });
       break;
     }
@@ -1736,12 +1973,19 @@ function useSkill(i) {
       break;
     }
     case 'clone': {
-      G.clones.push({ x: p.x, y: p.y, t: sk.dur, atkCd: 0, dir: p.dir, h: p.h, dmg: st.atk * sk.mult, alpha: .72 });
+      G.clones.push({ x: p.x, y: p.y, t: sk.dur, atkCd: 0, dir: p.dir, h: p.h, dmg: st.atk * sk.mult, alpha: .72, elem: elem });
       break;
     }
   }
   p.lunge = 1;
   p.dashT = sk.type === 'dash' ? .16 : 0;
+  // 큰 스킬(쿨 13초 이상): 컷인 버스트 + 마법진 깔림 + 카메라 펀치
+  if (sk.cd >= 13) {
+    G.cutin = { name: sk.name, glyph: sk.glyph || '技', color: sk.color, t: 0, dur: .6 };
+    sfx('ward_light', { x: p.x, y: p.y - 20, size: 190, dur: .65, a: .75 });
+    sfx('magic_circle', { x: p.x, y: p.y, size: 210, dur: .8, a: .5, spin: 2.2 });
+    punchCam(3.6);
+  }
   skillVfx(sk, { p: p, tx: aimX, ty: aimY, target: target });
   if (sk.cd >= 13) showSkillCallout(sk, false);
   else if (sk.cd >= 9) showSkillCallout(sk, true);
@@ -1771,88 +2015,9 @@ function pstats() {
   return { atk: atk, spd: spd, def: def, range: d.range, atkSpeed: d.atkSpeed, crit: d.crit, mpMax: d.mpMax, dodge: d.dodge, lifesteal: d.lifesteal, acc: d.acc };
 }
 
-/* ---------------- companions ---------------- */
+/* ---------------- companions (v5: AI 동료 없음 — 솔로 전용) ---------------- */
 function updateParty(dt) {
-  const p = G.player;
-  G.party.forEach((c, i) => {
-    if (c.down > 0) {
-      c.down -= dt;
-      if (c.down <= 0) { c.hp = c.hpMax * .5; c.x = p.x + rnd(-40, 40); c.y = p.y + rnd(30, 60); }
-      return;
-    }
-    c.hitT = Math.max(0, c.hitT - dt);
-    c.flash = Math.max(0, c.flash - dt);
-    c.atkCd = Math.max(0, c.atkCd - dt);
-    const st = pstats();
-    let tx, ty, want = 0;
-    const FORM = [[-66, 54], [66, 54], [0, 84]];
-    const nearest = nearestMob(c.x, c.y, 520);
-    if (c.tactic === 'guard') {
-      tx = p.x + FORM[0][0] * .9; ty = p.y + FORM[0][1];
-      if (nearest && dist(c.x, c.y, nearest.x, nearest.y) < 150) want = 1;
-    } else if (c.tactic === 'heal') {
-      tx = p.x + FORM[2][0] + (i - 1) * 30; ty = p.y + FORM[2][1];
-      c.healCd -= dt;
-      if (c.healCd <= 0 && (p.hp < p.hpMax * .82 || G.party.some(o => o.hp < o.hpMax * .6))) {
-        c.healCd = 6;
-        healParty(p.hpMax * .16);
-        ringFx(p.x, p.y, 120, '#9fe0b0');
-        floatText(p.x, p.y - 60, '+치유', '#9fe0b0');
-      }
-      if (nearest && dist(c.x, c.y, nearest.x, nearest.y) < 110) want = 1;
-    } else {
-      if (nearest) {
-        const a = Math.atan2(nearest.y - c.y, nearest.x - c.x);
-        const d = dist(c.x, c.y, nearest.x, nearest.y);
-        tx = nearest.x - Math.cos(a) * 46; ty = nearest.y - Math.sin(a) * 46;
-        if (d < 200) want = 1;
-      } else {
-        tx = p.x + FORM[i][0]; ty = p.y + FORM[i][1];
-      }
-    }
-    const dxx = tx - c.x, dyy = ty - c.y, dl = Math.hypot(dxx, dyy) || 1;
-    if (dl > 14) {
-      const sp = st.spd * .82;
-      const wx = dxx / dl * sp, wy = dyy / dl * sp;
-      const rr = 1150 * dt;
-      c.vx = (c.vx || 0) + clamp(wx - (c.vx || 0), -rr, rr);
-      c.vy = (c.vy || 0) + clamp(wy - (c.vy || 0), -rr, rr);
-      c.x += c.vx * dt; c.y += c.vy * dt;
-      c.walkPh += dt * (3.4 + Math.hypot(c.vx, c.vy) / 26);
-      if (Math.abs(dxx) > 4) c.dir = dxx > 0 ? 1 : -1;
-    } else {
-      const fr = Math.max(0, 1 - dt * 8);
-      c.vx = (c.vx || 0) * fr; c.vy = (c.vy || 0) * fr;
-      c.x += c.vx * dt; c.y += c.vy * dt;
-      c.walkPh += dt * 2;
-    }
-    c.lean = clamp((c.vx || 0) / (st.spd * 1.15), -1, 1) * .07;
-    c.stepAcc = (c.stepAcc || 0) + Math.hypot(c.vx || 0, c.vy || 0) * dt;
-    if (c.stepAcc > 34) { c.stepAcc = 0; stepPuff(c.x, c.y + 1, .8, 2); }
-    c.x = clamp(c.x, 30, G.world.w - 30); c.y = clamp(c.y, 40, G.world.h - 30);
-    // 서로 밀어내 겹치지 않게
-    G.party.forEach((o, j) => {
-      if (j === i || o.down > 0) return;
-      const ox = c.x - o.x, oy = c.y - o.y, od = Math.hypot(ox, oy);
-      if (od > 0.1 && od < 34) { c.x += ox / od * (34 - od) * .5; c.y += oy / od * (34 - od) * .5; }
-    });
-
-    if (want && nearest && c.atkCd <= 0) {
-      const cls = CLASSES[c.cls];
-      const range = c.tactic === 'heal' ? 260 : (cls.range || 70);
-      if (dist(c.x, c.y, nearest.x, nearest.y) < range + 40) {
-        c.atkCd = cls.atkSpeed * 1.15;
-        const dmg = st.atk * (c.cls === 'mudang' ? .45 : .72);
-        c.dir = nearest.x >= c.x ? 1 : -1;
-        if (cls.range > 200) {
-          G.projs.push({ x: c.x, y: c.y - 8, vx: (nearest.x - c.x) / dist(c.x, c.y, nearest.x, nearest.y) * 520, vy: (nearest.y - c.y) / dist(c.x, c.y, nearest.x, nearest.y) * 520, dmg: dmg, life: .9, friendly: true, color: cls.color, r: 10, kind: 'arrow' });
-        } else {
-          damageEnemy(nearest, dmg, {});
-          swingFx(c.x, c.y, c.dir, range, cls.color, .6);
-        }
-      }
-    }
-  });
+  if (G.party.length) G.party = [];
 }
 
 /* ---------------- mobs ---------------- */
@@ -1908,6 +2073,8 @@ function updateMobs(dt) {
 function damageEnemy(m, dmg, opts) {
   if (!m || m.hp <= 0) return;
   const st = pstats();
+  const op = opts || {};
+  const elem = op.elem || null;
   let crit = Math.random() < st.crit;
   let val = Math.max(1, Math.round(dmg * (crit ? 1.7 : 1)));
   m.hp -= val;
@@ -1920,17 +2087,24 @@ function damageEnemy(m, dmg, opts) {
     }
   }
   m.hitT = .12; m.flash = .12;
-  if (G.fx.length < 150) {
+  if (G.fx.length < 170) {
     sfx('hit', {
-      x: m.x + rnd(-5, 5), y: m.y - m.h * .55, size: crit ? 66 : 48,
+      x: m.x + rnd(-5, 5), y: m.y - m.h * .55, size: crit ? 72 : 48,
       dur: .26, a: crit ? 1 : .8, rot: rnd(0, 6.28)
     });
+    if (crit) sfx('shards', { x: m.x, y: m.y - m.h * .5, size: 92, dur: .45, rot: rnd(0, 6.28), a: .95 });
   }
-  floatText(m.x + rnd(-8, 8), m.y - m.h * .75, (crit ? '★' : '') + val, crit ? '#ffd27a' : '#fff2d0');
-  if (opts && opts.stun) m.stun = Math.max(m.stun, opts.stun);
-  if (opts && opts.knock) {
+  // 치명타·원소 데미지 팝업 — 크기·색·문자가 다르다
+  const tag = elem && ELEM_TAG[elem] ? ' ' + ELEM_TAG[elem] : '';
+  const col = crit ? '#ffd27a' : (elem && ELEM_COLOR[elem] ? ELEM_COLOR[elem] : '#fff2d0');
+  floatText(m.x + rnd(-8, 8), m.y - m.h * .75, (crit ? '★' : '') + val + (crit || elem ? tag : ''), col, { crit: crit, size: crit ? 17 : (elem ? 13 : 12), elem: elem });
+  // 치명타·스킬 적중 순간 짧은 히트스톱 + 살짝 카메라 펀치
+  if (crit) hitStop(0.045, 2.6);
+  else if (op.skill) hitStop(0.028, 2.0);
+  if (op.stun) m.stun = Math.max(m.stun, op.stun);
+  if (op.knock) {
     const a = Math.atan2(m.y - G.player.y, m.x - G.player.x);
-    m.x += Math.cos(a) * opts.knock; m.y += Math.sin(a) * opts.knock;
+    m.x += Math.cos(a) * op.knock; m.y += Math.sin(a) * op.knock;
   }
   if (m.hp <= 0) {
     if (m.kind === 'boss') killBoss(m); else killMob(m);
@@ -1969,14 +2143,7 @@ function damagePlayer(n, src) {
     return;
   }
   let dmg = Math.max(1, Math.round(n * st.def));
-  // 수호형 동료가 있으면 일부를 대신 맞는다
-  const guard = G.party.find(c => c.tactic === 'guard' && c.down <= 0 && c.hp > 0 && dist(c.x, c.y, p.x, p.y) < 130);
-  if (guard && Math.random() < .45) {
-    guard.hp -= dmg * .7;
-    floatText(guard.x, guard.y - 40, '-' + Math.round(dmg * .7), '#ffb0a0');
-    if (guard.hp <= 0) { guard.down = 6; floatText(guard.x, guard.y - 50, '쓰러짐', '#ff9a8a'); }
-    dmg = Math.round(dmg * .3);
-  }
+  // 수호형 동료가 있으면 일부를 대신 맞는다 — v5: 동료 없음(솔로)
   p.hp -= dmg;
   p.hitT = .18; p.flash = .16;
   floatText(p.x, p.y - 70, '-' + dmg, '#ff9a8a');
@@ -1994,9 +2161,9 @@ function onPlayerDown() {
 }
 
 /* ---------------- projectiles / fx ---------------- */
-function shoot(x, y, target, dmg, color, speed) {
+function shoot(x, y, target, dmg, color, speed, elem) {
   const a = Math.atan2(target.y - y, target.x - x);
-  G.projs.push({ x: x, y: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, dmg: dmg, life: 1.2, friendly: true, color: color, r: 11, kind: 'arrow' });
+  G.projs.push({ x: x, y: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, dmg: dmg, life: 1.2, friendly: true, color: color, r: 11, kind: 'arrow', elem: elem || null, skill: true });
 }
 
 function updateProjs(dt) {
@@ -2008,7 +2175,7 @@ function updateProjs(dt) {
       for (const m of targets) {
         if (m.hp <= 0) continue;
         if (dist2(q.x, q.y, m.x, m.y - m.h * .35) < (m.r + q.r) * (m.r + q.r)) {
-          damageEnemy(m, q.dmg, {});
+          damageEnemy(m, q.dmg, { elem: q.elem || null, skill: !!q.skill });
           q.pierce = (q.pierce || 0) - 1;
           if (q.pierce < 0) q.life = 0;
           break;
@@ -2040,21 +2207,108 @@ function updateFx(dt) {
       f.tick -= dt;
       if (f.tick <= 0) {
         f.tick = .5;
-        G.mobs.forEach(m => { if (dist(f.x, f.y, m.x, m.y) < f.r) damageEnemy(m, f.dmg * .5, {}); });
-        if (G.boss && dist(f.x, f.y, G.boss.x, G.boss.y) < f.r + G.boss.r) damageEnemy(G.boss, f.dmg * .5, {});
+        G.mobs.forEach(m => { if (dist(f.x, f.y, m.x, m.y) < f.r) damageEnemy(m, f.dmg * .5, { elem: f.elem || null, skill: true }); });
+        if (G.boss && dist(f.x, f.y, G.boss.x, G.boss.y) < f.r + G.boss.r) damageEnemy(G.boss, f.dmg * .5, { elem: f.elem || null, skill: true });
       }
     }
   }
   G.fx = G.fx.filter(f => f.t < f.dur);
-  G.texts = G.texts.filter(t => (t.t += dt) < .9);
+  G.texts = G.texts.filter(t => (t.t += dt) < (t.dur || .9));
+  if (G.trails && G.trails.length) {
+    for (const tr of G.trails) tr.t += dt;
+    G.trails = G.trails.filter(tr => tr.t < tr.dur);
+  }
+  if (G.ghosts && G.ghosts.length) {
+    for (const g of G.ghosts) g.t += dt;
+    G.ghosts = G.ghosts.filter(g => g.t < g.dur);
+  }
   updateParts(dt);
   updateLoot(dt);
   updateWeather(dt);
 }
 
-function floatText(x, y, str, color) {
+function floatText(x, y, str, color, opts) {
   if (!str) return;
-  G.texts.push({ x: x, y: y, s: String(str), color: color || '#fff', t: 0 });
+  const o = opts || {};
+  G.texts.push({ x: x, y: y, s: String(str), color: color || '#fff', t: 0, size: o.size || 12, crit: !!o.crit, dur: o.dur || .9, elem: o.elem || null, vy: o.vy == null ? 34 : o.vy });
+  if (G.texts.length > 60) G.texts.splice(0, G.texts.length - 60);
+}
+/* v5: 모션 헬퍼 — 잔상 · 카메라 펀치 · 히트스톱 · 무기 궤적 */
+function addGhost(x, y, dir, h, color) {
+  if (!G.ghosts) G.ghosts = [];
+  if (G.ghosts.length > 24) G.ghosts.shift();
+  G.ghosts.push({ x: x, y: y, dir: dir || 1, h: h || 70, color: color || '#bfe4ff', t: 0, dur: 0.34 });
+}
+function punchCam(power) {
+  if (!G.punch) G.punch = { x: 0, y: 0, t: 0 };
+  const a = rnd(0, 6.283);
+  G.punch.x = Math.cos(a); G.punch.y = Math.sin(a); G.punch.t = Math.max(G.punch.t, Math.min(1, (power || 3) / 4));
+}
+function hitStop(t, power) {
+  G.hitStop = Math.max(G.hitStop || 0, t || 0.04);
+  if (power) punchCam(power);
+}
+function addTrail(x, y, dir, range, color, o) {
+  if (!G.trails) G.trails = [];
+  const op = o || {};
+  if (G.trails.length > 26) G.trails.shift();
+  G.trails.push({ x: x, y: y - 22, dir: dir || 1, range: range || 70, color: color || '#ffe0a0', t: 0, dur: op.dur || 0.26, arc: op.arc || 1.5, tilt: op.tilt == null ? -0.35 : op.tilt, w: op.w || 10 });
+}
+function drawTrails(ctx) {
+  if (!G.trails || !G.trails.length) return;
+  for (const tr of G.trails) {
+    const k = clamp(tr.t / tr.dur, 0, 1);
+    const a = (1 - k) * (1 - k);
+    const sweep = easeOut(k) * tr.arc;
+    const start = tr.tilt - tr.arc * 0.5;
+    ctx.save();
+    ctx.translate(tr.x, tr.y);
+    ctx.scale(tr.dir, 1);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a * 0.8;
+    for (let pass = 0; pass < 2; pass++) {
+      const r0 = tr.range * (pass ? 0.72 : 1.0);
+      ctx.strokeStyle = tr.color;
+      ctx.lineWidth = tr.w * (pass ? 0.55 : 1.0) * (1 - k * 0.4);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, r0, start, start + sweep, false);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function drawGhosts(ctx) {
+  if (!G.ghosts || !G.ghosts.length) return;
+  const im = IMG[CLASSES[S.cls].sprite];
+  const hasIm = !!(im && im.complete && im.naturalWidth);
+  for (const g of G.ghosts) {
+    const k = clamp(g.t / g.dur, 0, 1);
+    const a = (1 - k) * 0.55;
+    const w = hasIm ? im.naturalWidth * (g.h / im.naturalHeight) : 40;
+    if (hasIm) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a;
+      ctx.translate(g.x, g.y - k * 4);
+      if (g.dir < 0) ctx.scale(-1, 1);
+      ctx.drawImage(im, -w / 2, -g.h, w, g.h);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a * 0.8;
+    drawGlow(ctx, g.x, g.y - g.h * 0.45, g.h * 0.72, g.color || '#9fd8ff', 0.55);
+    ctx.restore();
+    G.stats.draws++;
+  }
+}
+/* 원소별 데미지 팝업 색·문자 */
+const ELEM_COLOR = { fire: '#ffb060', ice: '#a8dcff', bolt: '#d8c0ff', poison: '#a8e878', shadow: '#c8a0ff', light: '#ffe08a', earth: '#e0b080', petal: '#ffb0c8', pierce: '#e8f0ff', heal: '#9fe0b0' };
+const ELEM_TAG = { fire: '화', ice: '빙', bolt: '뢰', poison: '독', shadow: '암', light: '금', earth: '지', petal: '매', pierce: '관', heal: '치' };
+function skillElem(sk) {
+  const m = { geommu: 'light', maehwa: 'petal', hwarangdo: 'light', baegun: 'ice', ssireum: 'earth', cheolpye: 'earth', bangpae: 'light', manin: 'light', pyeonjeon: 'pierce', yeonsa: 'pierce', mae: 'light', sanseong: 'pierce', jakdu: 'heal', bangul: 'light', sinnae: 'bolt', ssingim: 'light', bu: 'fire', ohaeng: 'fire', gyeol: 'ice', cheondung: 'bolt', talchum: 'shadow', ssang: 'shadow', pyodok: 'poison', geurimja: 'shadow' };
+  return (sk && m[sk.id]) || null;
 }
 /* ---- 이펙트 발생기 — 전부 스프라이트시트 프레임 재생 ---- */
 function ringFx(x, y, r, color) {
@@ -2066,12 +2320,16 @@ function swingFx(x, y, dir, range, color, scale) {
     x: x + dir * range * .5, y: y - 24, size: range * 1.95 * sc,
     rot: dir > 0 ? -.3 : Math.PI + .3, dur: .3, a: .95
   });
+  // 무기 궤적 — 검격 스프라이트 위에 빛나는 호 궤적이 남는다
+  addTrail(x, y, dir, range * 1.08 * sc, color || '#ffe0a0', { dur: .24, arc: 1.7, tilt: -0.32, w: 9 * sc });
+  if (Math.random() < .5) sfx('swing_trail', { x: x + dir * range * .45, y: y - 24, size: range * 2.0 * sc, rot: dir > 0 ? -.5 : Math.PI + .5, dur: .28, a: .55 * sc });
 }
 function slashAt(x, y, dir, range, color) {
   sfx('slash_fire', {
     x: x + dir * range * .4, y: y - 20, size: range * 1.5,
     rot: dir > 0 ? -.25 : Math.PI + .25, dur: .24, a: .85
   });
+  addTrail(x, y, dir, range * .95, color || '#ffb060', { dur: .2, arc: 1.4, tilt: -0.25, w: 8 });
 }
 function deathFx(x, y, color) {
   sfx('smoke', { x: x, y: y - 16, size: 92, dur: .6, a: .8 });
@@ -2098,6 +2356,7 @@ function updateSpirit(dt) {
   const sp = G.spirit; if (!sp) return;
   const p = G.player;
   sp.ph += dt;
+  if (sp.castT > 0) sp.castT = Math.max(0, sp.castT - dt);
   const tx = p.x - 46 * p.dir, ty = p.y - 30 + Math.sin(sp.ph * 2) * 6;
   sp.x += (tx - sp.x) * Math.min(1, dt * 4);
   sp.y += (ty - sp.y) * Math.min(1, dt * 4);
@@ -2106,14 +2365,43 @@ function updateSpirit(dt) {
   if (sp.cd <= 0) {
     const B = SPIRITS[sp.id];
     const A = B.active;
-    sp.cd = A.cd;
+    sp.cd = A.cd; sp.cdMax = A.cd; sp.castT = 1.0; sp.casts = (sp.casts || 0) + 1;
     const t = nearestMob(sp.x, sp.y, 420);
-    if (A.type === 'shield') { p.buffs.push({ defMul: .6, t: A.dur, color: '#9fe0c0', name: B.name }); ringFx(p.x, p.y, 90, '#9fe0c0'); }
-    else if (A.type === 'aoe' && t) { sfx('explosion', { x: t.x, y: t.y - 14, size: 150, dur: .45 }); sfx('shockwave', { x: t.x, y: t.y, size: 230 }); hitArea(t.x, t.y, 150, pstats().atk * (A.mult || 2), {}); }
-    else if (A.type === 'charm') { G.mobs.forEach(m => { if (dist(sp.x, sp.y, m.x, m.y) < A.radius) { m.stun = Math.max(m.stun, A.dur); floatText(m.x, m.y - m.h * .7, '홀림', '#e0b0ff'); } }); ringFx(sp.x, sp.y, A.radius, '#e0b0ff'); }
-    else if (A.type === 'chain' && t) { let from = { x: sp.x, y: sp.y }; const arr = G.mobs.slice().sort((a, b) => dist2(sp.x, sp.y, a.x, a.y) - dist2(sp.x, sp.y, b.x, b.y)).slice(0, A.targets || 3); arr.forEach(m => { boltFx(from.x, from.y, m.x, m.y - 20, '#a0d8ff'); damageEnemy(m, pstats().atk * (A.mult || 2), {}); from = m; }); }
-    else if (A.type === 'dash' && t) { sp.x = t.x - 30; sp.y = t.y; damageEnemy(t, pstats().atk * (A.mult || 2), {}); ringFx(t.x, t.y, 80, '#ffffff'); }
-    else if (A.type === 'proj' && t) { shoot(sp.x, sp.y, t, pstats().atk * (A.mult || 2), '#ffd27a', 620); }
+    const skName = A.name || '신수 기술';
+    // 신수 발동 순간 — 영체가 번쩍이고 이름이 떠오른다
+    sfx('ward_light', { x: sp.x, y: sp.y - 14, size: 128, dur: .7, a: .85 });
+    sfx('sparkle', { x: sp.x, y: sp.y - 30, size: 90, dur: .5, a: .75 });
+    floatText(sp.x, sp.y - 54, B.name + ' · ' + skName, '#ffe6a8', { size: 13, dur: 1.1 });
+    if (A.type === 'shield') {
+      p.buffs.push({ defMul: .6, t: A.dur, color: '#9fe0c0', name: B.name });
+      ringFx(p.x, p.y, 96, '#9fe0c0');
+      sfx('shield', { x: p.x, y: p.y - 28, size: 150, sq: 1.12, dur: .8 });
+    } else if (A.type === 'aoe' && t) {
+      sfx('explosion', { x: t.x, y: t.y - 14, size: 150, dur: .45 });
+      sfx('shockwave', { x: t.x, y: t.y, size: 230 });
+      sfx('impact_rock', { x: t.x, y: t.y - 20, size: 140, dur: .45 });
+      hitArea(t.x, t.y, 150, pstats().atk * (A.mult || 2), { elem: 'earth', skill: true });
+    } else if (A.type === 'charm') {
+      G.mobs.forEach(m => { if (dist(sp.x, sp.y, m.x, m.y) < A.radius) { m.stun = Math.max(m.stun, A.dur); floatText(m.x, m.y - m.h * .7, '홀림', '#e0b0ff', { size: 13 }); } });
+      ringFx(sp.x, sp.y, A.radius, '#e0b0ff');
+      sfx('shadow', { x: sp.x, y: sp.y - 10, size: A.radius * 1.3, sq: .7, dur: .8, a: .7 });
+    } else if (A.type === 'chain' && t) {
+      let from = { x: sp.x, y: sp.y };
+      const arr = G.mobs.slice().sort((a, b) => dist2(sp.x, sp.y, a.x, a.y) - dist2(sp.x, sp.y, b.x, b.y)).slice(0, A.targets || 3);
+      arr.forEach(m => { boltFx(from.x, from.y, m.x, m.y - 20, '#a0d8ff'); sfx('bolt_stream', { x: (from.x + m.x) / 2, y: (from.y + m.y - 20) / 2, size: Math.max(96, dist(from.x, from.y, m.x, m.y - 20) * 1.1), rot: aimRot(from.x, from.y, m.x, m.y - 20), dur: .4, a: .85 }); damageEnemy(m, pstats().atk * (A.mult || 2), { elem: 'bolt', skill: true }); from = m; });
+    } else if (A.type === 'dash' && t) {
+      const ox = sp.x, oy = sp.y;
+      sp.x = t.x - 30; sp.y = t.y;
+      addGhost(ox, oy + 20, p.dir, 46, '#e8f4ff'); addGhost((ox + sp.x) / 2, (oy + sp.y) / 2 + 20, p.dir, 46, '#e8f4ff');
+      sfx('slash_cross', { x: t.x, y: t.y - 24, size: 128, rot: rnd(-.6, .6), dur: .32 });
+      damageEnemy(t, pstats().atk * (A.mult || 2), { elem: 'ice', skill: true });
+      ringFx(t.x, t.y, 86, '#ffffff');
+      punchCam(3.2);
+    } else if (A.type === 'proj' && t) {
+      shoot(sp.x, sp.y, t, pstats().atk * (A.mult || 2), '#ffd27a', 620, 'fire');
+      sfx('fireball', { x: sp.x, y: sp.y - 6, size: 56, rot: aimRot(sp.x, sp.y, t.x, t.y), dur: .28 });
+    }
+    syncSpiritHud();
   }
 }
 
@@ -2123,7 +2411,7 @@ function updateClones(dt) {
     const t = nearestMob(c.x, c.y, 340);
     if (t && c.atkCd <= 0) {
       c.atkCd = .5;
-      damageEnemy(t, c.dmg * .45, {});
+      damageEnemy(t, c.dmg * .45, { elem: c.elem || 'shadow', skill: false });
       swingFx(c.x, c.y, c.dir, 60, '#c8a0ff', .7);
     }
     if (t) { const a = Math.atan2(t.y - c.y, t.x - c.x); c.x += Math.cos(a) * 60 * dt; c.y += Math.sin(a) * 60 * dt; c.dir = Math.cos(a) > 0 ? 1 : -1; }
@@ -2141,7 +2429,6 @@ function hitArea(x, y, r, dmg, opts) {
 function healParty(amt) {
   const p = G.player;
   p.hp = Math.min(p.hpMax, p.hp + amt);
-  G.party.forEach(c => { if (c.down <= 0) c.hp = Math.min(c.hpMax, c.hp + amt * .8); });
   floatText(p.x, p.y - 84, '+' + Math.round(amt), '#9fe0b0');
   syncHud();
 }
@@ -2234,10 +2521,10 @@ function bossPattern(b) {
     b.dir = Math.cos(a) > 0 ? 1 : -1;
     ringFx(b.x, b.y, 100, '#ff8a6a');
   } else if (roll < .82) {
-    // 부하 소환
+    // 부하 소환 — v5 솔로 밸런스: 1~2마리로 줄였다
     showSkillCallout({ glyph: '鬼', name: '망자의 소환' }, true);
     const R = REGIONS[G.region];
-    for (let i = 0; i < (b.phase === 2 ? 3 : 2); i++) {
+    for (let i = 0; i < (b.phase === 2 ? 2 : 1); i++) {
       const id = R.mobs[rndi(0, R.mobs.length - 1)];
       const m = spawnMob(id, clamp(b.x + rnd(-120, 120), 80, G.world.w - 80), clamp(b.y + rnd(40, 120), 80, G.world.h - 80));
       if (m) m.taunt = 6;
@@ -2296,10 +2583,10 @@ function updateDefense(dt) {
   G.mobs.forEach(m => {
     if (!m.siege) return;
     if (dist(m.x, m.y, cx, cy) < 120) {
-      d.hp -= 9;
+      d.hp -= 8;
       deathFx(m.x, m.y, '#ff9a8a');
       m.hp = 0;
-      floatText(cx, cy - 170, '마을 방어 -9', '#ff9a8a');
+      floatText(cx, cy - 170, '마을 방어 -8', '#ff9a8a');
     }
   });
   G.mobs = G.mobs.filter(m => m.hp > 0);
@@ -2352,6 +2639,8 @@ function render() {
   ctx.save();
   if (G.shake > 0) { ctx.translate(rnd(-G.shake, G.shake) * .4, rnd(-G.shake, G.shake) * .4); G.shake = Math.max(0, G.shake - .7); }
   ctx.translate(-Math.round(G.cam.x), -Math.round(G.cam.y));
+  // 카메라 펀치 — 치명타·스킬 순간 카메라가 살짝 밀린다
+  if (G.punch && G.punch.t > 0) ctx.translate(G.punch.x * G.punch.t * 9, G.punch.y * G.punch.t * 9);
 
   // ground (only the visible window)
   const sx = Math.max(0, Math.floor(G.cam.x)), sy = Math.max(0, Math.floor(G.cam.y));
@@ -2367,6 +2656,7 @@ function render() {
   }
 
   drawParts(ctx);
+  drawGhosts(ctx);
 
   // entities sorted by feet Y
   const list = [];
@@ -2378,6 +2668,7 @@ function render() {
   list.push({ y: G.player.y, draw: () => drawPlayer(G.player) });
   list.sort((a, b) => a.y - b.y);
   list.forEach(o => o.draw());
+  drawTrails(ctx);
   drawProjs(ctx);
 
   drawLoot(ctx);
@@ -2500,11 +2791,19 @@ function drawCompanion(c) {
 }
 
 function drawMob(m) {
-  drawSpriteAt(m.def.sprite, m.x, m.y, m.h, { flip: m.dir < 0, moving: true, phase: m.walkPh, flash: m.flash > 0, lean: m.lean });
-  if (m.hp < m.hpMax) hpBar(m.x, m.y - m.h - 7, 24, m.hp / m.hpMax, m.hp / m.hpMax > .5 ? '#e0a04a' : '#e0644a');
+  // 엘리트·보스형 요괴 — 발밑에 금빛 원이 돌고 이름 위에 ◆ 표시
   if (m.elite) {
-    G.ctx.font = '9px Galmuri11, monospace'; G.ctx.textAlign = 'center';
-    G.ctx.fillStyle = '#ffd27a'; G.ctx.fillText('정예 ' + m.def.name, m.x, m.y - m.h - 12);
+    const fi = Math.floor((G.tt * 6) % FXS.magic_circle.n);
+    drawSheet(G.ctx, 'magic_circle', fi, m.x, m.y, m.h * 1.35, .5, 0, .42 + Math.sin(G.tt * 5) * .12, true, 1);
+    G.ctx.save(); G.ctx.globalCompositeOperation = 'lighter';
+    drawGlow(G.ctx, m.x, m.y - m.h * .45, m.h * .8, '#ffb84a', .36); G.ctx.restore();
+  }
+  drawSpriteAt(m.def.sprite, m.x, m.y, m.h, { flip: m.dir < 0, moving: true, phase: m.walkPh, flash: m.flash > 0, lean: m.lean });
+  if (m.hp < m.hpMax) hpBar(m.x, m.y - m.h - 7, m.elite ? 34 : 24, m.hp / m.hpMax, m.hp / m.hpMax > .5 ? '#e0a04a' : '#e0644a');
+  if (m.elite) {
+    G.ctx.font = 'bold 9px Galmuri11, monospace'; G.ctx.textAlign = 'center';
+    G.ctx.fillStyle = '#0d0a06'; G.ctx.fillText('◆ 정예 ' + m.def.name, m.x + 1, m.y - m.h - 11);
+    G.ctx.fillStyle = '#ffd27a'; G.ctx.fillText('◆ 정예 ' + m.def.name, m.x, m.y - m.h - 12);
   }
   if (m.stun > 0) {
     G.ctx.font = '10px Galmuri11, monospace'; G.ctx.textAlign = 'center';
@@ -2530,6 +2829,14 @@ function drawSpirit(s) {
   G.ctx.drawImage(im, s.x - w / 2, s.y - h + Math.sin(s.ph * 2.4) * 3, w, h);
   G.ctx.globalAlpha = 1;
   G.ctx.restore();
+  // 신수 기술 발동 순간 — 영체가 빛으로 부푸는 버스트
+  if ((s.castT || 0) > 0) {
+    const k = 1 - clamp((s.castT || 0) / 1.0, 0, 1);
+    const fi = Math.floor((G.tt * 16) % FXS.ward_light.n);
+    drawSheet(G.ctx, 'ward_light', fi, s.x, s.y - 20, 92 + k * 46, 1, 0, (1 - k) * .9, true, 1);
+    G.ctx.save(); G.ctx.globalCompositeOperation = 'lighter';
+    drawGlow(G.ctx, s.x, s.y - 20, 52, '#ffe6a8', 0.5 * (1 - k)); G.ctx.restore();
+  }
   G.stats.draws++;
 }
 
@@ -2565,14 +2872,21 @@ function drawProjs(ctx) {
 function drawTexts(ctx) {
   ctx.save();
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
   G.texts.forEach(t => {
-    const k = t.t / .9;
-    ctx.globalAlpha = 1 - k;
-    ctx.font = 'bold 12px Galmuri11, monospace';
-    ctx.fillStyle = 'rgba(0,0,0,.6)';
-    ctx.fillText(t.s, t.x + 1, t.y - k * 34 + 1);
+    const k = clamp(t.t / (t.dur || .9), 0, 1);
+    ctx.globalAlpha = t.crit ? (k < .12 ? 1 : 1 - k) : 1 - k;
+    const pop = k < .2 ? 1 + (1 - k / .2) * (t.crit ? 1.0 : 0.6) : 1;
+    const fs = Math.round((t.size || 12) * pop);
+    ctx.font = 'bold ' + fs + 'px Galmuri11, monospace';
+    const y = t.y - k * (t.vy == null ? 34 : t.vy);
+    ctx.lineWidth = t.crit ? 3 : 2;
+    ctx.strokeStyle = 'rgba(0,0,0,.72)';
+    ctx.strokeText(t.s, t.x, y);
+    if (t.crit) { ctx.shadowColor = 'rgba(255,200,90,.9)'; ctx.shadowBlur = 8; }
     ctx.fillStyle = t.color;
-    ctx.fillText(t.s, t.x, t.y - k * 34);
+    ctx.fillText(t.s, t.x, y);
+    ctx.shadowBlur = 0;
   });
   ctx.restore();
 }
@@ -2639,6 +2953,64 @@ function drawWeather(ctx) {
 }
 
 /* ---------------- field HUD ---------------- */
+function fmtClock(s) { s = Math.max(0, Math.ceil(s - 0.001)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function phaseInfo() {
+  const dayLen = 150;
+  const nightLen = Math.round(110 * (termNow().nightMul || 1));
+  const total = G.night ? nightLen : dayLen;
+  const elapsed = G.night ? clamp(G.dayT - dayLen, 0, nightLen) : clamp(G.dayT, 0, dayLen);
+  const remain = Math.max(0, total - elapsed);
+  return { night: !!G.night, total: total, elapsed: elapsed, remain: remain, frac: clamp(remain / total, 0, 1), dayLen: dayLen, nightLen: nightLen };
+}
+function syncPhaseHud() {
+  const box = $('#phase-box'); if (!box) return;
+  const lbl = $('#hud-phase-label'), sub = $('#hud-phase-sub'), fill = $('#hud-phase-fill');
+  const R = REGIONS[G.region] || REGIONS[0];
+  if (G.mode === 'defense' && G.defense) {
+    const d = G.defense;
+    box.dataset.phase = 'night'; box.classList.add('defense'); box.classList.remove('open');
+    if (lbl) lbl.textContent = '수비 ' + fmtClock(Math.max(0, d.dur - d.t));
+    if (sub) sub.textContent = '방어도 ' + Math.max(0, Math.round(d.hp));
+    if (fill) fill.style.width = clamp(1 - d.t / d.dur, 0, 1) * 100 + '%';
+    return;
+  }
+  box.classList.remove('defense');
+  if (G.mode === 'trial') {
+    box.dataset.phase = 'night'; box.classList.remove('open');
+    if (lbl) lbl.textContent = '시련 ' + (S.trials + 1) + '관';
+    if (sub) sub.textContent = '재판관';
+    if (fill) fill.style.width = '100%';
+    return;
+  }
+  const pi = phaseInfo();
+  box.dataset.phase = pi.night ? 'night' : 'day';
+  const openBoss = pi.night && !chapterDone(R.boss) && !G.boss;
+  box.classList.toggle('open', openBoss);
+  if (lbl) lbl.textContent = (pi.night ? '밤 ' : '낮 ') + fmtClock(pi.remain);
+  if (sub) sub.textContent = pi.night ? (openBoss ? '귀문 열림' : (G.boss ? '원혼' : '밤의 땅')) : '낮의 땅';
+  if (fill) fill.style.width = (pi.frac * 100) + '%';
+}
+function syncSpiritHud() {
+  const box = $('#spirit-hud'); if (!box) return;
+  const sp = G.spirit;
+  const id = sp ? sp.id : S.activeSpirit;
+  if (!sp || !id || !SPIRITS[id]) { box.classList.remove('on', 'cast', 'ready'); return; }
+  const B = SPIRITS[id], A = B.active || {};
+  box.classList.add('on');
+  box.dataset.spirit = id;
+  const ic = $('#spirit-ic');
+  const src = 'sprites/' + B.sprite + '.png';
+  if (ic && ic.getAttribute('src') !== src) ic.src = src;
+  const nm = $('#spirit-name'); if (nm) nm.textContent = B.name;
+  const sk = $('#spirit-skill'); if (sk) sk.textContent = A.name || '신수 기술';
+  const cd = Math.max(0, sp.cd || 0);
+  const cdMax = sp.cdMax || A.cd || 1;
+  const ready = cd <= 0.05;
+  const cdel = $('#spirit-cd'); if (cdel) cdel.textContent = ready ? '준비' : Math.ceil(cd) + '초';
+  const bar = $('#spirit-bar'); if (bar) bar.style.width = clamp((1 - cd / cdMax) * 100, 0, 100) + '%';
+  box.classList.toggle('ready', ready);
+  box.classList.toggle('cast', (sp.castT || 0) > 0);
+}
 function syncHud() {
   if (!G.on) return;
   const d = derived();
@@ -2651,6 +3023,8 @@ function syncHud() {
   $('#hud-expbar').style.width = clamp(S.exp / expNeed(S.lvl) * 100, 0, 100) + '%';
   const mpb = $('#hud-mpbar');
   if (mpb && p) mpb.style.width = clamp((p.mp || 0) / (p.mpMax || 1) * 100, 0, 100) + '%';
+  const pot = $('#btn-potion-n');
+  if (pot) pot.textContent = S.potions | 0;
   const R = REGIONS[G.region];
   const pp = $('#hud-portrait');
   if (pp && pp.getAttribute('src') !== 'sprites/' + CLASSES[S.cls].sprite + '.png') pp.src = 'sprites/' + CLASSES[S.cls].sprite + '.png';
@@ -2666,17 +3040,13 @@ function syncHud() {
   $('#hud-speed').textContent = (S.speed || 1) + 'x';
   const chips = [];
   if (S.god) chips.push('무신');
+  if (S.autoStat) chips.push('자동 스탯');
   if (S.food && S.food.until > nowMs()) chips.push(S.food.name + ' ' + Math.ceil((S.food.until - nowMs()) / 60000) + '분');
-  if (S.activeSpirit) chips.push(SPIRITS[S.activeSpirit].name);
   if (G.mode === 'defense') chips.push('방어전');
   if (G.mode === 'trial') chips.push('시련 ' + S.trials + '관');
   $('#chip-row').innerHTML = chips.map(c => '<span class="chip2">' + c + '</span>').join('');
-  // party
-  const ph = $('#party-hud');
-  ph.innerHTML = G.party.map(c =>
-    '<div class="pchip"><img src="sprites/' + CLASSES[c.cls].sprite + '.png" alt=""><div class="pw"><span class="pn">' + c.name + '</span><div class="bar"><i style="width:' + clamp(c.hp / c.hpMax * 100, 0, 100) + '%"></i></div></div><span class="tg">' + TACTICS[c.tactic].name + '</span></div>'
-  ).join('');
-  $$('#tactics .tbtn').forEach(b => b.classList.toggle('on', G.party.length > 0 && G.party.every(c => c.tactic === b.dataset.t)));
+  syncPhaseHud();
+  syncSpiritHud();
   if (G.boss) {
     $('#boss-hp').style.width = clamp(G.boss.hp / G.boss.hpMax * 100, 0, 100) + '%';
     $('#boss-phase').textContent = (G.boss.phase === 2 ? '2단계 — 원한이 깊어졌다' : '1단계');
@@ -2802,6 +3172,7 @@ function initInput() {
 
   $('#btn-attack').addEventListener('click', () => tryAttack());
   $('#btn-dodge').addEventListener('click', () => dodge());
+  const potBtn = $('#btn-potion'); if (potBtn) potBtn.addEventListener('click', () => usePotion());
   $('#hud-auto').addEventListener('click', () => setAuto(!S.auto));
   $('#hud-char').addEventListener('click', () => openCharacter('equip'));
   $('#hud-speed').addEventListener('click', () => setSpeed(S.speed === 1 ? 2 : 1));
@@ -2818,6 +3189,7 @@ function initInput() {
     if (e.key === 'f' || e.key === 'F') setAuto(!S.auto);
     if (e.key === 'c' || e.key === 'C') { if (G.on) openCharacter('equip'); }
     if (e.key === 'b' || e.key === 'B') { if (G.on) openCharacter('bag'); }
+    if (e.key === 'e' || e.key === 'E') { if (G.on) usePotion(); }
     if (e.key === 'Escape') { closeCharacter(); }
     if (['1', '2', '3', '4'].indexOf(e.key) >= 0) useSkill(+e.key - 1);
   });
@@ -2843,8 +3215,33 @@ function setAuto(v) {
   $('#hud-auto').classList.toggle('on', !!S.auto);
   $('#hud-auto').style.background = S.auto ? '#e8c56a' : '';
   $('#hud-auto').style.color = S.auto ? '#241a08' : '';
-  if (G.on) showFieldMsg(S.auto ? '스마트 오토 — 일반 필드 자동 사냥' : '자동 사냥을 껐다');
+  if (G.on) showFieldMsg(S.auto ? '스마트 오토 — 자동 사냥 · 약첩 자동 회복' : '자동 사냥을 껐다');
   saveGame();
+}
+function usePotion() {
+  const p = G.player;
+  if (!p || p.hp <= 0) return false;
+  if ((S.potions | 0) <= 0) { toast('약첩이 없다 — 한약방에서 구하자'); return false; }
+  if (p.hp >= p.hpMax * 0.995) { toast('체력이 충분하다'); return false; }
+  if ((p.potionCd || 0) > 0.15) return false;
+  S.potions = Math.max(0, (S.potions | 0) - 1);
+  p.potionCd = 1.0;
+  const amt = Math.round(p.hpMax * 0.42);
+  p.hp = Math.min(p.hpMax, p.hp + amt);
+  floatText(p.x, p.y - 82, '약첩 +' + amt, '#9fe0b0', { size: 13 });
+  sfx('heal', { x: p.x, y: p.y - 26, size: 98, dur: .6 });
+  sfx('light', { x: p.x, y: p.y - 20, size: 112, dur: .5, a: .5 });
+  syncHud(); saveGame();
+  return true;
+}
+function setAutoStat(v) {
+  S.autoStat = !!v;
+  let n = 0;
+  if (S.autoStat && statPoints() > 0) n = autoAllocate();
+  saveGame();
+  refreshPlayerFromDerived();
+  syncHud();
+  return { on: S.autoStat, allocated: n };
 }
 function setSpeed(v) {
   S.speed = v === 2 ? 2 : 1;
@@ -2950,19 +3347,180 @@ function closeModal() {
 }
 
 /* ---------------- title / create ---------------- */
+let SLOT_MODE = 'title';
+let SLOT_RETURN = 'title';
+function fmtSaved(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const p2 = n => String(n).padStart(2, '0');
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
 function renderTitle() {
-  const has = !!localStorage.getItem(SAVE_KEY);
-  $('#btn-continue').style.display = has ? 'flex' : 'none';
-  $('#btn-new').textContent = has ? '새로 시작' : '신시에 들다';
-  if (has) {
-    try {
-      const o = JSON.parse(localStorage.getItem(SAVE_KEY));
-      const c = CLASSES[o.cls] || CLASSES.hwarang;
-      $('#title-foot').textContent = o.name + ' · Lv.' + o.lvl + ' ' + c.name + ' · 씻김 ' + (o.chapters || []).length + '/6';
-    } catch (e) { $('#title-foot').textContent = '— 무명객의 첫 밤 —'; }
+  const hasData = anySlotHasData();
+  const cb = $('#btn-continue');
+  cb.style.display = hasData ? 'flex' : 'none';
+  if (hasData) {
+    const info = slotInfo(mostRecentSlot());
+    cb.textContent = '이어하기 · 슬롯 ' + info.n + ' ' + info.name;
+    $('#title-foot').textContent = '슬롯 ' + info.n + ' · ' + info.name + ' · Lv.' + info.lvl + ' ' + info.clsName + ' · 씻김 ' + info.chapters + '/6';
   } else {
+    cb.textContent = '이어하기';
     $('#title-foot').textContent = '— 무명객의 첫 밤 —';
   }
+  const strip = $('#title-slots');
+  if (strip) {
+    strip.innerHTML = '';
+    for (let n = 1; n <= SLOT_COUNT; n++) {
+      const info = slotInfo(n);
+      const b = el('button', 'tslot' + (info.active ? ' on' : '') + (info.empty ? ' empty' : ''));
+      b.dataset.tslot = n;
+      if (info.empty) {
+        b.innerHTML = '<span class="tnone">빈 슬롯</span><span class="tn">슬롯 ' + n + '</span>';
+      } else {
+        b.innerHTML = '<img src="sprites/' + info.sprite + '.png" alt=""><span class="tn">슬롯 ' + n + ' · Lv.' + info.lvl + '</span><span class="tv">' + esc(info.name) + '</span>';
+      }
+      b.addEventListener('click', () => {
+        if (info.empty) newGameInSlot(n);
+        else loadSlotFromTitle(n);
+      });
+      strip.appendChild(b);
+    }
+  }
+}
+function loadSlotFromTitle(n) {
+  if (!loadGame(n)) { toast('불러올 기록이 없다'); return false; }
+  ensureParty();
+  S.seen = S.seen || [];
+  showScreen('village');
+  renderVillage();
+  toast('슬롯 ' + n + ' — ' + S.name + ' · Lv.' + S.lvl);
+  return true;
+}
+function newGameInSlot(n) {
+  if (!(n >= 1 && n <= SLOT_COUNT)) return false;
+  writeActiveSlot(n);
+  try { localStorage.removeItem(slotKey(n)); } catch (e) { }
+  S = defaultState();
+  showScreen('create');
+  renderCreate();
+  return true;
+}
+function stopField() {
+  G.on = false; G.paused = true;
+  if (G.raf) { cancelAnimationFrame(G.raf); G.raf = 0; }
+  G.mobs = []; G.projs = []; G.boss = null;
+}
+function switchToSlot(n) {
+  if (!loadGame(n)) return false;
+  ensureParty();
+  stopField();
+  closeModal();
+  showScreen('village');
+  renderVillage();
+  toast('슬롯 ' + n + ' 불러오기 — ' + S.name + ' · Lv.' + S.lvl);
+  return true;
+}
+function saveToSlot(n) {
+  if (!S.created) { toast('아직 저장할 게임이 없다'); return false; }
+  S.savedAt = nowMs();
+  const ok = writeSlot(n, JSON.parse(JSON.stringify(S)));
+  if (ok) { writeActiveSlot(n); toast('슬롯 ' + n + '에 저장했다 — ' + S.name + ' Lv.' + S.lvl); }
+  else toast('저장에 실패했다');
+  return ok;
+}
+function deleteSlot(n) {
+  try { localStorage.removeItem(slotKey(n)); } catch (e) { }
+  return true;
+}
+function openSlots(mode) {
+  SLOT_MODE = mode || 'game';
+  const cur = (document.querySelector('.screen.show') || {}).id || 'title';
+  SLOT_RETURN = SLOT_MODE === 'title' ? 'title' : (cur === 'slots' ? SLOT_RETURN : cur);
+  if (G.on) G.paused = true;
+  showScreen('slots');
+  renderSlots();
+}
+function closeSlots() {
+  if (SLOT_MODE === 'title') { showScreen('title'); renderTitle(); return; }
+  const ret = SLOT_RETURN || 'village';
+  if (ret === 'field' && G.on) { showScreen('field'); G.paused = false; }
+  else if (ret === 'village') { showScreen('village'); renderVillage(); }
+  else { showScreen('title'); renderTitle(); }
+}
+function slotCardHTML(info) {
+  const inGame = SLOT_MODE === 'game';
+  const busyActive = inGame && info.active && S.created;
+  const actions = [];
+  if (!info.empty) {
+    if (!inGame) {
+      actions.push('<button class="btn primary" data-slot-act="load" data-slot="' + info.n + '">불러오기</button>');
+      actions.push('<button class="btn dark" data-slot-act="new" data-slot="' + info.n + '">새로 시작</button>');
+      actions.push('<button class="btn danger2" data-slot-act="delete" data-slot="' + info.n + '">지우기</button>');
+    } else if (busyActive) {
+      actions.push('<button class="btn primary" data-slot-act="save" data-slot="' + info.n + '">이 슬롯에 저장</button>');
+      actions.push('<button class="btn dark" data-slot-act="new" data-slot="' + info.n + '">새로 시작</button>');
+    } else {
+      actions.push('<button class="btn primary" data-slot-act="load" data-slot="' + info.n + '">불러오기</button>');
+      actions.push('<button class="btn dark" data-slot-act="save" data-slot="' + info.n + '">이 슬롯에 저장</button>');
+      actions.push('<button class="btn dark" data-slot-act="new" data-slot="' + info.n + '">새로 시작</button>');
+      actions.push('<button class="btn danger2" data-slot-act="delete" data-slot="' + info.n + '">지우기</button>');
+    }
+  } else {
+    if (inGame) actions.push('<button class="btn primary" data-slot-act="save" data-slot="' + info.n + '">이 슬롯에 저장</button>');
+    actions.push('<button class="btn ' + (inGame ? 'dark' : 'primary') + '" data-slot-act="new" data-slot="' + info.n + '">새로 시작</button>');
+  }
+  const art = info.empty ? '<div class="slot-art"><span class="q">?</span></div>' : '<div class="slot-art"><img src="sprites/' + info.sprite + '.png" alt=""></div>';
+  const body = info.empty
+    ? '<div class="slot-no"><span>SLOT ' + info.n + '</span></div><div class="slot-name" style="color:#8a7857">빈 슬롯</div><div class="slot-meta">새 무명객의 기록을 기다린다</div>'
+    : '<div class="slot-no"><span>SLOT ' + info.n + '</span>' + (info.active ? '<span class="badge">' + (inGame ? '플레이 중' : '최근') + '</span>' : '') + '</div>' +
+      '<div class="slot-name">' + esc(info.name) + '</div>' +
+      '<div class="slot-meta">Lv.' + info.lvl + ' ' + info.clsName + ' · ' + esc(info.region) + ' · 씻김 ' + info.chapters + '/6</div>' +
+      '<div class="slot-time">' + (info.savedAt ? '저장 ' + fmtSaved(info.savedAt) : '저장 기록 없음') + '</div>';
+  return '<div class="slotcard' + (info.empty ? ' empty' : '') + (info.active ? ' active' : '') + '" data-slotcard="' + info.n + '">' +
+    '<div class="slot-top">' + art + '<div class="slot-info">' + body + '</div></div>' +
+    '<div class="slot-actions">' + actions.join('') + '</div></div>';
+}
+function renderSlots() {
+  const grid = $('#slot-grid'); if (!grid) return;
+  const inGame = SLOT_MODE === 'game';
+  $('#slots-mode-hint').textContent = inGame ? '플레이 중 · 슬롯 4개' : '4개의 무명객';
+  $('#slots-hint').textContent = inGame
+    ? '지금 진행을 다른 슬롯에 저장하거나, 다른 슬롯의 무명객을 불러올 수 있다. 플레이 중인 슬롯은 바로 덮어쓴다.'
+    : '슬롯을 골라 불러오거나, 새 무명객으로 시작한다. 슬롯마다 진행이 따로 쌓인다.';
+  grid.innerHTML = '';
+  for (let n = 1; n <= SLOT_COUNT; n++) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = slotCardHTML(slotInfo(n));
+    grid.appendChild(tmp.firstChild);
+  }
+  $$('#slot-grid [data-slot-act]').forEach(b => {
+    b.addEventListener('click', () => {
+      const act = b.dataset.slotAct, n = +b.dataset.slot;
+      if (act === 'load') {
+        if (SLOT_MODE === 'game') switchToSlot(n); else loadSlotFromTitle(n);
+      } else if (act === 'new') {
+        const go = () => { writeActiveSlot(n); try { localStorage.removeItem(slotKey(n)); } catch (e) { } S = defaultState(); showScreen('create'); renderCreate(); };
+        if (readSlot(n)) {
+          openModal('슬롯 ' + n + '에 새로 시작', '<p>이 슬롯의 기록을 지우고 새 무명객으로 시작한다. 되돌릴 수 없다.</p>', [
+            { label: '새로 시작', cls: 'primary', fn: go }, { label: '그만두기', cls: 'dark', fn: () => renderSlots() }
+          ]);
+        } else go();
+      } else if (act === 'save') {
+        const doSave = () => { saveToSlot(n); renderSlots(); };
+        if (readSlot(n) && n !== ACTIVE_SLOT) {
+          openModal('슬롯 ' + n + '에 저장', '<p>이 슬롯의 기존 기록을 지금 진행으로 덮어쓴다.</p>', [
+            { label: '덮어쓰기', cls: 'primary', fn: doSave }, { label: '그만두기', cls: 'dark', fn: () => renderSlots() }
+          ]);
+        } else doSave();
+      } else if (act === 'delete') {
+        const go = () => { deleteSlot(n); renderSlots(); toast('슬롯 ' + n + '을 지웠다'); };
+        const o = readSlot(n);
+        openModal('슬롯 ' + n + ' 지우기', '<p>' + (o ? esc(o.name || '무명객') + ' · Lv.' + (o.lvl || 1) + '의 기록이 ' : '이 슬롯의 기록이 ') + '사라진다. 되돌릴 수 없다.</p>', [
+          { label: '지운다', cls: 'primary', fn: go }, { label: '그만두기', cls: 'dark', fn: () => renderSlots() }
+        ]);
+      }
+    });
+  });
 }
 
 let CREATE = { cls: 'hwarang', gender: 'm' };
@@ -3016,13 +3574,6 @@ function renderVillage() {
   $('#vil-exp').style.width = clamp(S.exp / expNeed(S.lvl) * 100, 0, 100) + '%';
   $('#vil-gold').textContent = won(S.gold);
   $('#vil-term').textContent = termNow().n;
-
-  // party
-  $('#vil-party').innerHTML = S.party.map(p => {
-    const cc = CLASSES[p.cls];
-    return '<button class="pcard" data-cls="' + p.cls + '"><span class="tac">' + TACTICS[p.tactic].name + '</span><img src="sprites/' + cc.sprite + '.png" alt=""><span class="cn">' + p.name + '</span><span class="cn" style="font-size:9px;opacity:.6">' + cc.name + '</span></button>';
-  }).join('');
-  $$('#vil-party .pcard').forEach(b => b.addEventListener('click', () => partyMemberModal(b.dataset.cls)));
 
   // spirits
   $('#vil-spirits').innerHTML = SPIRIT_ORDER.map(id => {
@@ -3163,12 +3714,23 @@ function tavernModal() {
 function herbModal() {
   const d = derived();
   const cost = Math.max(20, Math.round((d.hpMax - (S.hp || 0)) * 0.6));
+  const pCost = Math.round((60 + S.lvl * 10) * derived().smith);
+  const need = Math.max(0, d.hpMax - (S.hp || 0));
   const body = '<div class="mrow"><div class="th" style="font-family:Hahmlet,serif;font-size:18px">藥</div><div class="tx"><b>체력 ' + Math.round(S.hp || 0) + ' / ' + d.hpMax + '</b><p>탕약으로 온전히 회복한다</p></div></div>' +
-    '<p style="font-size:11px;color:#8a7857">회복 비용 <span class="cost">' + won(cost) + ' 엽전</span></p>';
-  openModal('한약방 — 탕약 한 첩', body, [
-    { label: '회복하기', cls: 'primary', disabled: (S.hp || 0) >= d.hpMax, fn: () => { if (!spendGold(cost)) { toast('엽전이 모자란다'); return; } S.hp = d.hpMax; saveGame(); renderVillage(); toast('체력을 회복했다'); } },
+    '<p style="font-size:11px;color:#8a7857">회복 비용 <span class="cost">' + won(cost) + ' 엽전</span></p>' +
+    '<div class="mrow"><div class="th" style="font-family:Hahmlet,serif;font-size:18px">帖</div><div class="tx"><b>약첩 ×5</b><p>전투 중 체력 42% 회복 · 자동 모드에선 35% 미만일 때 자동으로 쓴다 · 지금 ' + (S.potions | 0) + '개</p></div><button class="btn dark" id="buy-potion" style="flex:0 0 auto;padding:8px 10px">' + won(pCost) + '</button></div>';
+  openModal('한약방 — 약을 짓는다', body, [
+    { label: '탕약으로 회복', cls: 'primary', disabled: (S.hp || 0) >= d.hpMax, fn: () => { if (!spendGold(cost)) { toast('엽전이 모자란다'); return; } S.hp = d.hpMax; saveGame(); renderVillage(); toast('체력을 회복했다'); } },
     { label: '닫기', cls: 'dark' }
   ]);
+  const bp = $('#buy-potion');
+  if (bp) bp.addEventListener('click', () => {
+    if (!spendGold(pCost)) { toast('엽전이 모자란다'); return; }
+    S.potions = Math.min(99, (S.potions | 0) + 5);
+    saveGame(); renderVillage();
+    toast('약첩 5개 — 지금 ' + S.potions + '개');
+    herbModal();
+  });
 }
 
 /* ---------------- region select ---------------- */
@@ -3255,32 +3817,42 @@ function codexModal(tab) {
 function settingsModal() {
   const body =
     '<div class="mrow"><div class="tx"><b>무신 모드</b><p>무적 · 무한 엽전으로 마음껏 체험한다 (저장에 기록된다)</p></div><button class="tbtn ' + (S.god ? 'on' : '') + '" id="st-god">' + (S.god ? '켜짐' : '꺼짐') + '</button></div>' +
+    '<div class="mrow"><div class="tx"><b>자동 스탯</b><p>레벨업 시 받은 포인트를 직업 주능력치에 자동 배분</p></div><button class="tbtn ' + (S.autoStat ? 'on' : '') + '" id="st-autostat">' + (S.autoStat ? '켜짐' : '꺼짐') + '</button></div>' +
+    '<div class="mrow"><div class="tx"><b>자동 회복</b><p>자동 사냥 중 체력 35% 미만이면 약첩 사용 (없으면 안전 회복)</p></div><button class="tbtn ' + (S.autoHeal !== false ? 'on' : '') + '" id="st-autoheal">' + (S.autoHeal !== false ? '켜짐' : '꺼짐') + '</button></div>' +
+    '<div class="mrow"><div class="tx"><b>약첩</b><p>보유 ' + (S.potions | 0) + '개 · 전투 화면의 약 버튼이나 한약방에서 충전</p></div></div>' +
+    '<div class="mrow"><div class="tx"><b>저장 슬롯</b><p>슬롯 ' + ACTIVE_SLOT + '/4 플레이 중 · 불러오기 · 저장 · 새로 시작 · 지우기</p></div><button class="tbtn" id="st-slots">열기</button></div>' +
     '<div class="mrow"><div class="tx"><b>배속</b><p>전투 속도</p></div><button class="tbtn" id="st-speed">' + (S.speed || 1) + 'x</button></div>' +
     '<div class="mrow"><div class="tx"><b>절기</b><p>' + termNow().n + ' — ' + (termNow().note || '평온한 날') + '</p></div><button class="tbtn" id="st-term">넘기기</button></div>' +
     '<div class="mrow"><div class="tx"><b>기록</b><p>Lv.' + S.lvl + ' · 처치 ' + S.kills + ' · 씻김 ' + S.chapters.length + '/6 · 씨름 ' + S.wrestle + '승</p></div></div>';
   const m = openModal('설정', body, [{ label: '마을로', cls: 'dark' }, { label: '처음부터', cls: 'dark', fn: () => {
-    openModal('정말 처음부터?', '<p>저장된 기록이 모두 사라진다. 되돌릴 수 없다.</p>', [
+    openModal('정말 처음부터?', '<p>이 슬롯의 저장된 기록이 모두 사라진다. 되돌릴 수 없다.</p>', [
       { label: '지운다', cls: 'primary', fn: () => {
-        resetGame(); G.on = false; G.paused = true; if (G.raf) { cancelAnimationFrame(G.raf); G.raf = 0; }
+        resetGame(); stopField();
         showScreen('title'); renderTitle();
       } },
       { label: '그만두기', cls: 'dark' }
     ]);
   } }]);
   $('#st-god', m).addEventListener('click', () => { setGod(!S.god); closeModal(); settingsModal(); });
+  $('#st-autostat', m).addEventListener('click', () => { setAutoStat(!S.autoStat); closeModal(); settingsModal(); });
+  $('#st-autoheal', m).addEventListener('click', () => { S.autoHeal = S.autoHeal === false; saveGame(); closeModal(); settingsModal(); });
+  $('#st-slots', m).addEventListener('click', () => { closeModal(); openSlots('game'); });
   $('#st-speed', m).addEventListener('click', () => { setSpeed(S.speed === 1 ? 2 : 1); closeModal(); settingsModal(); });
   $('#st-term', m).addEventListener('click', () => { S.term = (S.term + 1) % 24; saveGame(); closeModal(); settingsModal(); renderVillage(); });
 }
 
 function fieldMenu() {
   const body = '<div class="mrow"><div class="tx"><b>' + REGIONS[G.region].name + '</b><p>Lv.' + REGIONS[G.region].lv + ' · ' + (G.night ? '밤 — 귀문이 열렸다' : '낮 — 사람의 땅') + '</p></div></div>' +
-    '<div class="mrow"><div class="tx"><b>지금 할 일</b><p>' + (chapterDone(REGIONS[G.region].boss) ? '이 땅의 원혼은 씻겼다. 더 깊은 곳으로 가자.' : (G.night ? '귀문을 열어 원혼을 씻어라' : '낮에는 사냥과 채집. 밤이 오면 원혼이 깨어난다')) + '</p></div></div>';
+    '<div class="mrow"><div class="tx"><b>지금 할 일</b><p>' + (chapterDone(REGIONS[G.region].boss) ? '이 땅의 원혼은 씻겼다. 더 깊은 곳으로 가자.' : (G.night ? '귀문을 열어 원혼을 씻어라' : '낮에는 사냥과 채집. 밤이 오면 원혼이 깨어난다')) + '</p></div></div>' +
+    '<div class="mrow"><div class="tx"><b>저장 슬롯</b><p>슬롯 ' + ACTIVE_SLOT + '/4 플레이 중 · 불러오기 · 저장 · 새로 시작 · 지우기</p></div><button class="tbtn" id="fm-slots">열기</button></div>' +
+    '<div class="mrow"><div class="tx"><b>약첩</b><p>보유 ' + (S.potions | 0) + '개 · 자동 회복 ' + (S.autoHeal !== false ? '켜짐' : '꺼짐') + ' · 한약방에서 충전</p></div></div>';
   const m = openModal('잠시 쉼', body, [
     { label: G.night ? '낮으로' : '밤으로', cls: 'dark', fn: () => setNightManual(!G.night) },
     { label: S.god ? '무신 끄기' : '무신 모드', cls: 'dark', fn: () => setGod(!S.god) },
     { label: G.speed === 2 ? '1배속' : '2배속', cls: 'dark', fn: () => setSpeed(G.speed === 2 ? 1 : 2) },
     { label: '마을로', cls: 'primary', fn: () => exitField() }
   ]);
+  const fs = $('#fm-slots', m); if (fs) fs.addEventListener('click', () => { closeModal(); openSlots('game'); });
 }
 
 function showDownModal() {
@@ -3307,12 +3879,14 @@ function showSsingimModal(B, R) {
 }
 
 function onLevelUp(n) {
+  S.statPts = Math.min(500, (S.statPts || 0) + 5 * (n || 1));
+  // 자동 스탯이 켜져 있으면 받은 포인트를 직업 주능력치에 바로 배분한다
+  let auto = 0;
+  if (S.autoStat && statPoints() > 0) auto = autoAllocate();
   const d = derived();
   S.hp = d.hpMax;
-  S.statPts = (S.statPts || 0) + 5 * (n || 1);
-  S.statPts = Math.min(500, S.statPts);
   if (G.player) { G.player.hpMax = d.hpMax; G.player.hp = d.hpMax; }
-  toast('Lv.' + S.lvl + ' — 스탯 +' + (5 * (n || 1)) + 'P (캐릭터에서 배분)', 2400);
+  toast(auto ? 'Lv.' + S.lvl + ' — 자동 스탯 +' + auto + 'P 배분' : 'Lv.' + S.lvl + ' — 스탯 +' + (5 * (n || 1)) + 'P (캐릭터에서 배분)', 2400);
   saveGame();
   if (!G.on) renderVillage();
   syncHud();
@@ -3410,6 +3984,9 @@ function applyWide() {
 function boot() {
   applyWide();
   window.addEventListener('resize', () => { applyWide(); if (G.on) resizeCanvas(); });
+  // 저장 슬롯 초기화 · 기존 v1 저장을 슬롯 1으로 한 번만 이전
+  ACTIVE_SLOT = readActiveSlot();
+  migrateLegacySave();
   initInput();
   loadSprites(p => {
     const bar = $('#boot-bar'), msg = $('#boot-msg');
@@ -3425,23 +4002,18 @@ function boot() {
   });
 
   $('#btn-continue').addEventListener('click', () => {
-    if (!loadGame()) { showScreen('create'); renderCreate(); return; }
-    ensureParty();
-    S.seen = S.seen || [];
-    showScreen('village');
-    renderVillage();
+    const n = mostRecentSlot();
+    if (!loadSlotFromTitle(n)) { showScreen('create'); renderCreate(); }
   });
+  $('#btn-slots').addEventListener('click', () => { openSlots('title'); });
   $('#btn-new').addEventListener('click', () => {
-    if (localStorage.getItem(SAVE_KEY)) {
-      openModal('새로 시작', '<p>지금의 기록이 사라지고 새 무명객으로 시작한다.<br>되돌릴 수 없다.</p>', [
-        { label: '새로 시작', cls: 'primary', fn: () => { resetGame(); showScreen('create'); renderCreate(); } },
-        { label: '그만두기', cls: 'dark' }
-      ]);
-      return;
-    }
-    showScreen('create');
-    renderCreate();
+    let empty = 0;
+    for (let n = 1; n <= SLOT_COUNT; n++) { if (!readSlot(n)) { empty = n; break; } }
+    if (empty) { newGameInSlot(empty); return; }
+    openSlots('title');
+    toast('모든 슬롯이 찼다 — 덮어쓸 슬롯을 골라라');
   });
+  $('#slots-back').addEventListener('click', closeSlots);
   $('#crt-back').addEventListener('click', () => { showScreen('title'); renderTitle(); });
   $$('#crt-gender button').forEach(b => b.addEventListener('click', () => {
     CREATE.gender = b.dataset.g;
@@ -3449,6 +4021,7 @@ function boot() {
   }));
   $('#crt-start').addEventListener('click', startGame);
   $('#fieldbtn').addEventListener('click', regionModal);
+  $('#vil-char').addEventListener('click', () => openCharacter('equip'));
   $('#hud-menu').addEventListener('click', fieldMenu);
   $('#vil-menu').addEventListener('click', settingsModal);
   $('#vil-avatar').addEventListener('click', settingsModal);
@@ -3506,7 +4079,9 @@ window.__SN = {
     food: S.food ? S.food.name : null, draws: G.stats.draws, skills: G.stats.skills, hits: G.stats.hits,
     stats: Object.assign({}, allocAttrs()), statPts: statPoints(), bagCount: bag().length,
     gear: EQ_KEYS.filter(k => equippedItem(k)).length, autoLoot: S.autoLoot !== false,
-    mp: G.player ? Math.round(G.player.mp || 0) : null, mpMax: G.player ? G.player.mpMax : derived().mpMax
+    mp: G.player ? Math.round(G.player.mp || 0) : null, mpMax: G.player ? G.player.mpMax : derived().mpMax,
+    slot: ACTIVE_SLOT, potions: S.potions | 0, autoStat: !!S.autoStat, autoHeal: S.autoHeal !== false,
+    spirit: G.spirit ? { id: G.spirit.id, cd: +(G.spirit.cd || 0).toFixed(2), cdMax: G.spirit.cdMax, castT: +(G.spirit.castT || 0).toFixed(2), casts: G.spirit.casts || 0 } : null
   }),
   dom: () => ({
     hudRegion: $('#hud-region').textContent,
@@ -3514,6 +4089,8 @@ window.__SN = {
     night: $('#hud-daynight').textContent,
     term: $('#hud-term2').textContent,
     partyChips: $$('#party-hud .pchip').length,
+    partyHud: !!$('#party-hud'),
+    tacticsBar: !!$('#tactics'),
     skillBtns: $$('#skill-col .skbtn').length,
     bossBar: $('#boss-bar').classList.contains('on'),
     bossName: $('#boss-name').textContent,
@@ -3523,7 +4100,25 @@ window.__SN = {
     villageCards: $$('#vil-build .bcard').length,
     partyCards: $$('#vil-party .pcard').length,
     spiritChips: $$('#vil-spirits .schip').length,
-    clsCards: $$('#crt-classes .clscard').length
+    clsCards: $$('#crt-classes .clscard').length,
+    phaseLabel: $('#hud-phase-label') ? $('#hud-phase-label').textContent : null,
+    phaseSub: $('#hud-phase-sub') ? $('#hud-phase-sub').textContent : null,
+    phaseFill: $('#hud-phase-fill') ? $('#hud-phase-fill').style.width : null,
+    phaseState: $('#phase-box') ? $('#phase-box').dataset.phase : null,
+    spiritHudOn: $('#spirit-hud') ? $('#spirit-hud').classList.contains('on') : false,
+    spiritName: $('#spirit-name') ? $('#spirit-name').textContent : null,
+    spiritSkill: $('#spirit-skill') ? $('#spirit-skill').textContent : null,
+    spiritCd: $('#spirit-cd') ? $('#spirit-cd').textContent : null,
+    spiritFill: $('#spirit-bar') ? $('#spirit-bar').style.width : null,
+    spiritCast: $('#spirit-hud') ? $('#spirit-hud').classList.contains('cast') : false,
+    potionBtn: $('#btn-potion-n') ? $('#btn-potion-n').textContent : null,
+    quickRows: $$('#overlay .qswap .qrow').length,
+    quickSwapKey: $('#overlay .qswap') ? $('#overlay .qswap').dataset.key : null,
+    autoStatBtn: $('#overlay [data-act="autostat"]') ? $('#overlay [data-act="autostat"]').textContent : null,
+    slotCards: $$('#slots .slotcard').length,
+    titleSlots: $$('#title-slots .tslot').length,
+    vilChar: !!$('#vil-char'),
+    scene: __SN.scene()
   }),
   start: (cls, gender, name) => { CREATE.cls = cls || 'hwarang'; CREATE.gender = gender || 'm'; if (name) $('#crt-name').value = name; startGame(); },
   newGame: () => { resetGame(); showScreen('create'); renderCreate(); },
@@ -3587,7 +4182,64 @@ window.__SN = {
   regionUnlocked: i => regionUnlocked(i),
   levels: () => ({ need: expNeed(S.lvl), exp: S.exp }),
   openSettings: () => settingsModal(),
-  openCodex: t => codexModal(t)
+  openCodex: t => codexModal(t),
+  /* v5 hooks */
+  gainExp: n => addExp(n),
+  slots: () => { const out = []; for (let n = 1; n <= SLOT_COUNT; n++) out.push(slotInfo(n)); return { active: ACTIVE_SLOT, slots: out }; },
+  slotLoad: n => { return loadSlotFromTitle(n); },
+  slotLoadInGame: n => switchToSlot(n),
+  slotSave: n => saveToSlot(n),
+  slotNew: n => newGameInSlot(n),
+  slotDelete: n => { deleteSlot(n); if (document.body.dataset.scr === 'slots') renderSlots(); return true; },
+  openSlots: m => { openSlots(m || 'title'); return SLOT_MODE; },
+  closeSlots: () => { closeSlots(); return __SN.scene(); },
+  phase: () => {
+    const pi = phaseInfo();
+    return { night: pi.night, remain: +pi.remain.toFixed(2), total: pi.total, frac: +pi.frac.toFixed(3),
+      label: $('#hud-phase-label') ? $('#hud-phase-label').textContent : null,
+      sub: $('#hud-phase-sub') ? $('#hud-phase-sub').textContent : null,
+      fill: $('#hud-phase-fill') ? $('#hud-phase-fill').style.width : null,
+      state: $('#phase-box') ? $('#phase-box').dataset.phase : null,
+      open: $('#phase-box') ? $('#phase-box').classList.contains('open') : false };
+  },
+  spiritHud: () => {
+    const sp = G.spirit, box = $('#spirit-hud');
+    if (!sp) return { on: false };
+    const A = (SPIRITS[sp.id] || {}).active || {};
+    return { on: !!box && box.classList.contains('on'), id: sp.id, name: $('#spirit-name').textContent, skill: $('#spirit-skill').textContent,
+      cd: +Math.max(0, sp.cd || 0).toFixed(2), cdMax: sp.cdMax || A.cd || 1, cdText: $('#spirit-cd').textContent,
+      fill: $('#spirit-bar').style.width, cast: !!box && box.classList.contains('cast'), casts: sp.casts || 0, castT: +(sp.castT || 0).toFixed(2) };
+  },
+  spiritTrigger: () => { if (G.spirit) { G.spirit.cd = 0; return true; } return false; },
+  potions: n => { if (n != null) S.potions = Math.max(0, n | 0); return S.potions | 0; },
+  usePotion: () => usePotion(),
+  autoStat: v => { if (v == null) return !!S.autoStat; return setAutoStat(v); },
+  autoHeal: v => { if (v != null) { S.autoHeal = !!v; saveGame(); } return S.autoHeal !== false; },
+  hurt: n => { if (G.player) { G.player.inv = 0; damagePlayer(n == null ? 40 : n); } return G.player ? Math.round(G.player.hp) : null; },
+  setHp: v => { if (G.player) { G.player.hp = clamp(v, 1, G.player.hpMax); S.hp = Math.round(G.player.hp); syncHud(); } return G.player ? Math.round(G.player.hp) : null; },
+  quickList: key => {
+    const isRing = key === 'ring1' || key === 'ring2';
+    const slot = isRing ? 'ring' : key;
+    return bag().filter(it => it.slot === slot).map(it => ({ uid: it.uid, name: itemLabel(it), rar: it.rar }));
+  },
+  sync: () => { syncHud(); return true; },
+  grantSpirit: id => { if (!id || !SPIRITS[id]) return null; if (S.spirits.indexOf(id) < 0) S.spirits.push(id); S.activeSpirit = id; saveGame(); if (G.on) { G.spirit = makeSpirit(id); syncHud(); } renderVillage(); return id; },
+  stageMobs: (offs, id) => {
+    if (!G.player) return 0;
+    G.mobs = [];
+    (offs || []).forEach(o => {
+      const m = spawnMob(id || 'dokkaebi', clamp(G.player.x + o[0], 60, G.world.w - 60), clamp(G.player.y + o[1], 60, G.world.h - 60));
+      if (o.length > 2) m.stun = o[2];
+    });
+    return G.mobs.length;
+  },
+  dodge: () => { dodge(); return G.player ? { inv: +G.player.inv.toFixed(2) } : null; },
+  fancy: () => ({
+    ghosts: (G.ghosts || []).length, trails: (G.trails || []).length, hitStop: +(G.hitStop || 0).toFixed(3),
+    punch: G.punch ? +G.punch.t.toFixed(2) : 0, cutin: G.cutin ? G.cutin.name : null, callout: G.callout ? G.callout.name : null,
+    texts: G.texts.map(t => ({ s: t.s, crit: !!t.crit, elem: t.elem || null, size: t.size || 12 })),
+    fx: G.fx.length, draws: G.stats.draws
+  })
 };
 
 
@@ -4038,6 +4690,19 @@ const FXS = {
   arrow3: { w: 112, n: 16, fps: 23, size: 96, sq: 1, add: false },
   water: { w: 112, n: 14, fps: 10, size: 100, sq: 1, add: false },
   plasma: { w: 112, n: 14, fps: 10, size: 80, sq: 1, add: false },
+  /* v5 추가 시트 (open-RPGFXS CC0) */
+  swing_trail: { w: 128, n: 10, fps: 30, size: 150, sq: 1, add: false },
+  slash_cross: { w: 112, n: 10, fps: 24, size: 110, sq: 1, add: false },
+  slash_cross_fire: { w: 112, n: 10, fps: 24, size: 110, sq: 1, add: false },
+  slash_cross_ice: { w: 112, n: 10, fps: 24, size: 110, sq: 1, add: false },
+  bolt_stream: { w: 128, n: 18, fps: 19, size: 150, sq: 1, add: true },
+  impact_rock: { w: 128, n: 14, fps: 24, size: 120, sq: 1, add: false },
+  impact_ice: { w: 128, n: 13, fps: 24, size: 120, sq: 1, add: false },
+  ward_light: { w: 128, n: 16, fps: 21, size: 140, sq: 1, add: true },
+  ward_fire: { w: 128, n: 16, fps: 21, size: 140, sq: 1, add: true },
+  shards: { w: 112, n: 16, fps: 10, size: 110, sq: 1, add: false },
+  leaves_fall: { w: 112, n: 16, fps: 7, size: 120, sq: 1, add: false },
+  sparkle: { w: 96, n: 14, fps: 8, size: 110, sq: 1, add: true },
 };
 Object.keys(FXS).forEach(k => { FXS[k].file = 'fx/' + k + '.png'; });
 const FXI = {};
@@ -4151,11 +4816,44 @@ function showSkillCallout(sk, mini) {
   G.callout = { name: sk.name, glyph: sk.glyph || '技', t: 0, dur: mini ? .95 : 1.25, mini: !!mini };
 }
 function updateCallout(dt) {
+  if (G.cutin) { G.cutin.t += dt; if (G.cutin.t >= G.cutin.dur) G.cutin = null; }
   if (!G.callout) return;
   G.callout.t += dt;
   if (G.callout.t >= G.callout.dur) G.callout = null;
 }
 function drawCallout(ctx) {
+  // 컷인 버스트 — 큰 스킬 발동 순간 화면을 가로지르는 사선 띠와 스킬명
+  const ci = G.cutin;
+  if (ci) {
+    const k = clamp(ci.t / ci.dur, 0, 1);
+    const slide = k < .3 ? easeOut(k / .3) : (k > .72 ? Math.max(0, (1 - k) / .28) : 1);
+    const cy = G.h * .30;
+    ctx.save();
+    ctx.globalAlpha = slide;
+    const grad = ctx.createLinearGradient(0, cy - 46, 0, cy + 46);
+    grad.addColorStop(0, 'rgba(8,6,4,0)'); grad.addColorStop(.22, 'rgba(8,6,4,.78)'); grad.addColorStop(.78, 'rgba(8,6,4,.78)'); grad.addColorStop(1, 'rgba(8,6,4,0)');
+    ctx.fillStyle = grad;
+    ctx.save();
+    ctx.translate(G.w / 2, cy); ctx.rotate(-0.12); ctx.translate(-G.w / 2, -cy);
+    ctx.fillRect(-40, cy - 46, G.w + 80, 92);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = ci.color || '#ffd27a';
+    ctx.lineWidth = 2;
+    const sweep = (G.w + 180) * easeOut(k);
+    ctx.beginPath(); ctx.moveTo(-70 + sweep, cy - 58); ctx.lineTo(10 + sweep, cy - 58); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-30 + sweep * .92, cy + 58); ctx.lineTo(60 + sweep * .92, cy + 58); ctx.stroke();
+    ctx.restore();
+    ctx.globalAlpha = slide;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 30px Hahmlet, "Noto Serif KR", serif';
+    ctx.fillStyle = ci.color || '#ffe0a0';
+    ctx.shadowColor = ci.color || '#ffd27a'; ctx.shadowBlur = 18;
+    ctx.fillText(ci.glyph, G.w / 2 - 82 + (1 - slide) * 26, cy + 1);
+    ctx.font = 'bold 22px Hahmlet, "Noto Serif KR", serif';
+    ctx.fillStyle = '#fbeecd';
+    ctx.fillText(ci.name, G.w / 2 + 26 - (1 - slide) * 26, cy + 1);
+    ctx.restore();
+  }
   const c = G.callout, p = G.player;
   if (!c || !p) return;
   const k = c.t / c.dur;
@@ -4212,8 +4910,11 @@ function skillVfx(sk, o) {
       sfx('slash', { x: tx, y: ty - 26, size: 145, rot: -.95, dur: .34 });
       sfx('slash_double', { x: tx, y: ty - 26, size: 158, rot: .45, delay: .08, dur: .34 });
       sfx('slash_fire', { x: tx, y: ty - 24, size: 126, rot: -.2, delay: .16, dur: .34, a: .9 });
+      sfx('slash_cross', { x: tx, y: ty - 24, size: 140, rot: .15, delay: .12, dur: .3, a: .95 });
+      sfx('swing_trail', { x: tx, y: ty - 26, size: 156, rot: -.6, delay: .06, dur: .32, a: .8 });
       sfx('light', { x: tx, y: ty - 20, size: 118, sq: .9, delay: .1, a: .55 });
       sfx('hit', { x: tx, y: ty - 26, size: 66, delay: .1, dur: .3 });
+      addTrail(tx, ty, p.dir, 96, '#ffd27a', { dur: .3, arc: 2.1, w: 11 });
       break;
     }
     case 'maehwa': { // 매화 검기 — 매화 꽃잎이 세 갈래로
@@ -4227,11 +4928,13 @@ function skillVfx(sk, o) {
       }
       sfx('petals', { x: tx, y: ty - 24, size: 150, delay: .18, dur: .7, a: .9 });
       sfx('slash', { x: tx, y: ty - 24, size: 96, delay: .2, rot: aim, a: .6 });
+      sfx('slash_cross', { x: tx, y: ty - 24, size: 118, rot: aim, delay: .16, dur: .3, a: .85 });
       break;
     }
     case 'hwarangdo': { // 화랑도 — 금빛 기둥과 휘장
       sfx('pillar_gold', { x: sx, y: sy - 6, size: 96, sq: 1.7, dur: .9, a: .9 });
       sfx('light', { x: sx, y: sy - 24, size: 150, sq: .85, dur: .8, a: .8 });
+      sfx('ward_light', { x: sx, y: sy - 20, size: 150, dur: .8, a: .8 });
       sfx('shockwave', { x: sx, y: sy, size: 210, a: .85 });
       sfx('petals', { x: sx, y: sy - 30, size: 130, delay: .1, dur: .8, a: .5 });
       break;
@@ -4241,25 +4944,32 @@ function skillVfx(sk, o) {
       sfx('slash_double', { x: tx, y: ty - 26, size: r * 1.15, rot: -.5, dur: .42 });
       sfx('slash_double', { x: tx, y: ty - 22, size: r * 1.0, rot: .9, delay: .1, dur: .42 });
       sfx('slash_ice', { x: tx, y: ty - 28, size: r * .95, rot: 2.4, delay: .18, dur: .4, a: .8 });
+      sfx('slash_cross_ice', { x: tx, y: ty - 24, size: r * .85, rot: .6, delay: .22, dur: .34, a: .9 });
       sfx('fog', { x: tx, y: ty - 12, size: r * 1.4, delay: .05, dur: .9, a: .35 });
+      addTrail(sx, sy, p.dir, 120, '#cfe3ff', { dur: .32, arc: 2.6, w: 12 });
       break;
     }
     case 'ssireum': { // 씨름 메치기 — 붙잡아 내리찍는다
       sfx('wind', { x: tx, y: ty - 26, size: 90, dur: .3, a: .7 });
       sfx('shockwave', { x: tx, y: ty, size: r * 2.0, delay: .12 });
       sfx('hit', { x: tx, y: ty - 18, size: 80, delay: .12, dur: .32 });
+      sfx('impact_rock', { x: tx, y: ty - 16, size: 118, delay: .1, dur: .42, a: .9 });
       sfx('smoke', { x: tx, y: ty - 8, size: 110, delay: .14, dur: .7, a: .5 });
+      addTrail(sx, sy, p.dir, 86, '#ffd27a', { dur: .26, arc: 1.9, w: 10 });
       break;
     }
     case 'cheolpye': { // 철퇴 강타 — 땅을 내리쳐
       sfx('shockwave', { x: tx, y: ty, size: r * 1.9, dur: .5 });
       sfx('explosion', { x: tx, y: ty - 14, size: 120, delay: .04, dur: .5 });
       sfx('hit', { x: tx, y: ty - 12, size: 96, delay: .06, dur: .38 });
+      sfx('impact_rock', { x: tx, y: ty - 14, size: r * 1.2, delay: .05, dur: .46, a: .95 });
       sfx('smoke', { x: tx, y: ty - 6, size: r * 1.1, delay: .1, dur: .8, a: .55 });
+      addTrail(sx, sy, p.dir, 104, '#e0a06a', { dur: .28, arc: 2.4, w: 12 });
       break;
     }
     case 'bangpae': { // 방패의 벽
       sfx('shield', { x: sx, y: sy - 30, size: 150, sq: 1.15, dur: .9 });
+      sfx('ward_light', { x: sx, y: sy - 26, size: 146, dur: .8, a: .8 });
       sfx('light', { x: sx, y: sy - 30, size: 160, sq: .9, delay: .06, dur: .8, a: .55 });
       sfx('shockwave', { x: sx, y: sy, size: 190, delay: .05, a: .6 });
       break;
@@ -4276,6 +4986,8 @@ function skillVfx(sk, o) {
       sfx('arrow', { x: sx + Math.cos(aim) * 40, y: sy - 22 + Math.sin(aim) * 40, size: 54, rot: aim, dur: .3, add: false });
       sfx('hit', { x: tx, y: ty - 24, size: 78, delay: .06, dur: .34 });
       sfx('slash', { x: tx, y: ty - 24, size: 86, rot: aim, delay: .04, dur: .26, a: .7 });
+      sfx('slash_cross', { x: tx, y: ty - 24, size: 104, rot: aim, delay: .04, dur: .28, a: .85 });
+      addTrail(sx, sy, p.dir, 110, sk.color, { dur: .24, arc: 1.1, tilt: 0, w: 7 });
       break;
     }
     case 'yeonsa': { // 각궁 연사 — 일곱 발
@@ -4308,10 +5020,13 @@ function skillVfx(sk, o) {
         });
       }
       sfx('hit', { x: tx, y: ty, size: r * 1.1, delay: .45, dur: .5, a: .7 });
+      sfx('impact_ice', { x: tx, y: ty - 18, size: r * .9, delay: .42, dur: .45, a: .8 });
       break;
     }
     case 'jakdu': { // 작두굿 — 치유
       sfx('heal', { x: sx, y: sy - 26, size: r * .55, dur: 1.0 });
+      sfx('ward_light', { x: sx, y: sy - 20, size: 132, dur: .8, a: .7 });
+      sfx('sparkle', { x: sx, y: sy - 34, size: 100, delay: .1, dur: .6, a: .7 });
       sfx('light', { x: sx, y: sy - 20, size: r * .75, sq: .9, dur: .9, a: .7 });
       sfx('shockwave', { x: sx, y: sy, size: r * 1.3, a: .8 });
       break;
@@ -4319,6 +5034,7 @@ function skillVfx(sk, o) {
     case 'bangul': { // 방울 흔들기
       sfx('shockwave', { x: sx, y: sy, size: r * 1.4, dur: .7 });
       sfx('shockwave', { x: sx, y: sy, size: r * 1.1, delay: .16, dur: .7, a: .8 });
+      sfx('ward_light', { x: sx, y: sy - 24, size: 150, dur: .8, a: .8 });
       sfx('light', { x: sx, y: sy - 24, size: 150, sq: .9, delay: .1, dur: .8, a: .8 });
       sfx('heal', { x: sx, y: sy - 20, size: 120, delay: .2, dur: .8, a: .6 });
       break;
@@ -4326,12 +5042,16 @@ function skillVfx(sk, o) {
     case 'sinnae': { // 신내림 — 신이 내려온다
       sfx('pillar', { x: sx, y: sy - 8, size: 104, sq: 1.9, dur: 1.0, a: .95 });
       sfx('magic_circle', { x: sx, y: sy, size: 260, dur: 1.0, a: .6, spin: -1.4 });
+      sfx('ward_light', { x: sx, y: sy - 24, size: 160, dur: .9, a: .75 });
       sfx('shadow', { x: sx, y: sy - 40, size: 190, delay: .06, dur: .9, a: .7 });
       sfx('bolt', { x: sx, y: sy - 90, size: 150, delay: .1, dur: .5, a: .5 });
+      sfx('bolt_stream', { x: sx, y: sy - 60, size: 170, delay: .08, dur: .45, a: .8 });
       break;
     }
     case 'ssingim': { // 씻김무 — 씻어낸다
       sfx('light', { x: sx, y: sy - 20, size: r * 1.7, sq: .8, dur: 1.0 });
+      sfx('ward_light', { x: sx, y: sy - 20, size: r * 1.25, dur: .9, a: .7 });
+      sfx('sparkle', { x: sx, y: sy - 30, size: r * 1.1, delay: .1, dur: .7, a: .7 });
       sfx('heal', { x: sx, y: sy - 30, size: r * .8, delay: .1, dur: 1.0, a: .8 });
       sfx('leaves', { x: sx, y: sy - 16, size: r * 1.4, delay: .06, dur: 1.0, a: .7 });
       sfx('shockwave', { x: sx, y: sy, size: r * 1.5, delay: .05, dur: .8, a: .7 });
@@ -4340,12 +5060,15 @@ function skillVfx(sk, o) {
     case 'bu': { // 부적 폭 — 부적이 날아가 터진다
       sfx('fireball', { x: sx + Math.cos(aim) * 30, y: sy - 20 + Math.sin(aim) * 30, size: 50, rot: aim, vx: Math.cos(aim) * 250, vy: Math.sin(aim) * 250, dur: .28 });
       sfx('explosion', { x: tx, y: ty - 16, size: r * .95, delay: .2, dur: .5, a: .9 });
+      sfx('ward_fire', { x: tx, y: ty - 18, size: r * .9, delay: .22, dur: .6, a: .85 });
+      sfx('slash_cross_fire', { x: tx, y: ty - 20, size: r * .85, rot: aim, delay: .2, dur: .34, a: .9 });
       sfx('hit', { x: tx, y: ty - 16, size: r * .8, delay: .22, dur: .4 });
       sfx('smoke', { x: tx, y: ty - 8, size: r * .9, delay: .24, dur: .8, a: .5 });
       break;
     }
     case 'ohaeng': { // 오행진 — 다섯 기운이 도는 진
       sfx('magic_circle', { x: tx, y: ty, size: r * 2.2, dur: 1.2, a: .85, spin: 2.2, add: false });
+      sfx('ward_light', { x: tx, y: ty - 14, size: r * 1.5, delay: .05, dur: .8, a: .7 });
       const el = ['fireball', 'ice_shatter', 'leaves', 'bolt', 'light'];
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * 6.283 - 1.2;
@@ -4359,6 +5082,7 @@ function skillVfx(sk, o) {
     }
     case 'gyeol': { // 결계
       sfx('shield', { x: sx, y: sy - 30, size: 168, sq: 1.2, dur: 1.2 });
+      sfx('ward_light', { x: sx, y: sy - 26, size: 160, dur: 1.0, a: .8 });
       sfx('magic_circle', { x: sx, y: sy, size: 200, dur: 1.1, a: .6, spin: 1.6 });
       sfx('light', { x: sx, y: sy - 34, size: 150, sq: .9, delay: .1, dur: 1.0, a: .45 });
       break;
@@ -4367,6 +5091,7 @@ function skillVfx(sk, o) {
       sfx('storm', { x: tx, y: ty - 160, size: 230, dur: .6, a: .95, blend: 'multiply' });
       sfx('storm', { x: tx, y: ty - 160, size: 230, dur: .6, a: .3 });
       sfx('bolt_sky', { x: tx, y: ty - 30, size: 190, delay: .12, dur: .5 });
+      sfx('bolt_stream', { x: tx, y: ty - 20, size: 200, rot: aim, delay: .2, dur: .45, a: .9 });
       sfx('explosion', { x: tx, y: ty - 14, size: 110, delay: .3, dur: .4, a: .8 });
       sfx('hit', { x: tx, y: ty - 16, size: 82, delay: .3, dur: .35 });
       break;
@@ -4374,13 +5099,16 @@ function skillVfx(sk, o) {
     case 'talchum': { // 탈춤 분신
       sfx('shadow', { x: sx, y: sy - 20, size: 170, dur: .8, a: .9 });
       sfx('smoke', { x: sx, y: sy - 16, size: 130, delay: .04, dur: .6, a: .55 });
+      sfx('sparkle', { x: sx, y: sy - 30, size: 110, delay: .05, dur: .55, a: .7 });
       sfx('magic_circle', { x: sx, y: sy, size: 170, delay: .06, dur: .8, a: .5, spin: 2 });
       break;
     }
     case 'ssang': { // 쌍단검 연격
       sfx('slash_shadow', { x: tx, y: ty - 24, size: 118, rot: -.6, dur: .3 });
       sfx('slash', { x: tx, y: ty - 24, size: 108, rot: .75, delay: .09, dur: .3 });
+      sfx('slash_cross', { x: tx, y: ty - 24, size: 128, rot: .2, delay: .1, dur: .3, a: .9 });
       sfx('hit', { x: tx, y: ty - 22, size: 66, delay: .1, dur: .28 });
+      addTrail(tx, ty, p.dir, 86, '#ff9ad0', { dur: .26, arc: 2.2, w: 10 });
       break;
     }
     case 'pyodok': { // 표독
@@ -4393,7 +5121,9 @@ function skillVfx(sk, o) {
       sfx('shadow', { x: tx, y: ty - 18, size: r * 1.5, dur: .7, a: .95 });
       sfx('slash_shadow', { x: tx, y: ty - 26, size: r * 1.15, rot: -.35, delay: .08, dur: .38 });
       sfx('slash_shadow', { x: tx, y: ty - 22, size: r * .95, rot: 1.4, delay: .16, dur: .36, a: .8 });
+      sfx('slash_cross', { x: tx, y: ty - 24, size: r * 1.0, rot: .5, delay: .12, dur: .34, a: .9 });
       sfx('shockwave', { x: tx, y: ty, size: r * 1.7, delay: .1, dur: .5, a: .7 });
+      addTrail(sx, sy, p.dir, 110, '#b090ff', { dur: .3, arc: 2.5, w: 12 });
       break;
     }
     default: {
@@ -4438,6 +5168,7 @@ function closeCharacter() {
   ov.innerHTML = '';
   CHAR_SEL = null;
   if (MODAL_PAUSE > 0) { MODAL_PAUSE--; if (MODAL_PAUSE === 0 && G.on && G.player && G.player.hp > 0) G.paused = false; }
+  if (document.body.dataset.scr === 'village') renderVillage();
 }
 
 function renderCharacter() {
@@ -4494,9 +5225,10 @@ function attrBoxHTML() {
   }).join('');
   const spent = a.str + a.dex + a.vit + a.ene;
   return rows + '<div class="ptline"><span class="pts">남은 포인트 ' + pts + 'P · 배분 ' + spent + '</span>' +
+    '<button data-act="autostat" class="autostat ' + (S.autoStat ? 'on' : '') + '" aria-pressed="' + (!!S.autoStat) + '">자동 스탯 ' + (S.autoStat ? '켜짐' : '꺼짐') + '</button>' +
     '<button data-act="auto"' + (pts > 0 ? '' : ' disabled') + '>자동 배분</button>' +
     '<button data-act="reset"' + (spent > 0 ? '' : ' disabled') + '>초기화</button></div>' +
-    '<div class="emptyhint">레벨이 오르면 5포인트가 쌓인다. 마을에서 초기화는 무료다.</div>';
+    '<div class="emptyhint">레벨이 오르면 5포인트가 쌓인다. 자동 스탯을 켜면 레벨업 때 주능력치에 바로 배분된다. 마을에서 초기화는 무료다.</div>';
 }
 function derivedBoxHTML() {
   const d = derived();
@@ -4516,14 +5248,58 @@ function derivedBoxHTML() {
   ];
   return '<div class="dstats">' + rows.map(r => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') + '</div>';
 }
+/* v5: 종이 인형 부위를 누르면 같은 부위 가방 장비를 바로 비교·교체·판매 */
+function quickSwapHTML(key) {
+  const cur = equippedItem(key);
+  const isRing = key === 'ring1' || key === 'ring2';
+  const matchSlot = isRing ? 'ring' : key;
+  const items = bag().filter(it => it.slot === matchSlot);
+  const slotLabel = isRing ? (key === 'ring1' ? '반지 좌' : '반지 우') : ((SLOTS[key] || { n: key }).n);
+  const score = (it) => {
+    const s = itemStats(it);
+    return (s.atk || 0) * 2 + (s.def || 0) * 1.6 + (s.hp || 0) * .1 + (s.crit || 0) * 2 + (s.atkP || 0) * 1.4 + (s.str || 0) + (s.dex || 0) + (s.vit || 0) + (s.ene || 0);
+  };
+  let rows = '';
+  if (!items.length) {
+    rows = '<div class="emptyhint">가방에 ' + slotLabel + ' 장비가 없다. 같은 부위 아이템이 생기면 여기서 바로 바꿀 수 있다.</div>';
+  } else {
+    rows = items.map(it => {
+      const R = rarityOf(it);
+      const baseKey = it.base.atk ? 'atk' : 'def';
+      const bv = Math.round((it.base.atk || it.base.def || 0) * forgeMult(it));
+      const cv = cur ? Math.round((cur.base.atk || cur.base.def || 0) * forgeMult(cur)) : 0;
+      const bd = bv - cv;
+      const baseCmp = bd ? ' <em class="' + (bd > 0 ? '' : 'dn') + '">' + (bd > 0 ? '▲ +' : '▼ ') + Math.abs(bd) + '</em>' : '';
+      const curAff = (k) => cur ? (cur.affixes || []).filter(x => x.k === k).reduce((s, x) => s + x.v, 0) : 0;
+      const aff = (it.affixes || []).map(a => {
+        const A = AFFIX[a.k]; if (!A) return '';
+        const dv = a.v - curAff(a.k);
+        const pct = A.pct ? '%' : '';
+        const cmp = dv ? ' <em class="' + (dv > 0 ? '' : 'dn') + '">' + (dv > 0 ? '▲ +' : '▼ ') + Math.abs(dv) + pct + '</em>' : '';
+        return '<span class="qaff">' + A.n + ' ' + (A.pct ? a.v + '%' : '+' + a.v) + cmp + '</span>';
+      }).join('') || '<span class="qaff" style="color:#8a7857">추가 속성 없음</span>';
+      const net = cur ? score(it) - score(cur) : score(it);
+      const arrow = net > 0.001 ? '<span class="qnet up">▲</span>' : (net < -0.001 ? '<span class="qnet dn">▼</span>' : '<span class="qnet eq">＝</span>');
+      return '<div class="qrow ' + R.cls + '" data-quid="' + it.uid + '">' +
+        '<div class="th">' + equipIconHTML(it) + '</div>' +
+        '<div class="tx"><b style="color:' + R.color + '">' + esc(itemLabel(it)) + ' ' + arrow + '</b>' +
+        '<div class="qsub">' + R.k + ' · Lv.' + it.ilvl + ' · ' + (it.base.atk ? '공격 ' : '방어 ') + bv + baseCmp + '</div>' +
+        '<div class="qaffs">' + aff + '</div></div>' +
+        '<div class="qacts"><button class="pri" data-act="qequip" data-uid="' + it.uid + '" data-key="' + key + '">장착</button>' +
+        '<button class="danger" data-act="qsell" data-uid="' + it.uid + '">판매</button></div></div>';
+    }).join('');
+  }
+  return '<div class="qswap" data-key="' + key + '"><div class="qswap-h"><b>' + slotLabel + ' 빠른 교체</b><span>가방 ' + items.length + '개 · 1탭 장착/판매</span></div>' + rows + '</div>';
+}
 function charEquipHTML() {
-  const selTip = CHAR_SEL ? itemTipHTML(charSelItem(), CHAR_SEL.src === 'eq' ? 'eq' : 'bag') : '';
+  const selKey = CHAR_SEL && CHAR_SEL.src === 'eq' ? CHAR_SEL.key : null;
+  const selTip = selKey ? itemTipHTML(charSelItem(), 'eq') + quickSwapHTML(selKey) : '';
   return '<div class="d2col">' +
     '<div class="d2panel"><h4>장비 <span class="sub">' + CLASSES[S.cls].weapon + '</span></h4><div class="paper">' +
     pslotHTML('amulet') + pslotHTML('helm') + pslotHTML('ring1') +
     pslotHTML('weapon') + bodyCellHTML() + pslotHTML('ring2') +
     pslotHTML('offhand') + pslotHTML('belt') + pslotHTML('gloves') + pslotHTML('boots') +
-    '</div>' + (selTip || '<div class="emptyhint">부위를 눌러 해제·판매하거나, 가방에서 장비를 골라 장착한다.</div>') + '</div>' +
+    '</div>' + (selTip || '<div class="emptyhint">부위를 누르면 같은 부위 가방 장비를 바로 비교·교체·판매할 수 있다.</div>') + '</div>' +
     '</div>' +
     '<div class="d2col">' +
     '<div class="d2panel"><h4>능력치 <span class="sub">STR · DEX · VIT · ENE</span></h4>' + attrBoxHTML() + '</div>' +
@@ -4645,13 +5421,35 @@ function charSheetClick(e) {
   if (act === 'reset') { const n = resetStats(); refreshPlayerFromDerived(); renderCharacter(); toast('스탯 초기화 · ' + n + 'P 회수'); return; }
   if (act === 'slot') { CHAR_SEL = { src: 'eq', key: t.dataset.key }; renderCharacter(); return; }
   if (act === 'item') { CHAR_SEL = { src: 'bag', uid: t.dataset.uid }; renderCharacter(); return; }
+  if (act === 'autostat') {
+    const r = setAutoStat(!S.autoStat);
+    renderCharacter();
+    toast(r.on ? '자동 스탯 켜짐' + (r.allocated ? ' — ' + r.allocated + 'P 배분' : '') : '자동 스탯 꺼짐');
+    return;
+  }
+  if (act === 'qequip') {
+    const key = t.dataset.key;
+    if (equipTo(t.dataset.uid, key)) {
+      CHAR_SEL = { src: 'eq', key: key }; refreshPlayerFromDerived(); renderCharacter(); toast('장착했다');
+    } else toast('장착할 수 없다');
+    return;
+  }
+  if (act === 'qsell') {
+    const v = sellItem(t.dataset.uid);
+    if (v != null) { refreshPlayerFromDerived(); renderCharacter(); toast('판매 — 엽전 +' + won(v)); }
+    return;
+  }
   if (act === 'equip') {
     if (equipTo(t.dataset.uid, t.dataset.key || null)) {
       CHAR_SEL = null; refreshPlayerFromDerived(); renderCharacter(); toast('장착했다');
     } else toast('장착할 수 없다');
     return;
   }
-  if (act === 'unequip') { if (unequip(t.dataset.key)) { CHAR_SEL = null; refreshPlayerFromDerived(); renderCharacter(); } return; }
+  if (act === 'unequip') {
+    const key = t.dataset.key;
+    if (unequip(key)) { refreshPlayerFromDerived(); CHAR_SEL = { src: 'eq', key: key }; renderCharacter(); toast('해제했다'); }
+    return;
+  }
   if (act === 'sell') {
     const v = sellItem(t.dataset.uid);
     if (v != null) { CHAR_SEL = null; refreshPlayerFromDerived(); renderCharacter(); toast('판매 — 엽전 +' + won(v)); }
@@ -4698,7 +5496,11 @@ function collectLoot(l) {
   l.taken = true;
   bagAdd(l.item);
   const R = rarityOf(l.item);
-  floatText(l.x, l.y - 26, l.item.name, R.color);
+  floatText(l.x, l.y - 26, l.item.name, R.color, { size: l.item.rar >= 2 ? 14 : 12 });
+  // 줍기 피드백 — 반짝임·빛무리·티끌
+  sfx('sparkle', { x: l.x, y: l.y - 16, size: 68, dur: .45, a: .85 });
+  sfx('light', { x: l.x, y: l.y - 14, size: 54, dur: .35, a: .55 });
+  stepPuff(l.x, l.y, 0.8, 3);
   if (l.item.rar >= 2) showFieldMsg(R.k + ' 장비 — ' + itemLabel(l.item));
   saveGame();
   return true;
@@ -4716,6 +5518,8 @@ function updateLoot(dt) {
         const k = l.fly;
         l.px = l.x + (p.x - l.x) * easeOut(k);
         l.py = l.y + (p.y - 20 - l.y) * easeOut(k);
+        // 빨려오는 궤적에 작은 반짝임
+        if (Math.random() < .3 && G.parts && G.parts.length < 190) puff(l.px + rnd(-4, 4), l.py + rnd(-4, 4), { vx: 0, vy: 0, life: .22, r: rnd(1, 2), color: rarityOf(l.item).color, g: 0 });
         if (k >= 1) collectLoot(l);
       } else { l.px = l.x; l.py = l.y; }
     } else {
