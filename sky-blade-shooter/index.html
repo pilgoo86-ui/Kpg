@@ -621,20 +621,6 @@ canvas{display:block}
   color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line-soft);
 }
 .mini button.on{color:#231704;background:var(--gold);border-color:#ffeec0}
-/* 자동 차지 토글 — 손가락으로 누르기 쉬운 44px 이상 터치 영역 */
-.ac-chip{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  width:100%;min-width:100px;min-height:44px;padding:5px 6px;border-radius:12px;
-  font-family:var(--f-pixel);font-size:8.5px;letter-spacing:.05em;line-height:1.2;
-  color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line-soft);
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  transition:background .12s,border-color .12s,box-shadow .12s;
-}
-.ac-chip b{font-family:var(--f-pixel);font-size:10px;letter-spacing:.1em;color:#c9bfd8}
-.ac-chip[aria-pressed="true"]{color:#052017;background:linear-gradient(180deg,#c9ffef,#4fd6b0);border-color:#e3fff7;box-shadow:0 0 14px -4px rgba(79,214,176,.9)}
-.ac-chip[aria-pressed="true"] b{color:#04241a}
-.ac-chip:active{transform:scale(.97)}
-
 /* ───────────────────────── overlays ───────────────────────── */
 .overlay{
   position:absolute;inset:0;z-index:20;display:none;
@@ -1242,7 +1228,6 @@ canvas{display:block}
         <div class="arc-chips">
           <button class="arc-chip" id="tg-musin" type="button" aria-pressed="false">⚡ 무신 모드</button>
           <button class="arc-chip" id="tg-auto" type="button" aria-pressed="false">🌀 스마트 오토</button>
-          <button class="arc-chip" id="tg-autocharge" type="button" aria-pressed="true">🔋 자동 차지</button>
           <button class="arc-chip" id="tg-sfx" type="button" aria-pressed="false">🔊 효과음</button>
           <div class="arc-chip seg" id="speed-seg"><span>⏱ 배속</span><button data-s="1" class="on" type="button">1x</button><button data-s="2" type="button">2x</button></div>
         </div>
@@ -1252,7 +1237,7 @@ canvas{display:block}
         <span>도달 <b id="rec-stage">—</b></span>
         <span>보스 러시 <b id="rush-best">—</b></span>
         <span>업적 <b id="rec-ach">0/18</b></span>
-        <span class="arc-keys">조작 · 드래그 이동 / 자동 연사 · 차지 짧게 탭: 모아쏘기 / 꾹: 떼면 발사 · 필살 버튼 비오의</span>
+        <span class="arc-keys">조작 · 드래그 이동+충전 / 떼면 차지샷 · 자동 연사 · 필살 버튼 비오의</span>
       </div>
     </footer>
   </section>
@@ -1343,10 +1328,8 @@ canvas{display:block}
             <span>차지<small id="charge-sub">CHARGE</small></span>
           </button>
           <div class="pad-mid">
-            <button class="ac-chip" id="btn-autocharge" type="button" aria-pressed="true">
-              <span>자동 차지</span><b id="btn-autocharge-state">ON</b>
-            </button>
-            <div class="tip">탭: 모아쏘기<br>꾹: 떼면 발사</div>
+            <div class="tip">드래그: 이동·충전<br>떼면 차지샷</div>
+            <div class="mini"><span class="chip" id="deck-stage">비천</span></div>
           </div>
           <button class="pad bomb" id="btn-bomb" aria-label="필살기">
             <span>필살<small id="bomb-count">x2</small></span>
@@ -1376,11 +1359,6 @@ canvas{display:block}
         <button class="tog" id="tg-auto2" aria-pressed="false">
           <span class="ti">🌀</span>
           <span class="tx"><b>스마트 오토</b><small>탄막 회피 · 자동 필살기</small></span>
-          <span class="sw"></span>
-        </button>
-        <button class="tog" id="tg-autocharge2" aria-pressed="true">
-          <span class="ti">🔋</span>
-          <span class="tx"><b>자동 차지</b><small>비행만 해도 모아서 자동 발사</small></span>
           <span class="sw"></span>
         </button>
         <div class="tog" style="cursor:default">
@@ -1594,7 +1572,7 @@ function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch 
 
 const Store = {
   best: load(K.best, { score: 0, stage: 0, combo: 0 }),
-  settings: load(K.settings, { musin: false, auto: false, autoCharge: true, speed: 1, sfx: true, bgm: true, diff: 'normal', startStage: 0, storyAuto: false }),
+  settings: load(K.settings, { musin: false, auto: false, speed: 1, sfx: true, bgm: true, diff: 'normal', startStage: 0, storyAuto: false }),
   ach: load(K.ach, {}),
   codex: load(K.codex, {}),
   hero: load(K.hero, 'yeonhwa'),
@@ -2967,17 +2945,41 @@ const G = {
 function charDef() { return CHARS[G.charIdx]; }
 
 /* ── 차지 조작 파라미터 ─────────────────────────────────────
-   수동(꾹/짧은 탭): 0.75초에 풀충전. 자동 차지: 비행만 해도 약 0.95초마다 한 발. */
-const CHARGE_TIME_MANUAL = 0.75;
-const CHARGE_RATE_MANUAL = 1 / CHARGE_TIME_MANUAL;
-const CHARGE_TIME_AUTO = 0.95;
-const CHARGE_RATE_AUTO = 1 / CHARGE_TIME_AUTO;
-const CHARGE_TAP_MS = 260;          // 이보다 짧게 눌렀다 떼면 '짧은 탭'으로 자동 완충 발사
-function chargeAuto() { return Store.settings.autoCharge !== false; }
+   한 손 드래그(또는 차지 버튼·Shift 꾹 누르기)로 0.75초에 완충.
+   손을 떼는 순간 완충(100%) 또는 40% 이상이면 차지샷 발사,
+   그보다 짧게 스친 드래그·탭은 오발 없이 취소한다. */
+const CHARGE_TIME = 0.75;
+const CHARGE_RATE = 1 / CHARGE_TIME;
+const CHARGE_FIRE_MIN = 0.4;        // 이 미만(짧은 터치·탭)은 오발 없이 취소
+const CHARGE_DECAY = 1.6;           // 손을 뗀 잔량이 사라지는 속도(1/초)
+/* 충전 유지 입력원: 캔버스 드래그 · 차지 버튼 · Shift 키 (동시에 눌러도 각각 관리) */
+function holdOn(P, src) { if (!P) return; if (!P.chargeHolds) P.chargeHolds = { drag: false, pad: false, key: false }; P.chargeHolds[src] = true; P.charging = true; }
+function holdOff(P, src) {
+  if (!P) return;
+  P.chargeHolds[src] = false;
+  if (!P.chargeHolds.drag && !P.chargeHolds.pad && !P.chargeHolds.key) P.charging = false;
+}
+function clearChargeHold(P) {
+  P = P || G.p;
+  if (P) {
+    P.chargeHolds.drag = P.chargeHolds.pad = P.chargeHolds.key = false;
+    P.charging = false; P.drag = null;
+  }
+  G.charge = 0; G.charged = false;
+}
+/* 충전 게이지를 0으로 되돌리고 차지샷 발사 (들고 있는 입력이 남아 있으면 계속 충전) */
 function fireChargedNow() {
   if (!G.p) return;
-  G.p.charging = false; G.p.tapCharge = false; G.p.releaseQueued = false; G.charge = 0;
+  G.charge = 0; G.charged = false;
   fireCharge();
+  paintHUDLight();
+}
+/* 누르던 손·키를 뗄 때: 완충 또는 40%+ 면 발사, 아니면 조용히 취소 */
+function releaseCharge() {
+  if (!G.p) return;
+  if (G.st !== 'play') { G.charge = 0; G.charged = false; return; }
+  if (G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN) { fireChargedNow(); return; }
+  G.charge = 0; G.charged = false;
   paintHUDLight();
 }
 
@@ -3162,7 +3164,7 @@ function newPlayer() {
     lives: 3, bombs: 2, power: 1, invuln: 2,
     fireT: 0, subT: 0, alive: true, frame: 0, animT: 0,
     target: null, drag: null,
-    charging: false, tapCharge: false, releaseQueued: false,
+    charging: false, chargeHolds: { drag: false, pad: false, key: false },
   };
 }
 
@@ -4018,7 +4020,7 @@ function drawChargeFx(P, ch) {
   if (!md) return;
   const cp = G.chargeP;
   const hold = !!P.charging;
-  const ca = hold ? 1 : 0.55;   // 자동 충전 중에는 은은하게
+  const ca = hold ? 1 : 0.55;   // 충전 잔량이 남아 있을 때는 은은하게
   setComp('lighter'); setSmooth(true);
   // ① 기 수렴 입자 (바깥 → 몸 중심으로 가속)
   if (cp.length) {
@@ -4050,17 +4052,29 @@ function drawChargeFx(P, ch) {
   }
   // ⑤ 캐릭터 주변 충전 진행 링 — 버튼 밖에서도 차오르는 정도를 한눈에
   xfReset(); setComp('source-over'); setSmooth(true);
+  const fullC = c >= 0.999;
+  const gp = 0.5 + 0.5 * Math.sin(t * 9);
   const rr = 46 + c * 6;
   ctx.lineCap = 'round';
-  ctx.lineWidth = 5.5;
+  ctx.lineWidth = fullC ? 6.5 : 5.5;
   ctx.beginPath(); ctx.arc(P.x, P.y, rr, -Math.PI / 2, Math.PI * 1.5);
   ctx.strokeStyle = 'rgba(5,4,10,.6)'; ctx.stroke();
   if (c > 0.01) {
     ctx.beginPath(); ctx.arc(P.x, P.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, c));
-    ctx.strokeStyle = c >= 0.999 ? '#fff3c4' : ch.color;
-    setAlpha(c >= 0.999 ? 1 : 0.92);
+    ctx.strokeStyle = fullC ? '#ffe58a' : ch.color;
+    setAlpha(fullC ? 1 : 0.92);
     ctx.stroke();
     setAlpha(1);
+  }
+  if (fullC) {
+    // 완충(READY!) — 캐릭터 주변 금색 링 펄스 + 금빛 오라
+    ctx.beginPath(); ctx.arc(P.x, P.y, rr + 6 + gp * 4, 0, TAU);
+    ctx.strokeStyle = 'rgba(255,229,138,' + (0.5 + 0.45 * gp).toFixed(3) + ')';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    setComp('lighter');
+    drawGlow('#ffe58a', P.x, P.y, 60 + gp * 12, 0.32 + 0.2 * gp);
+    setComp('source-over');
   }
   ctx.lineCap = 'butt';
   xfReset(); setComp('source-over'); setSmooth(false); setAlpha(1);
@@ -4172,6 +4186,7 @@ function hitPlayer() {
 
 function gameOver() {
   G.st = 'over';
+  clearChargeHold();
   BGM.stop();
   unlockAch('first', true);
   setTimeout(() => showResult(false), 700);
@@ -4567,25 +4582,17 @@ function update(dt) {
     }
     for (let i = 0; i < G.orbit.length; i++) G.orbit[i].a += dt * 3.4;
 
-    // charge meter — 꾹 누르기 / 짧은 탭(자동 완충) / 자동 차지
+    // charge meter — 한 손 드래그·차지 버튼·Shift 꾹 누르기로 0.75초 충전 (자동 발사 없음)
     const ch = charDef();
-    const held = P.charging || P.tapCharge;
-    const auto = chargeAuto();
+    const held = !!P.charging;
     if (held) {
-      G.charge = Math.min(1, G.charge + dt * CHARGE_RATE_MANUAL);
-    } else if (auto) {
-      G.charge = Math.min(1, G.charge + dt * CHARGE_RATE_AUTO);
+      if (G.charge < 1) G.charge = Math.min(1, G.charge + dt * CHARGE_RATE);
     } else if (G.charge > 0) {
-      G.charge = Math.max(0, G.charge - dt * 1.6); /* 수동 모드에서 멈춘 잔량은 빠르게 사라진다 */
+      G.charge = Math.max(0, G.charge - dt * CHARGE_DECAY);
     }
     if (G.charge >= 0.999) {
-      if (!G.charged) { G.charged = true; if (P.charging && !auto) Snd.chargeReady(); }
+      if (!G.charged) { G.charged = true; if (held) Snd.chargeReady(); }   /* 완충: 금색 링 + 효과음 */
     } else if (G.charged) G.charged = false;
-    if (G.charge >= 1 && (auto || P.tapCharge || P.releaseQueued)) {
-      G.charge = 0; P.releaseQueued = false;
-      P.charging = false; P.tapCharge = false;
-      fireCharge();
-    }
 
     // power up from musin
     if (Store.settings.musin && P.power < 3) P.power = 3;
@@ -4983,7 +4990,10 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') Keys.down = true;
   if (e.key === 'Escape' && G.st === 'play') togglePause();
   if (e.key === ' ' && G.st === 'play') { e.preventDefault(); useBomb(); }
-  if (e.key === 'Shift' && G.st === 'play' && G.p) { G.p.charging = true; G.p.tapCharge = false; }
+  if (e.key === 'Shift' && G.st === 'play' && G.p && !e.repeat) {
+    if (G.charge >= 0.999) fireChargedNow();   /* 완충 상태에서 탭하면 즉시 발사 */
+    holdOn(G.p, 'key');
+  }
 });
 addEventListener('keyup', e => {
   const kt = e.target && e.target.tagName;
@@ -4992,10 +5002,9 @@ addEventListener('keyup', e => {
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') Keys.right = false;
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') Keys.up = false;
   if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') Keys.down = false;
-  if (e.key === 'Shift' && G.st === 'play' && G.p && G.p.charging) {
-    G.p.charging = false;
-    if (G.charge >= 0.999 || G.charge > 0.2) fireChargedNow();
-    else if (!chargeAuto()) G.charge = 0; /* 짧게 스쳤으면 취소(자동 차지 중이면 잔량 유지) */
+  if (e.key === 'Shift' && G.p && (G.p.chargeHolds.key || G.p.charging)) {
+    holdOff(G.p, 'key');
+    if (!G.p.charging) releaseCharge();   /* 완충 또는 40%+ 면 발사, 짧게 스치면 취소 */
   }
 });
 </script>
@@ -5367,11 +5376,9 @@ function paintToggles() {
   const s = Store.settings;
   setTog('#tg-musin', s.musin);
   setTog('#tg-auto', s.auto);
-  setTog('#tg-autocharge', s.autoCharge !== false);
   setTog('#tg-sfx', s.sfx);
   setTog('#tg-musin2', s.musin);
   setTog('#tg-auto2', s.auto);
-  setTog('#tg-autocharge2', s.autoCharge !== false);
   $$('#speed-seg button').forEach(b => b.classList.toggle('on', +b.dataset.s === s.speed));
   $$('#speed-seg2 button').forEach(b => b.classList.toggle('on', +b.dataset.s === s.speed));
 }
@@ -5403,17 +5410,16 @@ function hudInit() {
   if (HUD.init) return;
   HUD.score = $('#hud-score'); HUD.combo = $('#hud-combo'); HUD.lives = $('#hud-lives'); HUD.bombs = $('#hud-bombs');
   HUD.power = $('#power-pips'); HUD.pad = $('#btn-charge'); HUD.padSub = $('#charge-sub'); HUD.bomb = $('#btn-bomb'); HUD.bombCount = $('#bomb-count');
-  HUD.autoChargeBtn = $('#btn-autocharge'); HUD.autoChargeState = $('#btn-autocharge-state');
   HUD.chipMusin = $('#chip-musin'); HUD.chipAuto = $('#chip-auto'); HUD.speed = $('#btn-speed'); HUD.bossbar = $('#bossbar');
   HUD.bossname = $('#bossname'); HUD.bossphase = $('#bossphase'); HUD.bossfill = HUD.bossbar ? HUD.bossbar.querySelector('.fill') : null;
-  HUD.pct = -1; HUD.full = null; HUD.cst = ''; HUD.acOn = null; HUD.waiting = null; HUD.canBomb = null; HUD.bombTxt = ''; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
+  HUD.pct = -1; HUD.full = null; HUD.cst = ''; HUD.waiting = null; HUD.canBomb = null; HUD.bombTxt = ''; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
   HUD.bossOn = null; HUD.bossIdx = -1; HUD.bossPhase = -1; HUD.bossF = -1; HUD.bossP2 = null;
   HUD.init = true;
 }
 function paintHUD() {
   if (!G.p) return;
   lastScore = -1; lastCombo = -1; lastLives = -1; lastBombs = -1; lastPower = -1;
-  HUD.pct = -1; HUD.full = null; HUD.cst = ''; HUD.acOn = null; HUD.waiting = null; HUD.canBomb = null; HUD.bombTxt = ''; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
+  HUD.pct = -1; HUD.full = null; HUD.cst = ''; HUD.waiting = null; HUD.canBomb = null; HUD.bombTxt = ''; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
   HUD.bossP2 = null; HUD.bossF = -1;
   paintHUDLight();
 }
@@ -5452,16 +5458,9 @@ function paintHUDLight() {
   // 차지 버튼 안내 문구: 퍼센트 → READY
   const cst = full ? 'READY!' : (G.charge > 0.01 ? Math.round(G.charge * 100) + '%' : 'CHARGE');
   if (cst !== HUD.cst) { HUD.cst = cst; if (HUD.padSub) HUD.padSub.textContent = cst; }
-  // 수동 모드에서 풀충전된 채 손가락을 떼기를 기다리는 상태
-  const waiting = full && !chargeAuto() && !!(G.p.charging || G.p.tapCharge);
+  // 완충 상태에서 손가락·키를 떼기를 기다리는 중 (드래그·차지 버튼·Shift 공통)
+  const waiting = full && !!G.p.charging;
   if (waiting !== HUD.waiting) { HUD.waiting = waiting; HUD.pad.classList.toggle('waiting', waiting); }
-  // 자동 차지 토글 상태
-  const acOn = chargeAuto();
-  if (acOn !== HUD.acOn) {
-    HUD.acOn = acOn;
-    if (HUD.autoChargeBtn) HUD.autoChargeBtn.setAttribute('aria-pressed', acOn ? 'true' : 'false');
-    if (HUD.autoChargeState) HUD.autoChargeState.textContent = acOn ? 'ON' : 'OFF';
-  }
   // bomb button state
   const canBomb = Store.settings.musin || G.p.bombs > 0;
   if (canBomb !== HUD.canBomb) { HUD.canBomb = canBomb; HUD.bomb.classList.toggle('off', !canBomb); }
@@ -5855,6 +5854,7 @@ function renderRank() {
 function toLobby() {
   storyAbort();
   G.st = 'lobby';
+  clearChargeHold();
   BGM.stop();
   $('#overlay-result').classList.remove('on');
   $('#overlay-pause').classList.remove('on');
@@ -5867,12 +5867,16 @@ function toLobby() {
 function togglePause() {
   if (G.st === 'play') {
     G.st = 'pause';
+    clearChargeHold();
+    dragId = null;
     BGM.pause();
     $('#overlay-pause').classList.add('on');
     paintToggles();
+    if (G.p) paintHUDLight();
   } else if (G.st === 'pause') {
     G.st = 'play';
     $('#overlay-pause').classList.remove('on');
+    if (G.p) paintHUDLight();
     Snd.unlock(); BGM.resume();
   }
 }
@@ -5988,6 +5992,7 @@ cv.addEventListener('pointerdown', e => {
   dragId = e.pointerId; cv.setPointerCapture(e.pointerId);
   const p = cvPos(e); lastX = p.x; lastY = p.y;
   G.p.drag = { dx: 0, dy: 0 };
+  holdOn(G.p, 'drag');   // 한 손 드래그: 비행·자동 연사와 함께 차지 게이지가 충전된다
 });
 cv.addEventListener('pointermove', e => {
   if (dragId !== e.pointerId || G.st !== 'play' || !G.p) return;
@@ -5998,10 +6003,23 @@ cv.addEventListener('pointermove', e => {
   lastX = p.x; lastY = p.y;
 });
 function endDrag(e) {
-  if (dragId === e.pointerId) { dragId = null; if (G.p) G.p.drag = null; }
+  if (dragId !== e.pointerId) return;
+  dragId = null;
+  if (!G.p) return;
+  G.p.drag = null;
+  holdOff(G.p, 'drag');
+  if (!G.p.charging) releaseCharge();   // 완충(READY!) 또는 40%+ 에서 떼면 즉시 차지샷 발사
+}
+function cancelDrag(e) {
+  if (dragId !== e.pointerId) return;
+  dragId = null;
+  if (!G.p) return;
+  G.p.drag = null;
+  holdOff(G.p, 'drag');
+  if (!G.p.charging) { G.charge = 0; G.charged = false; paintHUDLight(); }   // 시스템 취소는 오발 없이 취소
 }
 cv.addEventListener('pointerup', endDrag);
-cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointercancel', cancelDrag);
 
 /* ── main loop ──────────────────────────────────────────── */
 let lastT = 0, acc = 0;
@@ -6105,8 +6123,6 @@ function wire() {
   tog('#tg-musin2', 'musin', () => { if (G.p && Store.settings.musin) { G.p.power = 3; paintHUD(); } });
   tog('#tg-auto2', 'auto');
   tog('#tg-auto', 'auto');
-  tog('#tg-autocharge', 'autoCharge');
-  tog('#tg-autocharge2', 'autoCharge');
   tog('#tg-sfx', 'sfx');
   $$('#speed-seg button, #speed-seg2 button').forEach(b => {
     b.addEventListener('click', () => {
@@ -6130,45 +6146,33 @@ function wire() {
     paintHUDLight(); Snd.ui();
   });
 
-  // charge pad — 꾹 누르고 떼면 발사 / 짧은 탭은 풀충전까지 모았다가 즉시 발사
+  // charge pad (보조 수단) — ① 완충 상태에서 탭하면 손 떼지 않고 즉시 발사
+  //                              ② 누르고 있다가 떼어도 발사(40% 미만 짧은 터치는 취소)
   const pc = $('#btn-charge');
-  let chargeDownT = 0;
   pc.addEventListener('pointerdown', e => {
     e.preventDefault(); Snd.unlock();
     if (G.st !== 'play' || !G.p) return;
-    chargeDownT = performance.now();
-    G.p.charging = true; G.p.tapCharge = false;
+    if (G.charge >= 0.999) fireChargedNow();   // 완충 상태에서 누르는 즉시 발사
+    holdOn(G.p, 'pad');                        // 계속 누르면 새 충전이 시작된다
     pc.classList.add('hold');
     try { pc.setPointerCapture(e.pointerId); } catch (_) { }
   });
   const relCharge = e => {
     if (!G.p) return;
     pc.classList.remove('hold');
-    if (!G.p.charging) return;
-    G.p.charging = false;
-    const held = performance.now() - chargeDownT;
-    if (held < CHARGE_TAP_MS) {
-      // 짧은 탭: 이미 풀충전이면 즉시 발사, 아니면 풀충전까지 자동으로 모아 발사(탭차지)
-      if (G.charge >= 0.999) fireChargedNow();
-      else G.p.tapCharge = true;
-      return;
-    }
-    // 꾹 누르기: 떼는 순간 발사(20% 미만이면 취소)
-    if (G.charge >= 0.999 || G.charge > 0.2) fireChargedNow();
-    else { G.charge = 0; paintHUDLight(); }
+    if (!G.p.chargeHolds.pad && !G.p.charging) return;
+    holdOff(G.p, 'pad');
+    if (!G.p.charging) releaseCharge();        // 완충 또는 40%+ 면 발사, 짧은 터치는 취소
+  };
+  const cancelCharge = e => {
+    if (!G.p) return;
+    pc.classList.remove('hold');
+    if (!G.p.chargeHolds.pad) return;
+    holdOff(G.p, 'pad');
+    if (!G.p.charging) { G.charge = 0; G.charged = false; paintHUDLight(); }
   };
   pc.addEventListener('pointerup', relCharge);
-  pc.addEventListener('pointercancel', relCharge);
-
-  // 자동 차지 토글 (인게임)
-  const acBtn = $('#btn-autocharge');
-  if (acBtn) acBtn.addEventListener('click', e => {
-    e.preventDefault(); Snd.unlock();
-    Store.settings.autoCharge = !chargeAuto();
-    save(K.settings, Store.settings);
-    Snd.ui();
-    paintToggles(); paintHUDLight();
-  });
+  pc.addEventListener('pointercancel', cancelCharge);
 
   $('#btn-bomb').addEventListener('pointerdown', e => {
     e.preventDefault(); Snd.unlock();
@@ -6240,8 +6244,8 @@ window.SKY = {
   killBoss() { if (G.boss) { G.boss.entering = 0; damageBoss(G.boss, 999999); } },
   hitBoss(raw, cls) { return G.boss ? damageBoss(G.boss, raw, cls) : 0; },
   power(n) { if (G.p) { G.p.power = n; paintHUD(); } },
-  chargeNow() { G.charge = 1; },
-  chargeInfo() { return { autoCharge: chargeAuto(), charging: !!(G.p && G.p.charging), tapCharge: !!(G.p && G.p.tapCharge), charge: G.charge, shots: G.stats.charges }; },
+  chargeNow() { G.charge = 1; G.charged = true; },
+  chargeInfo() { return { charging: !!(G.p && G.p.charging), holds: G.p && G.p.chargeHolds ? { drag: !!G.p.chargeHolds.drag, pad: !!G.p.chargeHolds.pad, key: !!G.p.chargeHolds.key } : null, charge: +G.charge.toFixed(4), full: G.charge >= 0.999, canRelease: G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN, shots: G.stats.charges }; },
   bomb() { useBomb(); },
   addScore(n) { G.score += n; },
   spawn(k, opts) { spawnFoe(k, (opts && opts.x) || VW + 30, (opts && opts.y) || 200, opts || {}); },
