@@ -140,3 +140,59 @@
 - 구성: 5열 × 2행, 칸당 420×560, 전체 2100×1120 PNG 1장 (파일 수 한도 유지용 아틀라스)
 - 캐릭터 선택창 카드에서 `background-position`으로 해당 칸만 잘라 표시합니다.
 - 우측 상단 미니 미리보기는 기존 인게임 비트맵 스프라이트(`sprites/hero_XX_a.png`)를 그대로 사용합니다.
+
+---
+
+# v7 추가분 (전체 최적화 · 프리미엄 CC0 이펙트 아틀라스 · 2026-12-19)
+
+## 6. 프리미엄 이펙트 아틀라스 — open-RPGFXS **CC0 1.0** (L99 시트) + Zuujis **CC0 1.0**
+기존 `fx/*.png` 26장(소형 L01 시트)을 삭제하고, **고강도(L99, 384×384 프레임) 시트**에서 활성
+프레임만 추려 2장의 WebP 아틀라스로 다시 패킹했습니다. 파일 수 26 → 2, 요청 26 → 2.
+
+- `fx/fx_atlas_a.webp` (2048×1920) · `fx/fx_atlas_b.webp` (2048×1772) — RGBA WebP(q85)
+- https://github.com/vetyj2/open-RPGFXS (CC0 1.0) — 사용 원본 `spritesheets/`:
+
+| 아틀라스 시트 | 원본 코드 | 이름 |
+| --- | --- | --- |
+| `magic_yeonhwa` … `magic_cheonseong` (10색) | ORFX-09-002-05 | 마법진 (10인 캐릭터 컬러로 휘도 재매핑) |
+| `purify_gold` / `purify_pink` / `purify_star` | ORFX-09-003-05 | 빛 · 정화 파동 |
+| `shield_gold` | ORFX-07-003-05 | 보호 · 다중 실드 파동 |
+| `shadow_in` / `spirit_pink` | ORFX-09-001-05 | 그림자 · 안쪽 수렴 |
+| `shockwave` | ORFX-09-004-05 | 충격파 |
+| `slash_sharp` | ORFX-03-004-05 | 기본 날카로운 겹호 |
+| `slash_cluster` | ORFX-03-005-05 | 앞섬·지연 군집 |
+| `wind_spiral` | ORFX-06-001-05 | 바람 · 수렴 나선 |
+| `slash_shadow` | ORFX-03-003-05 | 검격 · 그림자·어둠 |
+| `slash_fire` | ORFX-03-002-05 | 검격 · 불 |
+| `fireball` / `ignite` / `explosion` | ORFX-04-001-05 / 04-008-05 / 04-004-05 | 파이어볼 / 이그나이트 / 폭발 |
+| `ice_shatter` / `ice_slash` | ORFX-04-005-05 / 03-011-05 | 얼음 파쇄 / 얼음 · 얕은 곡선 베기 |
+| `bolt_short` / `bolt_arc` / `sky_thunder` / `plasma_beam` | ORFX-04-007-05 / 04-009-05 / 04-013-05 / 04-012-05 | 번개·낙뢰·플라즈마 (금빛 뇌전 팔레트) |
+| `beam_cyan` / `beam_fire` / `beam_poison` / `beam_star` | ORFX-09-005-05 | 마력 · 연속 에너지 기둥 (4색) |
+| `blunt_smash` / `blunt_hit` | ORFX-02-002-05 / 02-001-05 | 방향성 강타 / 둔격 |
+| `poison_gas` / `poison_bloom` / `mist_plume` | ORFX-09-006-05 / 08-001-00 / 06-004-05 | 독가스 / 독가스 원형 / 안개(독 녹색) |
+| `thin_slash` | ORFX-03-001-05 | 얇은 곡선 검격 |
+
+- https://github.com/zuujis-cc0/free-game-assets-effects (CC0 1.0) — 픽셀 시트 5종:
+
+| 아틀라스 시트 | 원본 |
+| --- | --- |
+| `moon_seal`, `star_burst`, `fairy_sparkles`, `hex_shield` | `magic/moon_seal`, `magic/star_burst`, `magic/fairy_sparkles`, `magic/hex_shield` |
+| `hit_sparks` | `impacts/hit_sparks` |
+
+### 가공 내용
+- 원본 L99 시트(2688×2688 안팎)에서 알파 커버리지를 측정해 빈 선행·후행 프레임을 제거하고,
+  10~16프레임으로 균등 샘플링 → 프레임을 96~160px로 다운스케일(LANCZOS, 프리멀티플라이드) →
+  아틀라스 2장(1, 2)에 패킹 → WebP q85로 인코딩했습니다.
+- 캐릭터 구분이 필요한 시트(마법진 10색, 정화 파동 3색, 뇌전 금빛, 빔 4색, 독안개, 실드 등)는
+  휘도 램프(어두운 톤 → 캐릭터 색 → 흰색)로 재매핑했습니다.
+- 두 팩 모두 CC0(퍼블릭 도메인)이라 상업적 이용·수정·재배포에 제약이 없고 출처 표기는 의무가
+  아니지만, 제작자에게 감사의 뜻으로 여기에 남깁니다.
+
+## 7. 이미지 자산 WebP 재인코딩 (화질 유지 · 용량 절감)
+- `sprites/portraits_atlas.webp` — v6 초상화 아틀라스와 같은 그림(2100×1120)을 WebP q90으로 재인코딩
+  (4,580,604 → 741,608 바이트, PSNR 37.4dB). `sprites/portraits_atlas.png`는 삭제.
+- `sprites/bg_sky.webp`, `sprites/bg_far.webp`, `sprites/bg_near.webp`, `sprites/boss_*.webp`,
+  `sprites/hero_*.webp`, `sprites/foe_*.webp` — 픽셀 아트 원본을 **무손실 WebP(lossless)** 로 재인코딩
+  (보이는 픽셀·알파 완전 동일). 대응 `*.png`는 삭제.
+- 결과: 업로드 대상 파일 80개 → **57개**(index.html 1 + bgm 10 + sprites 44 + fx 2), 초기 로딩 자산
+  11.03MB → **5.27MB** (-52%).
