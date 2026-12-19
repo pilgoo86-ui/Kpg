@@ -1292,7 +1292,7 @@ canvas{display:block}
         <span>도달 <b id="rec-stage">—</b></span>
         <span>보스 러시 <b id="rush-best">—</b></span>
         <span>업적 <b id="rec-ach">0/18</b></span>
-        <span class="arc-keys">조작 · 드래그 이동+충전 / 떼면 차지샷 · 자동 연사 · 필살 버튼 비오의(최대 5)</span>
+        <span class="arc-keys">조작 · 드래그 중 이동+연사+충전 / 떼면 차지샷 · 필살 버튼 비오의(최대 5)</span>
       </div>
     </footer>
   </section>
@@ -1379,7 +1379,7 @@ canvas{display:block}
         </div>
         <div class="padrow">
           <div class="pad-mid">
-            <div class="tip">드래그: 이동·충전<br>떼면 차지샷</div>
+            <div class="tip">드래그: 이동·연사·충전<br>떼면 차지샷</div>
             <div class="mini"><span class="chip" id="deck-stage">비천</span></div>
           </div>
           <button class="pad bomb" id="btn-bomb" aria-label="필살기 비오의">
@@ -1788,6 +1788,7 @@ const NEED = [];
 for (let i = 1; i <= 10; i++) { NEED.push(`hero_${String(i).padStart(2, '0')}_a`, `hero_${String(i).padStart(2, '0')}_b`); }
 NEED.push('foes_atlas'); /* 챕터별 잡몹 20종 아틀라스 1장 */
 NEED.push('hero_bullets_atlas'); /* 무사 10인 전용 기본 탄환 아틀라스 1장(5열×2행) */
+NEED.push('items_atlas'); /* v17 파워업(P)·필살기(B) 드롭 아이템 아틀라스 1장(2×1 · 128px 셀) */
 for (let i = 1; i <= 5; i++) { NEED.push(`boss_${i}_1`); } /* 1형태(1~5장) — 2형태는 boss_p2_atlas */
 for (let i = 6; i <= 10; i++) { NEED.push(`boss_${i}`); }
 NEED.push('boss_p2_atlas'); /* 전 보스 10종 제2형태(각성·폭주) 전용 아틀라스 5열×2행 */
@@ -1972,6 +1973,7 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
   }
   Object.keys(FXS).forEach(k => { FXIMG[k] = FX_ATLAS[FXS[k].at] || null; });
   bakeHeroBullets(IMG['hero_bullets_atlas']);
+  bakeItemAtlas(IMG['items_atlas']); /* v17: P·B 아이템 아틀라스 부팅 시 1회 오프스크린 베이킹 */
 });
 /* 이펙트 아틀라스는 첫 출격 때 1회 오프스크린 캔버스로 굽는다(로비 첫 진입을 빠르게):
    WebP 이미지를 여러 스케일로 매 프레임 그리면 브라우저가 drawImage마다 decodeAndScale(수십 ms)을
@@ -2329,6 +2331,26 @@ function buildOverlays() {
 }
 
 /* ── pickup sprites (pre-rendered, drawn with a single drawImage) ── */
+/* ── v17 파워업(P)·필살기(B) 비트맵 아이템 아틀라스 (sprites/items_atlas.webp · 2×1 · 128×128 셀) ──
+   비취·금빛 신검 패(P) / 주홍·금빛 비오의 옥쇄(B) — images 생성 오리지널 아트(CREDITS.md).
+   부팅 때 1회 오프스크린 캔버스(20×2 = 40px)로 고품질 다운스케일 베이킹해 두고,
+   인게임 렌더에서는 WebP 디코드/스케일 없이 drawImage 1회만 수행한다. */
+const ITEM_CELL = 128, ITEM_DISP = 20, ITEM_PB_SCALE = 2;
+const ITEM_ATLAS_BAKED = {};
+function bakeItemAtlas(im) {
+  if (!im || !im.naturalWidth) return;
+  const side = ITEM_DISP * ITEM_PB_SCALE;
+  const src = document.createElement('canvas');
+  src.width = im.naturalWidth; src.height = im.naturalHeight;
+  src.getContext('2d').drawImage(im, 0, 0);
+  [['P', 0], ['B', 1]].forEach(([k, idx]) => {
+    const c = document.createElement('canvas'); c.width = side; c.height = side;
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(src, idx * ITEM_CELL, 0, ITEM_CELL, ITEM_CELL, 0, 0, side, side);
+    ITEM_ATLAS_BAKED[k] = c;
+  });
+}
 const ITEM_SPR = {};
 function buildItemSprites() {
   const S = 14 * SS;
@@ -2339,13 +2361,16 @@ function buildItemSprites() {
     draw(x);
     ITEM_SPR[kind] = m.c;
   };
-  make('P', x => {
+  /* P·B는 부팅 베이킹 아틀라스 스프라이트를 사용(아틀라스 로드 실패 시에만 아래 도형 폴백) */
+  if (ITEM_ATLAS_BAKED.P) ITEM_SPR.P = ITEM_ATLAS_BAKED.P;
+  if (ITEM_ATLAS_BAKED.B) ITEM_SPR.B = ITEM_ATLAS_BAKED.B;
+  if (!ITEM_SPR.P) make('P', x => {
     x.fillStyle = '#0d3b2e'; x.fillRect(-7, -7, 14, 14);
     x.fillStyle = '#4fd6b0'; x.fillRect(-5, -5, 10, 10);
     x.fillStyle = '#062018'; x.font = 'bold 9px Galmuri11, monospace';
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P', 0, 1);
   });
-  make('B', x => {
+  if (!ITEM_SPR.B) make('B', x => {
     x.fillStyle = '#0b1d33'; x.fillRect(-7, -7, 14, 14);
     x.fillStyle = '#79b8ff'; x.fillRect(-5, -5, 10, 10);
     x.fillStyle = '#04121f'; x.font = 'bold 9px Galmuri11, monospace';
@@ -3431,7 +3456,7 @@ function newPlayer() {
     lives: 3, bombs: 2, power: 1, invuln: 2,
     fireT: 0, subT: 0, alive: true, frame: 0, animT: 0,
     target: null, drag: null,
-    charging: false, chargeHolds: { drag: false, key: false },
+    charging: false, chargeHolds: { drag: false, key: false }, firing: false,
   };
 }
 
@@ -5047,13 +5072,20 @@ function update(dt) {
     P.animT += dt;
     P.frame = Math.floor(P.animT * 5) % 2;
 
-    // firing
-    P.fireT -= dt;
-    if (P.fireT <= 0) { firePrimary(); P.fireT = 1 / charDef().shot.rate; }
+    // firing — v17: 캔버스 터치·드래그(포인터 누름) 중이거나 키보드 공격키(Space/Z)를 누르는 동안에만 발사.
+    // 손을 떼면 즉시 멈추고(첫 탄 대기 0 리셋), 드래그 중에는 차지 게이지도 함께 충전된다.
+    const wantFire = !!P.drag || Keys.fire;
+    P.firing = wantFire;
+    if (wantFire) {
+      P.fireT -= dt;
+      if (P.fireT <= 0) { firePrimary(); P.fireT = 1 / charDef().shot.rate; }
+    } else if (P.fireT !== 0) P.fireT = 0;
     const sub = charDef().sub;
     if (sub && sub.rate) {
-      P.subT -= dt;
-      if (P.subT <= 0) { fireSub(); P.subT = sub.rate; }
+      if (wantFire) {
+        P.subT -= dt;
+        if (P.subT <= 0) { fireSub(); P.subT = sub.rate; }
+      } else if (P.subT !== 0) P.subT = 0;
     } else if (sub && sub.kind === 'orbit') {
       // orbit orbs handled below
       if (G.orbit.length === 0) G.orbit.push({ a: 0, r: 34 });
@@ -5520,7 +5552,7 @@ function autoPilot(P, dt) {
 }
 
 /* ── input ──────────────────────────────────────────────── */
-const Keys = { left: false, right: false, up: false, down: false };
+const Keys = { left: false, right: false, up: false, down: false, fire: false };
 addEventListener('keydown', e => {
   const kt = e.target && e.target.tagName;
   if (kt === 'INPUT' || kt === 'TEXTAREA' || kt === 'SELECT') return;
@@ -5534,12 +5566,15 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') Keys.up = true;
   if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') Keys.down = true;
   if (e.key === 'Escape' && G.st === 'play') togglePause();
-  if (e.key === ' ' && G.st === 'play') { e.preventDefault(); useBomb(); }
+  /* v17: Space·Z = 기본탄 발사(누르는 동안만) / X = 필살기 비오의 */
+  if (G.st === 'play' && (e.key === ' ' || e.key === 'z' || e.key === 'Z')) { e.preventDefault(); Keys.fire = true; }
+  if (G.st === 'play' && (e.key === 'x' || e.key === 'X') && !e.repeat) { e.preventDefault(); useBomb(); }
   if (e.key === 'Shift' && G.st === 'play' && G.p && !e.repeat) {
     if (G.charge >= 0.999) fireChargedNow();   /* 완충 상태에서 탭하면 즉시 발사 */
     holdOn(G.p, 'key');
   }
 });
+addEventListener('blur', () => { Keys.left = Keys.right = Keys.up = Keys.down = Keys.fire = false; });
 addEventListener('keyup', e => {
   const kt = e.target && e.target.tagName;
   if (kt === 'INPUT' || kt === 'TEXTAREA' || kt === 'SELECT') return;
@@ -5547,6 +5582,7 @@ addEventListener('keyup', e => {
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') Keys.right = false;
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') Keys.up = false;
   if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') Keys.down = false;
+  if (e.key === ' ' || e.key === 'z' || e.key === 'Z') Keys.fire = false;
   if (e.key === 'Shift' && G.p && (G.p.chargeHolds.key || G.p.charging)) {
     holdOff(G.p, 'key');
     if (!G.p.charging) releaseCharge();   /* 완충 또는 40%+ 면 발사, 짧게 스치면 취소 */
@@ -6070,8 +6106,15 @@ function render() {
         xfAt(it.x, it.y + bob, it.t * 2);
         ctx.drawImage(sprGem, -7, -7, 14, 14);
         xfReset();
+      } else if (it.kind === 'P' || it.kind === 'B') {
+        /* v17: 아틀라스에서 1회 베이킹한 40px 캔버스를 ITEM_DISP(20) 크기로 drawImage 1회 */
+        const spr = it.kind === 'P' ? sprP : sprB;
+        if (!spr) { ctx.drawImage(sprCoin, it.x - 7, it.y + bob - 7, 14, 14); continue; }
+        if (SS !== SS_MAX) setSmooth(true);   /* SSR 하향 시에만 40px→축소 리샘플 */
+        ctx.drawImage(spr, it.x - ITEM_DISP / 2, it.y + bob - ITEM_DISP / 2, ITEM_DISP, ITEM_DISP);
+        if (SS !== SS_MAX) setSmooth(false);
       } else {
-        ctx.drawImage(it.kind === 'P' ? sprP : it.kind === 'B' ? sprB : sprCoin, it.x - 7, it.y + bob - 7, 14, 14);
+        ctx.drawImage(sprCoin, it.x - 7, it.y + bob - 7, 14, 14);
       }
     }
   }
@@ -6573,7 +6616,7 @@ cv.addEventListener('pointerdown', e => {
   dragId = e.pointerId; cv.setPointerCapture(e.pointerId);
   const p = cvPos(e); lastX = p.x; lastY = p.y;
   G.p.drag = { dx: 0, dy: 0 };
-  holdOn(G.p, 'drag');   // 한 손 드래그: 비행·자동 연사와 함께 차지 게이지가 충전된다
+  holdOn(G.p, 'drag');   // 한 손 드래그: 비행·연사(누르는 동안만)와 함께 차지 게이지가 충전된다
 });
 cv.addEventListener('pointermove', e => {
   if (dragId !== e.pointerId || G.st !== 'play' || !G.p) return;
@@ -6809,6 +6852,8 @@ window.SKY = {
   p2Info() { const im = IMG['boss_p2_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, arts: Object.keys(BOSS_P2_ART).length, phase: G.boss ? G.boss.phase : 0, cut: !!G.p2Cut }; },
   foeFxInfo() { let tele = 0, sq = 0, hs = 0; for (const f of G.foes) { if (f.tele > 0.02) tele++; if ((f.squash || 0) > 0.05) sq++; if (f.hitStop > 0) hs++; } return { live: G.foes.length, tele, squash: sq, hitstop: hs, frags: G.frags ? G.frags.length : 0, trails: G.trails ? G.trails.length : 0 }; },
   power(n) { if (G.p) { G.p.power = n; paintHUD(); } },
+  itemInfo() { const im = IMG['items_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, cell: ITEM_CELL, disp: ITEM_DISP, baked: { P: !!ITEM_ATLAS_BAKED.P, B: !!ITEM_ATLAS_BAKED.B }, spr: { P: ITEM_SPR.P ? [ITEM_SPR.P.width, ITEM_SPR.P.height] : null, B: ITEM_SPR.B ? [ITEM_SPR.B.width, ITEM_SPR.B.height] : null }, live: G.items.filter(i => i.kind === 'P' || i.kind === 'B').map(i => ({ kind: i.kind, x: Math.round(i.x), y: Math.round(i.y) })) }; },
+  fireInfo() { return { firing: !!(G.p && G.p.firing), dragging: !!(G.p && G.p.drag), key: !!Keys.fire, fireT: G.p ? +G.p.fireT.toFixed(3) : 0, subT: G.p ? +G.p.subT.toFixed(3) : 0 }; },
   chargeNow() { G.charge = 1; G.charged = true; },
   chargeInfo() { return { charging: !!(G.p && G.p.charging), holds: G.p && G.p.chargeHolds ? { drag: !!G.p.chargeHolds.drag, key: !!G.p.chargeHolds.key } : null, charge: +G.charge.toFixed(4), full: G.charge >= 0.999, canRelease: G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN, shots: G.stats.charges }; },
   bomb() { useBomb(); },
@@ -6824,6 +6869,7 @@ window.SKY = {
       foes: G.foes.length, boss: G.boss ? { name: BOSSES[G.boss.idx].name, hp: G.boss.hp, phase: G.boss.phase } : null,
       px: G.p ? G.p.x : 0, py: G.p ? G.p.y : 0, charge: G.charge,
       char: CHARS[G.charIdx] ? CHARS[G.charIdx].name : '',
+      firing: !!(G.p && G.p.firing),
     };
   },
 };
