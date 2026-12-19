@@ -1567,17 +1567,7 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
   im.onerror = () => { BG_IMG[k] = null; loadDone++; res(); };
   im.src = BG_SHEETS[k];
 })))).then(() => {
-  /* 아틀라스는 표시 전에 1회 오프스크린 캔버스로 구워 둔다:
-     WebP 이미지를 여러 스케일로 매 프레임 그리면 브라우저가 drawImage마다 decodeAndScale(수십 ms)을
-     반복하는 경우가 있어(헤드리스 실측 16회 디코드 835ms), 디코드 완료된 캔버스 비트맵을 소스로 쓴다. */
-  for (let ai = 0; ai < FX_ATLAS.length; ai++) {
-    const im = FX_ATLAS[ai];
-    if (!im || !im.naturalWidth) continue;
-    const c = document.createElement('canvas');
-    c.width = im.naturalWidth; c.height = im.naturalHeight;
-    c.getContext('2d').drawImage(im, 0, 0);
-    FX_ATLAS[ai] = c;
-  }
+  /* 초상화는 로비 컷인용으로 1회 캔버스에 구워 둔다 (아틀라스 2장은 첫 출격 시 ensureFxReady()에서 구움) */
   if (PORTRAIT_IMG && PORTRAIT_IMG.naturalWidth) {
     const pc = document.createElement('canvas');
     pc.width = PORTRAIT_IMG.naturalWidth; pc.height = PORTRAIT_IMG.naturalHeight;
@@ -1586,6 +1576,23 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
   }
   Object.keys(FXS).forEach(k => { FXIMG[k] = FX_ATLAS[FXS[k].at] || null; });
 });
+/* 이펙트 아틀라스는 첫 출격 때 1회 오프스크린 캔버스로 굽는다(로비 첫 진입을 빠르게):
+   WebP 이미지를 여러 스케일로 매 프레임 그리면 브라우저가 drawImage마다 decodeAndScale(수십 ms)을
+   반복하는 경우가 있어(헤드리스 실측 16회 디코드 835ms), 디코드 완료된 캔버스 비트맵을 소스로 쓴다. */
+let FxBaked = false;
+function ensureFxReady() {
+  if (FxBaked) return;
+  FxBaked = true;
+  for (let ai = 0; ai < FX_ATLAS.length; ai++) {
+    const im = FX_ATLAS[ai];
+    if (!im || !im.naturalWidth) continue;
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    c.getContext('2d').drawImage(im, 0, 0);
+    FX_ATLAS[ai] = c;
+  }
+  Object.keys(FXS).forEach(k => { FXIMG[k] = FX_ATLAS[FXS[k].at] || null; });
+}
 
 /* ── stage definitions (10 stages) ──────────────────────── */
 const STAGES = [
@@ -2121,6 +2128,7 @@ function playerInvincible() {
 }
 
 function startGame(mode, opts) {
+  ensureFxReady();
   G.mode = mode;
   BGM.unlock();
   G.charIdx = Math.max(0, CHARS.findIndex(c => c.id === Store.hero));
