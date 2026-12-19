@@ -1732,6 +1732,7 @@ const IMG = {};
 const NEED = [];
 for (let i = 1; i <= 10; i++) { NEED.push(`hero_${String(i).padStart(2, '0')}_a`, `hero_${String(i).padStart(2, '0')}_b`); }
 NEED.push('foes_atlas'); /* 챕터별 잡몹 20종 아틀라스 1장 */
+NEED.push('hero_bullets_atlas'); /* 무사 10인 전용 기본 탄환 아틀라스 1장(5열×2행) */
 for (let i = 1; i <= 5; i++) { NEED.push(`boss_${i}_1`, `boss_${i}_2`); }
 for (let i = 6; i <= 10; i++) { NEED.push(`boss_${i}`); }
 
@@ -1787,6 +1788,42 @@ const FXS = {
   fairy_sparkles: { fw:32, fh:32, cols:12, n:12, fps:16, ax:2, ay:1736, at:1 },
   hit_sparks: { fw:32, fh:32, cols:8, n:8, fps:24, ax:388, ay:1736, at:1 },
 };
+/* ── 무사 10인 전용 기본 탄환 아틀라스 (sprites/hero_bullets_atlas.webp · 5열×2행 · 셀 128px) ──
+   무사마다 컨셉에 맞는 2D 비트맵 탄환 1종. 부팅 때 원본(128px)과 밉(40px)을 각각 오프스크린에
+   1회 베이킹해 두고, 프레임마다 WebP를 다시 디코드/스케일하지 않고 drawImage만 한다.
+   s=표시 배율, spin=자전(rad/s · 0이면 진행 방향으로만 회전) */
+const HB_CELL = 128, HB_COLS = 5, HB_MIP = 40;
+const HERO_BULLET = [
+  { s: 1.12, spin: 0 },     // 01 연화 · 붉은/금빛 퇴마 부적
+  { s: 1.10, spin: 0 },     // 02 청풍 · 푸른 초승달 검기
+  { s: 1.00, spin: 13 },    // 03 흑영 · 보라·은빛 사방 수리검
+  { s: 1.10, spin: 0 },     // 04 화련 · 화염 포탄
+  { s: 1.16, spin: 0 },     // 05 백설 · 청백 얼음 송곳
+  { s: 1.10, spin: 0 },     // 06 뇌전 · 황금 뇌전 화살
+  { s: 0.96, spin: 5.5 },   // 07 금강 · 금빛 회전 염주
+  { s: 1.08, spin: 0 },     // 08 월하 · 분홍·자줏빛 여우불
+  { s: 1.20, spin: 0 },     // 09 독고 · 취록색 독침
+  { s: 1.24, spin: 0 },     // 10 천성 · 황금·하늘빛 성광 화살
+];
+let HB_IMG = null, HB_MIP_IMG = null;
+function bakeHeroBullets(im) {
+  if (!im || !im.naturalWidth) return;
+  const c = document.createElement('canvas');
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  c.getContext('2d').drawImage(im, 0, 0);
+  HB_IMG = c;
+  const rows = Math.ceil(HERO_BULLET.length / HB_COLS);
+  const m = document.createElement('canvas');
+  m.width = HB_MIP * HB_COLS; m.height = HB_MIP * rows;
+  const mx = m.getContext('2d');
+  mx.imageSmoothingEnabled = true;
+  mx.imageSmoothingQuality = 'high';
+  for (let i = 0; i < HERO_BULLET.length; i++) {
+    const sx = (i % HB_COLS) * HB_CELL, sy = ((i / HB_COLS) | 0) * HB_CELL;
+    mx.drawImage(c, sx, sy, HB_CELL, HB_CELL, (i % HB_COLS) * HB_MIP, ((i / HB_COLS) | 0) * HB_MIP, HB_MIP, HB_MIP);
+  }
+  HB_MIP_IMG = m;
+}
 const FXIMG = {};
 const FX_ATLAS = [];
 let PORTRAIT_IMG = null, PORTRAIT_CANVAS = null;
@@ -1840,6 +1877,7 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
     PORTRAIT_CANVAS = pc;
   }
   Object.keys(FXS).forEach(k => { FXIMG[k] = FX_ATLAS[FXS[k].at] || null; });
+  bakeHeroBullets(IMG['hero_bullets_atlas']);
 });
 /* 이펙트 아틀라스는 첫 출격 때 1회 오프스크린 캔버스로 굽는다(로비 첫 진입을 빠르게):
    WebP 이미지를 여러 스케일로 매 프레임 그리면 브라우저가 drawImage마다 decodeAndScale(수십 ms)을
@@ -2945,10 +2983,10 @@ const G = {
 function charDef() { return CHARS[G.charIdx]; }
 
 /* ── 차지 조작 파라미터 ─────────────────────────────────────
-   한 손 드래그(또는 차지 버튼·Shift 꾹 누르기)로 0.75초에 완충.
+   한 손 드래그(또는 차지 버튼·Shift 꾹 누르기)로 1.00초에 완충(기존 0.75초에서 충전 속도 ×0.75).
    손을 떼는 순간 완충(100%) 또는 40% 이상이면 차지샷 발사,
    그보다 짧게 스친 드래그·탭은 오발 없이 취소한다. */
-const CHARGE_TIME = 0.75;
+const CHARGE_TIME = 1.00;   /* 완충까지 1.00초 — 기존 0.75초에서 충전 속도를 25% 낮춤(×0.75) */
 const CHARGE_RATE = 1 / CHARGE_TIME;
 const CHARGE_FIRE_MIN = 0.4;        // 이 미만(짧은 터치·탭)은 오발 없이 취소
 const CHARGE_DECAY = 1.6;           // 손을 뗀 잔량이 사라지는 속도(1/초)
@@ -3403,6 +3441,7 @@ function firePrimary() {
       x: P.x + 20, y: P.y, vx: Math.cos(a) * cfg.spd, vy: Math.sin(a) * cfg.spd,
       dmg: cfg.dmg, shape: cfg.shape, color: ch.color, r: 6,
       pierce: !!cfg.pierce, kind: 'p', t: 0, ang: a, life: 2.2,
+      hb: G.charIdx, rot: a,   /* 무사 전용 탄환 아틀라스 + 진행 방향 회전 캐시 */
     });
   }
   Snd.shot();
@@ -3422,21 +3461,23 @@ function fireSub() {
       x: P.x + 18, y: P.y, vx: Math.cos(a) * (s.spd || 320), vy: Math.sin(a) * (s.spd || 320),
       dmg: s.dmg, shape: s.shape, color: ch.color, r: 6, kind: 'homing',
       homing: true, spd: s.spd || 320, t: 0, life: 3, explode: s.kind === 'kunai',
+      hb: G.charIdx, rot: a,
     });
   } else if (s.kind === 'blade') {
     G.pb.push({
       x: P.x + 18, y: P.y - 10, vx: s.spd, vy: 0, dmg: s.dmg, shape: s.shape,
-      color: ch.color, r: 7, kind: 'homing', pierce: true, t: 0, life: 1.6,
+      color: ch.color, r: 7, kind: 'homing', pierce: true, t: 0, life: 1.6, hb: G.charIdx, rot: 0,
     });
     G.pb.push({
       x: P.x + 14, y: P.y + 12, vx: s.spd * .9, vy: 0, dmg: s.dmg, shape: s.shape,
-      color: ch.color, r: 7, kind: 'homing', pierce: true, t: 0, life: 1.6,
+      color: ch.color, r: 7, kind: 'homing', pierce: true, t: 0, life: 1.6, hb: G.charIdx, rot: 0,
     });
   } else if (s.kind === 'rain') {
     for (let i = 0; i < 3; i++) {
       G.pb.push({
         x: P.x + rnd(120, 40), y: -20, vx: rnd(-30, -90), vy: 620, dmg: s.dmg,
         shape: s.shape, color: ch.color, r: 5, kind: 'rain', t: 0, life: 2.4,
+        hb: G.charIdx, rot: Math.PI * 0.52,
       });
     }
   } else if (s.kind === 'mist') {
@@ -3467,7 +3508,7 @@ function fireCharge() {
       G.pb.push({
         x: P.x + 16, y: P.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
         dmg: c.dmg, shape: ch.shot.shape, color: ch.color, r: 8, kind: 'charge',
-        t: 0, life: 1.8, pierce: true, style: ch.id,
+        t: 0, life: 1.8, pierce: true, style: ch.id, hb: G.charIdx, rot: a,
       });
     }
     addFx(P.x + 20, P.y, 22, { color: ch.color, sp: 150, life: .5, size: 4 });
@@ -3496,7 +3537,7 @@ function fireCharge() {
   } else if (c.kind === 'bigorb') {
     G.pb.push({
       x: P.x + 20, y: P.y, vx: 400, vy: 0, dmg: c.dmg, shape: 'bead', color: ch.color,
-      r: 14, kind: 'charge', pierce: true, t: 0, life: 2.4, style: ch.id,
+      r: 14, kind: 'charge', pierce: true, t: 0, life: 2.4, style: ch.id, hb: G.charIdx, rot: 0,
     });
   }
   spawnSkillVfx(ch, P, false, struckTargets);
@@ -4582,7 +4623,7 @@ function update(dt) {
     }
     for (let i = 0; i < G.orbit.length; i++) G.orbit[i].a += dt * 3.4;
 
-    // charge meter — 한 손 드래그·차지 버튼·Shift 꾹 누르기로 0.75초 충전 (자동 발사 없음)
+    // charge meter — 한 손 드래그·차지 버튼·Shift 꾹 누르기로 1.00초 충전 (자동 발사 없음)
     const ch = charDef();
     const held = !!P.charging;
     if (held) {
@@ -4678,6 +4719,7 @@ function update(dt) {
         const na = ca + clamp(da, -5 * dt, 5 * dt);
         const sp = b.spd || 340;
         b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
+        b.rot = na;
       }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
@@ -5577,12 +5619,41 @@ function render() {
     if (!p2) drawBossSprite(b);
   }
 
-  // player bullets
+  // player bullets — 무사 10인 전용 탄환 아틀라스(회전은 setTransform 1회, shadowBlur/필터 없음)
   const pb = G.pb;
   if (pb.length) {
-    setComp('lighter'); setSmooth(false); setAlpha(1);
+    setSmooth(true); setComp('source-over'); setAlpha(1);
     for (let i = 0; i < pb.length; i++) {
       const b = pb[i];
+      /* ── 아틀라스 탄환: 기본탄 · 차지 · 같은 무기 계열 서브탄 ── */
+      const hb = b.hb;
+      if (hb >= 0 && HB_MIP_IMG) {
+        const meta = HERO_BULLET[hb];
+        const charge = b.kind === 'charge';
+        const s = b.r * 2.55 * meta.s * (charge ? 1.14 : 1);
+        const big = s * SS >= 46;                       /* 기기 픽셀 기준: 128px 원본 vs 40px 밉 */
+        const cell = big ? HB_CELL : HB_MIP;
+        const sx = (hb % HB_COLS) * cell, sy = ((hb / HB_COLS) | 0) * cell;
+        if (charge) {                                    /* 차지탄은 뒤에 가산 발광 1장만 */
+          setComp('lighter');
+          drawGlow(b.color, b.x, b.y, b.r * 2.6, .5);
+          if (b.style === 'geumgang') {
+            fxCore('blunt_smash', b.x, b.y, b.r * 4.4, fxFrameOf(FXS.blunt_smash, b.t, false), b.t * 2.2, .85, 0, true, false);
+            xfReset();
+          }
+          setAlpha(1); setComp('source-over');
+        }
+        const rot = meta.spin ? b.t * meta.spin : (b.rot || 0);
+        const src = big ? HB_IMG : HB_MIP_IMG;
+        if (rot) {
+          xfAt(b.x, b.y, rot);
+          ctx.drawImage(src, sx, sy, cell, cell, -s / 2, -s / 2, s, s);
+          xfReset();
+        } else ctx.drawImage(src, sx, sy, cell, cell, b.x - s / 2, b.y - s / 2, s, s);
+        continue;
+      }
+      /* ── 절차 생성 탄환(안개·구형 등 보조탄) ── */
+      setComp('lighter'); setSmooth(false);
       const spr = b.spr || (b.spr = bulletSprite(b.shape, b.color));
       const s = b.r * 2.4;
       if (b.kind === 'charge') {
@@ -5615,7 +5686,7 @@ function render() {
         xfReset();
       } else ctx.drawImage(spr, b.x - s / 2, b.y - s / 2, s, s);
     }
-    setAlpha(1);
+    setAlpha(1); setComp('source-over'); setSmooth(false);
   }
   // beams / nova rings / strikes (per-character themed)
   if (G.beams) for (let i = 0; i < G.beams.length; i++) { const bm = G.beams[i]; drawBeamStyled(bm.x, bm.y, bm.life, bm.max, bm.char, bm.big); }
@@ -6227,6 +6298,12 @@ window.SKY = {
   openStoryRoom, closeStoryRoom,
   storyState() { const u = STORY_UI; return { open: u.open, kind: u.kind, stage: u.stage, idx: u.idx, n: u.lines.length, auto: !!Store.settings.storyAuto }; },
   storyCgInfo() { const bk = b => STORY_CG.img[b] ? { loaded: true, w: STORY_CG.img[b].naturalWidth, h: STORY_CG.img[b].naturalHeight } : { loaded: false, pending: !!STORY_CG.pend[b], failed: !!STORY_CG.fail[b] }; return { a: bk('a'), b: bk('b'), cols: STORY_CG.cols, cellW: STORY_CG.cellW, cellH: STORY_CG.cellH, prefetched: STORY_CG.prefetched, stages: STAGES.map((_, i) => { const s = cgSlot(i), im = STORY_CG.img[s.bank]; return { stage: i + 1, bank: s.bank, idx: s.idx, w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0 }; }) }; },
+  hbInfo() {
+    const im = IMG['hero_bullets_atlas'];
+    return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, cell: HB_CELL, cols: HB_COLS,
+      cells: HERO_BULLET.length, mip: HB_MIP, baked: !!HB_IMG, mipBaked: !!HB_MIP_IMG,
+      live: G.pb.slice(0, 80).map(b => b.hb).filter(v => v >= 0).length };
+  },
   foeInfo() { const im = IMG['foes_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, cols: FOE_ATLAS.cols, rows: FOE_ATLAS.rows, cw: FOE_ATLAS.cw, ch: FOE_ATLAS.ch, cells: 20, stageCells: STAGES.map((_, st) => [foeCell(1, st), foeCell(2, st)]), live: G.foes.slice(0, 40).map(f => ({ kind: f.kind, species: f.species })) }; },
   heroInfo() { return CHARS.map((c, i) => { const n = String(c.spr).padStart(2, '0'); const a = IMG['hero_' + n + '_a'], b = IMG['hero_' + n + '_b']; return { i, id: c.id, name: c.name, a: a ? [a.naturalWidth, a.naturalHeight] : null, b: b ? [b.naturalWidth, b.naturalHeight] : null }; }); },
   selectHero, randomHero, pageShift, DIFFS, currentDiff, diffById, diffDef, allHeroStats,
