@@ -575,44 +575,98 @@ canvas{display:block}
 .pbar .pips i.on{background:linear-gradient(90deg,var(--jade),#b6ffe9);box-shadow:0 0 6px rgba(79,214,176,.7)}
 .pbar .pips i.on.hot{background:linear-gradient(90deg,var(--gold),#fff0c4);box-shadow:0 0 7px rgba(232,194,104,.8)}
 .qchips{display:flex;gap:5px;flex:none}
-.padrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 0}
+.padrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 6px 0 10px}
 .pad{
   position:relative;width:100px;height:100px;border-radius:50%;flex:none;
   display:grid;place-items:center;text-align:center;
   font-family:var(--f-title);font-size:17px;letter-spacing:.08em;
-  transition:transform .08s ease,box-shadow .12s;
+  transition:transform .08s ease,box-shadow .12s,filter .12s;
   touch-action:none;-webkit-user-select:none;user-select:none;
 }
-.pad small{display:block;font-family:var(--f-pixel);font-size:8.5px;letter-spacing:.1em;opacity:.7;margin-top:1px}
 .pad:active,.pad.hold{transform:scale(.95)}
+/* 필살기(비오의) 메달리온 — 먹빛 바탕 · 이중 금속 테두리 · 주홍 옥쇄 */
 .pad.bomb{
-  color:#fff3e8;
-  background:radial-gradient(circle at 50% 34%,#ff9a6e,#e2503c 46%,#7d1c10 100%);
-  box-shadow:0 0 0 1px #ffab8f inset,0 0 0 5px rgba(226,80,60,.13),0 8px 20px -8px rgba(226,80,60,.9);
+  width:104px;height:104px;
+  color:var(--gold-l);
+  background:
+    radial-gradient(58% 52% at 50% 40%, rgba(226,60,40,.30) 0%, rgba(226,60,40,.08) 46%, rgba(10,7,14,0) 72%),
+    radial-gradient(circle at 50% 34%, rgba(38,24,20,.94) 0%, rgba(17,12,22,.93) 58%, rgba(8,6,13,.90) 100%);
+  border:1px solid rgba(232,194,104,.72);
+  box-shadow:
+    0 0 0 3px rgba(8,6,13,.88),
+    0 0 0 4px rgba(232,194,104,.30),
+    0 0 0 1px rgba(255,231,169,.55) inset,
+    0 0 18px 2px rgba(232,194,104,.18),
+    0 10px 22px -12px #000;
 }
-.pad.bomb.off{filter:grayscale(.72) brightness(.62)}
-.pad.charge{
-  color:#0b1a16;
-  background:radial-gradient(circle at 50% 32%,#d6fff0,#4fd6b0 48%,#1d8d72 100%);
-  box-shadow:0 0 0 1px #b9ffe9 inset,0 0 0 5px rgba(79,214,176,.12),0 8px 20px -8px rgba(79,214,176,.8);
-  overflow:hidden;
+.pad.bomb::before{        /* 안쪽 얇은 이중 금속 테두리 */
+  content:"";position:absolute;inset:8px;border-radius:50%;pointer-events:none;
+  border:1px solid rgba(232,194,104,.34);
+  box-shadow:0 0 0 1px rgba(0,0,0,.45) inset;
 }
-.pad.charge .ring{
+.pad.bomb .halo{          /* 사용 가능 시 은은한 금빛·주홍 발광 */
+  position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 12px 2px rgba(232,194,104,.30),0 0 22px 5px rgba(226,60,40,.16);
+  opacity:.4;animation:ultBreathe 2.8s ease-in-out infinite;
+}
+.pad.bomb .seal{
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+  width:48px;height:48px;border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(155deg,#e2503c 0%,#a62b1a 55%,#6d1710 100%);
+  border:1.5px solid rgba(255,214,150,.85);
+  box-shadow:0 0 0 1.5px rgba(10,6,10,.72),0 0 0 2.5px rgba(232,194,104,.40),0 4px 10px -4px #000,0 0 12px rgba(226,80,60,.35) inset;
+  transition:box-shadow .12s,transform .08s;
+}
+.pad.bomb .seal i{
+  font-style:normal;font-family:var(--f-display);font-size:15px;line-height:1;letter-spacing:0;
+  writing-mode:vertical-rl;text-orientation:upright;
+  color:#fff2cf;text-shadow:0 1px 0 rgba(60,12,6,.85),0 0 8px rgba(255,214,150,.45);
+}
+.pad.bomb .bomb-lbl{
+  position:absolute;left:0;right:0;bottom:10px;
+  font-family:var(--f-title);font-size:10.5px;letter-spacing:.16em;text-indent:.16em;
+  color:#f6e3b4;text-shadow:0 1px 0 rgba(0,0,0,.85);
+  opacity:.92;pointer-events:none;
+}
+.pad.bomb .bomb-cnt{
+  position:absolute;right:1px;top:1px;min-width:27px;height:21px;padding:0 6px;border-radius:999px;
+  display:grid;place-items:center;pointer-events:none;
+  font-family:var(--f-pixel);font-size:9px;letter-spacing:.02em;color:#2a1608;
+  background:linear-gradient(180deg,#ffe9b0,var(--gold) 60%,#c39435);
+  border:1px solid #fff0c2;
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 3px 8px -3px #000;
+}
+.pad.bomb .cool{          /* 사용 직후 2초 쿨타임 스위프 */
   position:absolute;inset:-1px;border-radius:50%;pointer-events:none;
-  background:conic-gradient(#fffbe6 var(--p,0deg), rgba(0,0,0,.46) 0deg);
-  -webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);
-  mask:radial-gradient(circle,transparent 52%,#000 54%);
-  opacity:.98;
+  background:conic-gradient(rgba(255,231,169,.50) var(--cool,0deg), rgba(0,0,0,0) 0deg);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);
+  mask:radial-gradient(circle,transparent 62%,#000 64%);
+  opacity:0;transition:opacity .12s;
 }
-.pad.charge small{font-family:var(--f-pixel);font-size:9.5px;letter-spacing:.08em;opacity:.95;margin-top:2px;color:#052017;font-weight:700}
-.pad.charge.waiting{box-shadow:0 0 0 1px #fff8d8 inset,0 0 0 7px rgba(255,240,180,.24),0 0 30px rgba(255,230,150,.85)}
-.pad.charge.full{box-shadow:0 0 0 1px #fff8d8 inset,0 0 0 6px rgba(255,240,180,.2),0 0 28px rgba(255,230,150,.8)}
-.pad.charge.full::after{
-  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,248,220,0) 42%,rgba(255,240,180,.75) 100%);
-  opacity:.3;animation:padPulse .7s ease-in-out infinite;will-change:opacity;
+.pad.bomb.cool .cool{opacity:1}
+.pad.bomb.cool .halo{opacity:.15;animation:none}
+.pad.bomb.off{
+  filter:grayscale(.72) brightness(.66);
+  border-color:rgba(232,194,104,.28);
+  box-shadow:
+    0 0 0 3px rgba(8,6,13,.88),
+    0 0 0 4px rgba(232,194,104,.10),
+    0 0 0 1px rgba(255,231,169,.18) inset,
+    0 8px 18px -12px #000;
 }
-@keyframes padPulse{0%,100%{opacity:.25}50%{opacity:.9}}
+.pad.bomb.off .halo,.pad.bomb.off .cool{display:none}
+.pad.bomb:active,.pad.bomb.hold{
+  transform:scale(.93);
+  box-shadow:
+    0 0 0 3px rgba(8,6,13,.88),
+    0 0 0 4px rgba(232,194,104,.55),
+    0 0 0 1px rgba(255,231,169,.8) inset,
+    0 0 22px 4px rgba(232,194,104,.42),
+    0 6px 14px -10px #000;
+}
+.pad.bomb:active .seal,.pad.bomb.hold .seal{transform:translate(-50%,-50%) scale(.94);box-shadow:0 0 0 1.5px rgba(10,6,10,.72),0 0 0 2.5px rgba(232,194,104,.65),0 2px 6px -3px #000,0 0 16px rgba(255,190,120,.55) inset}
+@keyframes ultBreathe{0%,100%{opacity:.34}50%{opacity:.8}}
 .pad-mid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .pad-mid .tip{font-family:var(--f-pixel);font-size:8.5px;color:var(--muted2);letter-spacing:.06em;text-align:center;line-height:1.5}
 .mini{display:flex;gap:6px}
@@ -729,7 +783,9 @@ canvas{display:block}
   .row2{grid-template-columns:repeat(4,minmax(0,1fr))}
   #scr-game .hud{padding-left:18px;padding-right:18px}
   .deck{padding-left:24px;padding-right:24px}
-  .pad{width:86px;height:86px}
+  .pad.bomb{width:94px;height:94px}
+  .pad.bomb .seal{width:44px;height:44px}
+  .pad.bomb .seal i{font-size:14px}
 }
 @media (min-width:820px){
   /* desktop: landscape arcade cabinet */
@@ -741,8 +797,7 @@ canvas{display:block}
   }
   #scr-game .padrow{flex-direction:column;gap:12px;padding:0}
   #scr-game .pad-mid{order:2}
-  #scr-game .pad{width:92px;height:92px}
-  #scr-game .padrow .pad.bomb{order:3}
+  #scr-game .padrow .pad.bomb{order:3;width:96px;height:96px}
   #scr-game .hud, #scr-game .bossbar{padding-left:20px;padding-right:20px}
   .toast-host{bottom:calc(160px + var(--safe-b))}
 }
@@ -753,7 +808,7 @@ canvas{display:block}
   .overlay{left:50%;transform:translateX(-50%);width:min(760px,100vw)}
 }
 @media (prefers-reduced-motion:reduce){
-  .pad.charge.full{animation:none}
+  .pad.bomb .halo{animation:none}
   .banner{transition:none}
 }
 
@@ -1154,7 +1209,7 @@ canvas{display:block}
   .arc-cards{height:440px;max-height:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .arc-card.sel .ac-badge,.arc-card.roll,.arc-start,.arc-start::before,.arc-b.re,.arc-quick button.roll,.pad.charge.full::after,.arc-diff-sum[data-d="shura"] .ds-lead,.chip.diff-badge[data-d="shura"],#scr-game[data-diff="shura"] .hud::after,#scr-game[data-diff="shura"] .stage-wrap::after{animation:none}
+  .arc-card.sel .ac-badge,.arc-card.roll,.arc-start,.arc-start::before,.arc-b.re,.arc-quick button.roll,.pad.bomb .halo,.arc-diff-sum[data-d="shura"] .ds-lead,.chip.diff-badge[data-d="shura"],#scr-game[data-diff="shura"] .hud::after,#scr-game[data-diff="shura"] .stage-wrap::after{animation:none}
 }
 </style>
 </head>
@@ -1323,16 +1378,16 @@ canvas{display:block}
           </div>
         </div>
         <div class="padrow">
-          <button class="pad charge" id="btn-charge" aria-label="차지샷">
-            <span class="ring"></span>
-            <span>차지<small id="charge-sub">CHARGE</small></span>
-          </button>
           <div class="pad-mid">
             <div class="tip">드래그: 이동·충전<br>떼면 차지샷</div>
             <div class="mini"><span class="chip" id="deck-stage">비천</span></div>
           </div>
-          <button class="pad bomb" id="btn-bomb" aria-label="필살기">
-            <span>필살<small id="bomb-count">x2</small></span>
+          <button class="pad bomb" id="btn-bomb" aria-label="필살기 비오의">
+            <span class="halo" aria-hidden="true"></span>
+            <span class="cool" aria-hidden="true"></span>
+            <span class="seal" aria-hidden="true"><i>必殺</i></span>
+            <span class="bomb-lbl">비오의</span>
+            <span class="bomb-cnt" id="bomb-count">x2</span>
           </button>
         </div>
       </div>
@@ -3062,24 +3117,24 @@ const G = {
 function charDef() { return CHARS[G.charIdx]; }
 
 /* ── 차지 조작 파라미터 ─────────────────────────────────────
-   한 손 드래그(또는 차지 버튼·Shift 꾹 누르기)로 1.00초에 완충(기존 0.75초에서 충전 속도 ×0.75).
+   한 손 드래그(또는 Shift 꾹 누르기)로 1.00초에 완충(기존 0.75초에서 충전 속도 ×0.75).
    손을 떼는 순간 완충(100%) 또는 40% 이상이면 차지샷 발사,
    그보다 짧게 스친 드래그·탭은 오발 없이 취소한다. */
 const CHARGE_TIME = 1.00;   /* 완충까지 1.00초 — 기존 0.75초에서 충전 속도를 25% 낮춤(×0.75) */
 const CHARGE_RATE = 1 / CHARGE_TIME;
 const CHARGE_FIRE_MIN = 0.4;        // 이 미만(짧은 터치·탭)은 오발 없이 취소
 const CHARGE_DECAY = 1.6;           // 손을 뗀 잔량이 사라지는 속도(1/초)
-/* 충전 유지 입력원: 캔버스 드래그 · 차지 버튼 · Shift 키 (동시에 눌러도 각각 관리) */
-function holdOn(P, src) { if (!P) return; if (!P.chargeHolds) P.chargeHolds = { drag: false, pad: false, key: false }; P.chargeHolds[src] = true; P.charging = true; }
+/* 충전 유지 입력원: 캔버스 드래그 · Shift 키 (동시에 눌러도 각각 관리) */
+function holdOn(P, src) { if (!P) return; if (!P.chargeHolds) P.chargeHolds = { drag: false, key: false }; P.chargeHolds[src] = true; P.charging = true; }
 function holdOff(P, src) {
   if (!P) return;
   P.chargeHolds[src] = false;
-  if (!P.chargeHolds.drag && !P.chargeHolds.pad && !P.chargeHolds.key) P.charging = false;
+  if (!P.chargeHolds.drag && !P.chargeHolds.key) P.charging = false;
 }
 function clearChargeHold(P) {
   P = P || G.p;
   if (P) {
-    P.chargeHolds.drag = P.chargeHolds.pad = P.chargeHolds.key = false;
+    P.chargeHolds.drag = P.chargeHolds.key = false;
     P.charging = false; P.drag = null;
   }
   G.charge = 0; G.charged = false;
@@ -3370,7 +3425,7 @@ function newPlayer() {
     lives: 3, bombs: 2, power: 1, invuln: 2,
     fireT: 0, subT: 0, alive: true, frame: 0, animT: 0,
     target: null, drag: null,
-    charging: false, chargeHolds: { drag: false, pad: false, key: false },
+    charging: false, chargeHolds: { drag: false, key: false },
   };
 }
 
@@ -3694,7 +3749,7 @@ function fireCharge() {
   const ax = ch.aura, col = ch.color;
   G.stats.charges++;
   Snd.charge();
-  showCallout(ch.charge, ch, false);
+  showCallout(ch.charge, ch);
   G.shake = Math.max(G.shake, 5);
   if (id === 'yeonhwa') {
     /* 퇴마 식신 여우령 6기 — 부채꼴로 흩어져 추적·폭발 */
@@ -3808,7 +3863,6 @@ function useBomb() {
   G.flash = .5;
   G.shake = 22;
   Snd.bomb();
-  showCallout(ch.bomb, ch, true);
   startUlt(ch);
   // clear bullets
   for (let i = 0; i < G.eb.length; i++) { const b = G.eb[i]; if (G.fx.length < FX_CAP) addFx(b.x, b.y, 1, { color: ch.color, sp: 40, life: .35, size: 3 }); }
@@ -3947,19 +4001,19 @@ const NOVA_LOOP = { shadow_in: 1, poison_bloom: 1, poison_gas: 1, ignite: 1 };
 const BEAM_SHEET = { cheongpung: 'beam_cyan', hwaryeon: 'beam_fire', dokgo: 'beam_poison', cheonseong: 'beam_star' };
 const MUZZLE_SHEET = { cheongpung: 'slash_sharp', hwaryeon: 'slash_fire', dokgo: 'poison_gas', cheonseong: 'purify_star' };
 
-/* ── 비오의 / 모아쏘기 컷인 배너 ───────────────────────────────
+/* ── 모아쏘기(차지샷) 스킬명 배너 ─────────────────────────────
    초상화 아틀라스 + 한자 명칭 + 한글 스킬명을 스킬당 1회 오프스크린에 베이킹하고
    프레임에는 슬라이드·페이드 블릿 1회만 수행한다(프레임당 그라데이션/그림자 0). */
 const CALLOUT_CACHE = {};
 let CALLOUT_KEYS = [];
-function bakeCallout(obj, ch, isBomb) {
+function bakeCallout(obj, ch) {
   const text = (obj && obj.name) || '';
   const hanja = (obj && obj.hanja) || ch.hanja;
-  const key = text + '|' + ch.id + '|' + (isBomb ? 1 : 0);
+  const key = text + '|' + ch.id;
   const hit = CALLOUT_CACHE[key];
   if (hit) return hit;
   const W = VW;
-  const bandH = isBomb ? 88 : 60;
+  const bandH = 60;
   const H = bandH + 18;
   const m = mk(W * SS, H * SS);
   const x = m.x;
@@ -3986,8 +4040,8 @@ function bakeCallout(obj, ch, isBomb) {
   x.globalAlpha = .35; x.fillStyle = ch.aura; x.fillRect(16, top + bandH + 2.5, W - 32, 1);
   x.globalAlpha = 1;
   // ④ 초상화 컷인 (portraits_atlas 5열×2행 · 420×560 칸)
-  const pw = isBomb ? 84 : 58, ph = isBomb ? 104 : 72;
-  const px = isBomb ? 12 : 18, py = cy - ph / 2;
+  const pw = 58, ph = 72;
+  const px = 18, py = cy - ph / 2;
   const pim = PORTRAIT_CANVAS || PORTRAIT_IMG;
   if (pim && (pim.naturalWidth || pim.width)) {
     const idx = ((G.charIdx | 0) % 10 + 10) % 10, col = idx % 5, row = (idx / 5) | 0;
@@ -3998,11 +4052,11 @@ function bakeCallout(obj, ch, isBomb) {
     x.strokeStyle = ch.aura; x.lineWidth = 1.8; x.strokeRect(px, py, pw, ph);
     x.strokeStyle = 'rgba(8,6,13,.9)'; x.lineWidth = 1; x.strokeRect(px - 2, py - 2, pw + 4, ph + 4);
   }
-  // ⑤ 한자 비오의 명칭 + 한글 스킬명 + 무사명
+  // ⑤ 한자 명칭 + 한글 스킬명 + 무사명
   const cx = px + pw + (W - px - pw) / 2 + 4;
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  const hSize = isBomb ? 26 : 18;
-  const hy = cy - (isBomb ? 13 : 9);
+  const hSize = 18;
+  const hy = cy - 9;
   x.font = '400 ' + hSize + 'px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
   x.lineJoin = 'round';
   x.shadowColor = ch.color; x.shadowBlur = 12 * SS;
@@ -4012,20 +4066,20 @@ function bakeCallout(obj, ch, isBomb) {
   tg.addColorStop(0, '#ffffff'); tg.addColorStop(.5, ch.aura); tg.addColorStop(1, ch.color);
   x.fillStyle = tg; x.fillText(hanja, cx, hy);
   x.shadowBlur = 0;
-  x.font = '700 ' + (isBomb ? 12 : 10) + 'px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
+  x.font = '700 10px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
   x.fillStyle = '#fff8e8';
-  x.fillText(text, cx, cy + (isBomb ? 14 : 9));
+  x.fillText(text, cx, cy + 9);
   x.font = '700 8px "Galmuri11", "Noto Sans CJK KR", monospace';
   x.fillStyle = ch.aura;
-  x.fillText((isBomb ? '✦ 飛奧義 · ' : '✧ 蓄氣 · ') + ch.name + ' ' + ch.hanja, cx, cy + (isBomb ? 30 : 22));
+  x.fillText('✧ 蓄氣 · ' + ch.name + ' ' + ch.hanja, cx, cy + 22);
   const res = { c: m.c, w: W, h: H };
   if (CALLOUT_KEYS.length >= 6) { delete CALLOUT_CACHE[CALLOUT_KEYS.shift()]; }
   CALLOUT_CACHE[key] = res; CALLOUT_KEYS.push(key);
   return res;
 }
-function showCallout(obj, ch, isBomb) {
-  const img = bakeCallout(obj, ch, isBomb);
-  G.callout = { text: obj.name, hanja: obj.hanja, color: ch.color, aura: ch.aura, t: 0, life: isBomb ? 1.5 : 1.1, bomb: isBomb, img: img.c, w: img.w, h: img.h, y: isBomb ? 40 : 34 };
+function showCallout(obj, ch) {
+  const img = bakeCallout(obj, ch);
+  G.callout = { text: obj.name, hanja: obj.hanja, color: ch.color, aura: ch.aura, t: 0, life: 1.1, img: img.c, w: img.w, h: img.h, y: 34 };
 }
 /* 지연 스폰 VFX (히트 스파크 연쇄 등) — t<0 동안은 그리지 않고 대기 */
 function fxInstD(name, x, y, o, delay) {
@@ -4104,13 +4158,12 @@ function spawnSkillVfx(ch, P, isBomb, targets) {
 /* ══════════════════════════════════════════════════════════════
    v12 비오의(필살기) 전면 연출
    배경 암전 + 컬러 잔광 + 집중선 → 고해상도 비오의 아트(640² · 가법 1블릿)
-   → 왼→오로 화면을 쓸고 가는 캐릭터별 횡단 대공세(비트 3회) → 슬림 컷인 배너
+   → 왼→오로 화면을 쓸고 가는 캐릭터별 횡단 대공세(비트 3회)
    모든 레이어는 1회 베이킹 캔버스 블릿 / 풀링된 fxInst 로만 구성한다.
    ══════════════════════════════════════════════════════════════ */
 const ULT_BEATS = [0.14, 0.42, 0.72];
 const ULT_BACK_CACHE = [null, null, null, null, null, null, null, null, null, null];
 const ULT_BACK_ORDER = [];
-const ULT_CUT_CACHE = [];
 const ULT_CX = VW * 0.58, ULT_CY = VH * 0.47, ULT_ART_W = 300;
 /* 비오의 배경 — 배경 암전 + 캐릭터 컬러 잔광 + 방사 집중선 + 횡단 궤적선을 캐릭터별 1장에 미리 합성해
    프레임에는 RGBA 풀스크린 블릿 1회만 수행한다. */
@@ -4197,79 +4250,6 @@ function drawUltArt() {
   }
   setAlpha(1); setSmooth(false); setComp('source-over');
 }
-/* 슬림 컷인 배너 — 사선 밴드 + 초상화 + 비오의 아트 메달 + 한자 명칭 (무사별 1회 베이킹) */
-function bakeUltCut(ch) {
-  const idx = Math.max(0, CHARS.indexOf(ch));
-  if (ULT_CUT_CACHE[idx]) return ULT_CUT_CACHE[idx];
-  const W = VW, H = 108, RS = 2;
-  const m = mk(W * RS, H * RS);
-  const x = m.x; x.scale(RS, RS);
-  /* ① 사선 밴드 */
-  x.save();
-  x.beginPath();
-  x.moveTo(0, 18); x.lineTo(W, 2); x.lineTo(W, H - 16); x.lineTo(0, H - 2); x.closePath();
-  x.clip();
-  const bg = x.createLinearGradient(0, 0, W, 0);
-  bg.addColorStop(0, 'rgba(6,4,11,.96)'); bg.addColorStop(.55, 'rgba(16,10,26,.92)'); bg.addColorStop(1, 'rgba(6,4,11,.55)');
-  x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  /* 속도선 */
-  const sl = x.createLinearGradient(0, 0, W, 0);
-  sl.addColorStop(0, ch.color); sl.addColorStop(1, ch.aura);
-  x.strokeStyle = sl; x.globalAlpha = .26; x.lineWidth = 1;
-  for (let i = 0; i < 12; i++) {
-    const yy = 6 + ((i * 29) % (H - 12));
-    const ln = 22 + ((i * 47) % 84);
-    const xx = W - ((i * 79) % W);
-    x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx - ln, yy); x.stroke();
-  }
-  x.globalAlpha = 1;
-  x.restore();
-  /* ② 초상화 컷인 (portraits_atlas 5열×2행 · 420×560 칸) — 사선 프레임 */
-  const pim = PORTRAIT_CANVAS || PORTRAIT_IMG;
-  if (pim && (pim.naturalWidth || pim.width)) {
-    const col = idx % 5, row = (idx / 5) | 0;
-    const sx = col * 420, sy = row * 560;
-    x.save();
-    x.beginPath(); x.moveTo(26, H - 6); x.lineTo(38, 4); x.lineTo(112, 4); x.lineTo(100, H - 6); x.closePath(); x.clip();
-    x.drawImage(pim, sx + 68, sy + 16, 290, 384, 26, 4, 86, 98);
-    x.restore();
-    x.strokeStyle = ch.aura; x.lineWidth = 1.6;
-    x.beginPath(); x.moveTo(26, H - 6); x.lineTo(38, 4); x.lineTo(112, 4); x.lineTo(100, H - 6); x.closePath(); x.stroke();
-  }
-  /* ③ 비오의 아트 메달 (원형 클립) */
-  const artCell = ULT_CELLS[idx];
-  const mx = 152, my = 54, mr = 38;
-  if (artCell) {
-    x.save(); x.beginPath(); x.arc(mx, my, mr, 0, TAU); x.clip();
-    x.fillStyle = 'rgba(4,3,9,.9)'; x.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
-    x.drawImage(artCell, mx - mr, my - mr, mr * 2, mr * 2);
-    x.restore();
-    x.strokeStyle = ch.color; x.lineWidth = 2.2; x.beginPath(); x.arc(mx, my, mr, 0, TAU); x.stroke();
-    x.strokeStyle = 'rgba(6,4,11,.9)'; x.lineWidth = 1; x.beginPath(); x.arc(mx, my, mr + 2.4, 0, TAU); x.stroke();
-  }
-  /* ④ 트림 라인 */
-  x.strokeStyle = ch.color; x.lineWidth = 2.2; x.beginPath(); x.moveTo(0, 18); x.lineTo(W, 2); x.stroke();
-  x.strokeStyle = ch.aura; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, H - 2); x.lineTo(W, H - 16); x.stroke();
-  /* ⑤ 한자 대형 명칭 + 한글 스킬명 */
-  const bomb = ch.bomb || {}, hanja = bomb.hanja || ch.hanja || '', text = bomb.name || '';
-  x.textAlign = 'right'; x.textBaseline = 'middle';
-  const rx = W - 12;
-  x.font = '400 33px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
-  x.lineJoin = 'round';
-  x.shadowColor = ch.color; x.shadowBlur = 12 * RS;
-  x.strokeStyle = 'rgba(6,4,11,.95)'; x.lineWidth = 6; x.strokeText(hanja, rx, 44);
-  const tg = x.createLinearGradient(0, 18, 0, 70);
-  tg.addColorStop(0, '#ffffff'); tg.addColorStop(.45, ch.aura); tg.addColorStop(1, ch.color);
-  x.fillStyle = tg; x.fillText(hanja, rx, 44);
-  x.shadowBlur = 0;
-  x.font = '700 12.5px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
-  x.fillStyle = '#fff8e8'; x.fillText('✦ 飛奧義 · ' + text, rx, 76);
-  x.font = '700 9px "Galmuri11", "Noto Sans CJK KR", monospace';
-  x.fillStyle = ch.aura; x.fillText(ch.name + ' ' + ch.hanja + ' · 必殺', rx, 89);
-  const res = { c: m.c, w: W, h: H };
-  ULT_CUT_CACHE[idx] = res;
-  return res;
-}
 /* 흑영 분신용 — 무사 스프라이트 실루엣(1회 베이킹) */
 const HERO_SIL = [];
 function heroSilhouette(ci) {
@@ -4290,7 +4270,6 @@ function startUlt(ch) {
   const idx = Math.max(0, CHARS.indexOf(ch));
   G.ult = { t: 0, life: 1.80, id: ch.id, idx, color: ch.color, aura: ch.aura, ch, beats: ULT_BEATS, beat: 0 };
   ultBackdrop(ch, idx);
-  bakeUltCut(ch);
 }
 /* 왼→오 횡단 대공세 헬퍼 — 화면 왼쪽 밖에서 등속으로 쓸고 지나간다 */
 function sweepFx(name, y, w, delay, o) {
@@ -4457,23 +4436,6 @@ function drawP2CutBack() {
   setAlpha(1); setSmooth(false); setComp('source-over');
   xfReset();
 }
-function drawUltFront() {
-  const u = G.ult;
-  if (!u) return;
-  const ct = u.t - 0.02, cin = 0.12, hold = 0.68, cout = 0.16;
-  if (ct < 0 || ct >= cin + hold + cout) return;
-  const cut = bakeUltCut(u.ch);
-  let x;
-  if (ct < cin) { const e = ct / cin; x = -(1 - e * e * (3 - 2 * e)) * VW; }
-  else if (ct < cin + hold) x = 0;
-  else { const e = (ct - cin - hold) / cout; x = (e * e * (3 - 2 * e)) * VW; }
-  const y = 36 + Math.sin(ct * 3.2) * 3 - (1 - Math.min(1, ct / cin)) * 14;
-  ctx.setTransform(SS, 0, 0, SS, Math.round(x) * SS, Math.round(y) * SS);
-  setAlpha(1); setComp('source-over'); setSmooth(true);
-  ctx.drawImage(cut.c, 0, 0, VW, cut.h);
-  setAlpha(1); setSmooth(false);
-  xfReset();
-}
 
 /* ── skill VFX rendering ────────────────────────────────── */
 function drawNova(n) {
@@ -4614,7 +4576,7 @@ function drawVfx() {
 }
 
 /* ── 차지(모아쏘기) 충전 연출 ────────────────────────────────
-   캐릭터 컬러 회전 마법진(이중·역회전) + 기 수렴 입자 + 오라 글로우 + 풀차지 예고 링.
+   캐릭터 컬러 회전 마법진(이중·역회전) + 기 수렴 입자 + 오라 글로우.
    전부 캐시된 아틀라스 시트/글로우 스프라이트의 가법(lighter) 블릿이라 프레임 드롭이 없다. */
 function updateChargeFx(P, dt, ch) {
   const c = G.charge || 0;
@@ -4670,40 +4632,6 @@ function drawChargeFx(P, ch) {
   // ③ 충전 오라 글로우
   const pulse = 0.75 + 0.25 * Math.sin(t * 12);
   drawGlow(ch.color, P.x, P.y, 38 + 36 * c * pulse, (0.26 + 0.42 * c) * (hold ? 1 : 0.6));
-  // charge effect — ④ 풀차지 임박 링 (c > 0.78)
-  if (c > 0.78) {
-    const k = Math.min(1, (c - 0.78) / 0.22);
-    const ph = (t * 2.4) % 1;
-    fxCore(mc, P.x, P.y, 42 + 96 * ph, 0, t * 3, (1 - ph) * 0.55 * k * (hold ? 1 : 0.6), 0, true, false);
-    drawGlow('#fff8e0', P.x, P.y, 26 + 18 * k, 0.25 * k);
-  }
-  // ⑤ 캐릭터 주변 충전 진행 링 — 버튼 밖에서도 차오르는 정도를 한눈에
-  xfReset(); setComp('source-over'); setSmooth(true);
-  const fullC = c >= 0.999;
-  const gp = 0.5 + 0.5 * Math.sin(t * 9);
-  const rr = 46 + c * 6;
-  ctx.lineCap = 'round';
-  ctx.lineWidth = fullC ? 6.5 : 5.5;
-  ctx.beginPath(); ctx.arc(P.x, P.y, rr, -Math.PI / 2, Math.PI * 1.5);
-  ctx.strokeStyle = 'rgba(5,4,10,.6)'; ctx.stroke();
-  if (c > 0.01) {
-    ctx.beginPath(); ctx.arc(P.x, P.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, c));
-    ctx.strokeStyle = fullC ? '#ffe58a' : ch.color;
-    setAlpha(fullC ? 1 : 0.92);
-    ctx.stroke();
-    setAlpha(1);
-  }
-  if (fullC) {
-    // 완충(READY!) — 캐릭터 주변 금색 링 펄스 + 금빛 오라
-    ctx.beginPath(); ctx.arc(P.x, P.y, rr + 6 + gp * 4, 0, TAU);
-    ctx.strokeStyle = 'rgba(255,229,138,' + (0.5 + 0.45 * gp).toFixed(3) + ')';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    setComp('lighter');
-    drawGlow('#ffe58a', P.x, P.y, 60 + gp * 12, 0.32 + 0.2 * gp);
-    setComp('source-over');
-  }
-  ctx.lineCap = 'butt';
   xfReset(); setComp('source-over'); setSmooth(false); setAlpha(1);
 }
 
@@ -4711,7 +4639,6 @@ function drawChargeFx(P, ch) {
 function drawCallout() {
   const c = G.callout;
   if (!c || !c.img || c.t < 0 || c.t >= c.life) return;
-  if (c.bomb) return;   /* v11: 비오의는 대형 컷인 배너(drawUltFront)가 대체 */
   const p = c.t / c.life;
   const inP = Math.min(1, c.t / 0.14);
   const outP = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
@@ -5168,7 +5095,7 @@ function update(dt) {
   G.t += dt; G.stageT += dt; G.time += dt;
   G.scroll += dt * 60;
   updateAmbient(dt);
-  /* v11 비오의 컷인·연쇄 타임라인 / 보스 2페이즈 전환 암전 */
+  /* v11 비오의 연쇄 타임라인 / 보스 2페이즈 전환 암전 */
   if (G.ult) {
     const u = G.ult; u.t += dt;
     while (u.beat < u.beats.length && u.t >= u.beats[u.beat]) { ultBeatFx(u, u.beat); u.beat++; }
@@ -5223,7 +5150,7 @@ function update(dt) {
     }
     for (let i = 0; i < G.orbit.length; i++) G.orbit[i].a += dt * 3.4;
 
-    // charge meter — 한 손 드래그·차지 버튼·Shift 꾹 누르기로 1.00초 충전 (자동 발사 없음)
+    // charge meter — 한 손 드래그·Shift 꾹 누르기로 1.00초 충전 (자동 발사 없음)
     const ch = charDef();
     const held = !!P.charging;
     if (held) {
@@ -5232,7 +5159,7 @@ function update(dt) {
       G.charge = Math.max(0, G.charge - dt * CHARGE_DECAY);
     }
     if (G.charge >= 0.999) {
-      if (!G.charged) { G.charged = true; if (held) Snd.chargeReady(); }   /* 완충: 금색 링 + 효과음 */
+      if (!G.charged) { G.charged = true; if (held) Snd.chargeReady(); }   /* 완충: 효과음 */
     } else if (G.charged) G.charged = false;
 
     // power up from musin
@@ -6103,17 +6030,17 @@ const HUD = { init: false };
 function hudInit() {
   if (HUD.init) return;
   HUD.score = $('#hud-score'); HUD.combo = $('#hud-combo'); HUD.lives = $('#hud-lives'); HUD.bombs = $('#hud-bombs');
-  HUD.power = $('#power-pips'); HUD.pad = $('#btn-charge'); HUD.padSub = $('#charge-sub'); HUD.bomb = $('#btn-bomb'); HUD.bombCount = $('#bomb-count');
+  HUD.power = $('#power-pips'); HUD.bomb = $('#btn-bomb'); HUD.bombCount = $('#bomb-count');
   HUD.chipMusin = $('#chip-musin'); HUD.chipAuto = $('#chip-auto'); HUD.speed = $('#btn-speed'); HUD.bossbar = $('#bossbar');
   HUD.bossname = $('#bossname'); HUD.bossphase = $('#bossphase'); HUD.bossfill = HUD.bossbar ? HUD.bossbar.querySelector('.fill') : null;
-  HUD.pct = -1; HUD.full = null; HUD.cst = ''; HUD.waiting = null; HUD.canBomb = null; HUD.bombTxt = ''; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
+  HUD.canBomb = null; HUD.bombTxt = ''; HUD.cool = -1; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
   HUD.bossOn = null; HUD.bossIdx = -1; HUD.bossPhase = -1; HUD.bossF = -1; HUD.bossP2 = null;
   HUD.init = true;
 }
 function paintHUD() {
   if (!G.p) return;
   lastScore = -1; lastCombo = -1; lastLives = -1; lastBombs = -1; lastPower = -1;
-  HUD.pct = -1; HUD.full = null; HUD.cst = ''; HUD.waiting = null; HUD.canBomb = null; HUD.bombTxt = ''; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
+  HUD.canBomb = null; HUD.bombTxt = ''; HUD.cool = -1; HUD.musinDisp = null; HUD.autoDisp = null; HUD.speedTxt = '';
   HUD.bossP2 = null; HUD.bossF = -1;
   paintHUDLight();
 }
@@ -6144,22 +6071,13 @@ function paintHUDLight() {
     lastPower = G.p.power;
     HUD.power.innerHTML = [1, 2, 3].map(i => `<i class="${i <= G.p.power ? 'on' : ''} ${i === 3 ? 'hot' : ''}"></i>`).join('');
   }
-  // charge ring — 각도가 바뀔 때만 CSS 변수 갱신
-  const pct = Math.round(G.charge * 360);
-  if (pct !== HUD.pct) { HUD.pct = pct; HUD.pad.style.setProperty('--p', pct + 'deg'); }
-  const full = G.charge >= 0.999;
-  if (full !== HUD.full) { HUD.full = full; HUD.pad.classList.toggle('full', full); }
-  // 차지 버튼 안내 문구: 퍼센트 → READY
-  const cst = full ? 'READY!' : (G.charge > 0.01 ? Math.round(G.charge * 100) + '%' : 'CHARGE');
-  if (cst !== HUD.cst) { HUD.cst = cst; if (HUD.padSub) HUD.padSub.textContent = cst; }
-  // 완충 상태에서 손가락·키를 떼기를 기다리는 중 (드래그·차지 버튼·Shift 공통)
-  const waiting = full && !!G.p.charging;
-  if (waiting !== HUD.waiting) { HUD.waiting = waiting; HUD.pad.classList.toggle('waiting', waiting); }
-  // bomb button state
+  // 필살기 메달리온: 사용 가능 발광 / 잔여 횟수 / 사용 직후 2초 쿨타임 스위프
   const canBomb = Store.settings.musin || G.p.bombs > 0;
   if (canBomb !== HUD.canBomb) { HUD.canBomb = canBomb; HUD.bomb.classList.toggle('off', !canBomb); }
   const bt = Store.settings.musin ? '∞' : 'x' + G.p.bombs;
   if (bt !== HUD.bombTxt) { HUD.bombTxt = bt; HUD.bombCount.textContent = bt; }
+  const cool = G.bombT > 0 ? Math.round(360 * Math.min(1, G.bombT / 2.0)) : 0;
+  if (cool !== HUD.cool) { HUD.cool = cool; HUD.bomb.classList.toggle('cool', cool > 0); HUD.bomb.style.setProperty('--cool', cool + 'deg'); }
   // chips
   const md = Store.settings.musin ? '' : 'none';
   if (md !== HUD.musinDisp) { HUD.musinDisp = md; HUD.chipMusin.style.display = md; }
@@ -6371,7 +6289,7 @@ function render() {
     // aura (cached radial sprite)
     setComp('lighter'); setSmooth(true); setAlpha(1);
     ctx.drawImage(auraSpr(ch.aura, '55'), P.x - 46, P.y - 46, 92, 92);
-    // 차지 중: 회전 마법진 · 수렴 입자 · 풀차지 예고
+    // 차지 중: 회전 마법진 · 수렴 입자 · 오라
     drawChargeFx(P, ch);
     setComp('lighter'); setSmooth(true); setAlpha(1);
     // barrier — 육각 결계 (zuujis hex_shield 루프)
@@ -6480,9 +6398,6 @@ function render() {
     ctx.drawImage(auraSpr(charDef().color, 'ff'), 0, 0, VW, VH);
     setAlpha(1); setSmooth(false); setComp('source-over');
   }
-
-  // v11 대형 비오의 컷인 배너
-  drawUltFront();
 
   // skill name callout (baked banner canvas)
   drawCallout();
@@ -6890,34 +6805,7 @@ function wire() {
     paintHUDLight(); Snd.ui();
   });
 
-  // charge pad (보조 수단) — ① 완충 상태에서 탭하면 손 떼지 않고 즉시 발사
-  //                              ② 누르고 있다가 떼어도 발사(40% 미만 짧은 터치는 취소)
-  const pc = $('#btn-charge');
-  pc.addEventListener('pointerdown', e => {
-    e.preventDefault(); Snd.unlock();
-    if (G.st !== 'play' || !G.p) return;
-    if (G.charge >= 0.999) fireChargedNow();   // 완충 상태에서 누르는 즉시 발사
-    holdOn(G.p, 'pad');                        // 계속 누르면 새 충전이 시작된다
-    pc.classList.add('hold');
-    try { pc.setPointerCapture(e.pointerId); } catch (_) { }
-  });
-  const relCharge = e => {
-    if (!G.p) return;
-    pc.classList.remove('hold');
-    if (!G.p.chargeHolds.pad && !G.p.charging) return;
-    holdOff(G.p, 'pad');
-    if (!G.p.charging) releaseCharge();        // 완충 또는 40%+ 면 발사, 짧은 터치는 취소
-  };
-  const cancelCharge = e => {
-    if (!G.p) return;
-    pc.classList.remove('hold');
-    if (!G.p.chargeHolds.pad) return;
-    holdOff(G.p, 'pad');
-    if (!G.p.charging) { G.charge = 0; G.charged = false; paintHUDLight(); }
-  };
-  pc.addEventListener('pointerup', relCharge);
-  pc.addEventListener('pointercancel', cancelCharge);
-
+  // 필살기 메달리온 — pointerdown 즉시 비오의 발동(사용 직후 2초 쿨타임은 G.bombT)
   $('#btn-bomb').addEventListener('pointerdown', e => {
     e.preventDefault(); Snd.unlock();
     if (G.st === 'play') useBomb();
@@ -6994,13 +6882,13 @@ window.SKY = {
   killBoss() { if (G.boss) { G.boss.entering = 0; damageBoss(G.boss, 999999); } },
   hitBoss(raw, cls) { return G.boss ? damageBoss(G.boss, raw, cls) : 0; },
   dmgInfo() { return CHARS.map(c => ({ id: c.id, name: c.name, before: BASE_DMG_BEFORE[c.id], base: c.shot.dmg, pct: +(c.shot.dmg / BASE_DMG_BEFORE[c.id] * 100 - 100).toFixed(1), dmgLv: [1, 2, 3].map(p => +(c.shot.dmg * POWER_DMG_MUL[p]).toFixed(2)), rate: c.shot.rate })); },
-  ultInfo() { return { active: !!G.ult, t: G.ult ? +G.ult.t.toFixed(2) : 0, life: G.ult ? G.ult.life : 0, id: G.ult ? G.ult.id : null, vfx: G.vfx.length, backs: ULT_BACK_CACHE.filter(Boolean).length, cuts: ULT_CUT_CACHE.filter(Boolean).length, art: ULT_ART_BAKED.filter(Boolean).length }; },
+  ultInfo() { return { active: !!G.ult, t: G.ult ? +G.ult.t.toFixed(2) : 0, life: G.ult ? G.ult.life : 0, id: G.ult ? G.ult.id : null, vfx: G.vfx.length, backs: ULT_BACK_CACHE.filter(Boolean).length, art: ULT_ART_BAKED.filter(Boolean).length }; },
   ultArtInfo() { return { imgs: ULT_ART_IMG.map(i => i ? i.naturalWidth : 0), baked: ULT_ART_BAKED.map(c => c ? c.width : 0), cells: ULT_CELLS.filter(Boolean).length, cell: ULT_CELL, cols: ULT_COLS }; },
   p2Info() { const im = IMG['boss_p2_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, arts: Object.keys(BOSS_P2_ART).length, phase: G.boss ? G.boss.phase : 0, cut: !!G.p2Cut }; },
   foeFxInfo() { let tele = 0, sq = 0, hs = 0; for (const f of G.foes) { if (f.tele > 0.02) tele++; if ((f.squash || 0) > 0.05) sq++; if (f.hitStop > 0) hs++; } return { live: G.foes.length, tele, squash: sq, hitstop: hs, frags: G.frags ? G.frags.length : 0, trails: G.trails ? G.trails.length : 0 }; },
   power(n) { if (G.p) { G.p.power = n; paintHUD(); } },
   chargeNow() { G.charge = 1; G.charged = true; },
-  chargeInfo() { return { charging: !!(G.p && G.p.charging), holds: G.p && G.p.chargeHolds ? { drag: !!G.p.chargeHolds.drag, pad: !!G.p.chargeHolds.pad, key: !!G.p.chargeHolds.key } : null, charge: +G.charge.toFixed(4), full: G.charge >= 0.999, canRelease: G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN, shots: G.stats.charges }; },
+  chargeInfo() { return { charging: !!(G.p && G.p.charging), holds: G.p && G.p.chargeHolds ? { drag: !!G.p.chargeHolds.drag, key: !!G.p.chargeHolds.key } : null, charge: +G.charge.toFixed(4), full: G.charge >= 0.999, canRelease: G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN, shots: G.stats.charges }; },
   bomb() { useBomb(); },
   addScore(n) { G.score += n; },
   spawn(k, opts) { spawnFoe(k, (opts && opts.x) || VW + 30, (opts && opts.y) || 200, opts || {}); },
