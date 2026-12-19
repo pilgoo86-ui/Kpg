@@ -1733,13 +1733,14 @@ const NEED = [];
 for (let i = 1; i <= 10; i++) { NEED.push(`hero_${String(i).padStart(2, '0')}_a`, `hero_${String(i).padStart(2, '0')}_b`); }
 NEED.push('foes_atlas'); /* 챕터별 잡몹 20종 아틀라스 1장 */
 NEED.push('hero_bullets_atlas'); /* 무사 10인 전용 기본 탄환 아틀라스 1장(5열×2행) */
-for (let i = 1; i <= 5; i++) { NEED.push(`boss_${i}_1`, `boss_${i}_2`); }
+for (let i = 1; i <= 5; i++) { NEED.push(`boss_${i}_1`); } /* 1형태(1~5장) — 2형태는 boss_p2_atlas */
 for (let i = 6; i <= 10; i++) { NEED.push(`boss_${i}`); }
+NEED.push('boss_p2_atlas'); /* 전 보스 10종 제2형태(각성·폭주) 전용 아틀라스 5열×2행 */
 
 /* ── premium CC0 effect atlas (fx/fx_atlas_a|b.webp · open-RPGFXS L99 + zuujis CC0 · CREDITS.md) ──
    모든 스킬·차지·필살 이펙트를 WebP 아틀라스 2장에 패킹(파일 수·요청·디코딩 최소화).
    fw/fh=프레임 크기, cols=열 수, n=프레임 수, fps=재생 속도, ax/ay=아틀라스 좌표, at=아틀라스 번호 */
-const FX_ATLAS_SRC = ['fx/fx_atlas_a.webp', 'fx/fx_atlas_b.webp'];
+const FX_ATLAS_SRC = ['fx/fx_atlas_a.webp', 'fx/fx_atlas_b.webp', 'fx/fx_atlas_c.webp'];
 const FXS = {
   shield_gold: { fw:112, fh:112, cols:5, n:15, fps:24, ax:2, ay:2, at:0 },
   bolt_arc: { fw:160, fh:160, cols:6, n:12, fps:24, ax:564, ay:2, at:0 },
@@ -1787,6 +1788,32 @@ const FXS = {
   star_burst: { fw:64, fh:64, cols:12, n:12, fps:16, ax:900, ay:1670, at:1 },
   fairy_sparkles: { fw:32, fh:32, cols:12, n:12, fps:16, ax:2, ay:1736, at:1 },
   hit_sparks: { fw:32, fh:32, cols:8, n:8, fps:24, ax:388, ay:1736, at:1 },
+  /* ── v11 추가: 신규 CC0 VFX 아틀라스(fx_atlas_c.webp · open-RPGFXS L99 + zuujis CC0) ── */
+  storm_cloud: { fw:176, fh:176, cols:11, n:16, fps:18, ax:2, ay:1942, at:2 },
+  ice_burst: { fw:136, fh:136, cols:13, n:13, fps:22, ax:2, ay:2298, at:2 },
+  fire_orb2: { fw:128, fh:128, cols:15, n:16, fps:22, ax:2, ay:3476, at:2 },
+  bolt_charge: { fw:120, fh:120, cols:14, n:14, fps:22, ax:2, ay:4776, at:2 },
+  smoke_rise: { fw:128, fh:128, cols:14, n:14, fps:18, ax:2, ay:4516, at:2 },
+  fiery_bloom: { fw:128, fh:128, cols:12, n:12, fps:18, ax:2, ay:3346, at:2 },
+  large_fireball: { fw:192, fh:192, cols:10, n:14, fps:16, ax:2, ay:2, at:2 },
+  mushroom_cloud: { fw:192, fh:192, cols:10, n:16, fps:14, ax:2, ay:390, at:2 },
+  crystal_deton: { fw:128, fh:128, cols:10, n:10, fps:20, ax:2, ay:2956, at:2 },
+  chain_arc: { fw:128, fh:128, cols:11, n:11, fps:20, ax:2, ay:2696, at:2 },
+  bolt_blue: { fw:128, fh:128, cols:10, n:10, fps:20, ax:2, ay:2436, at:2 },
+  bolt_purple: { fw:128, fh:128, cols:10, n:10, fps:20, ax:2, ay:2566, at:2 },
+  static_cage: { fw:128, fh:128, cols:12, n:12, fps:16, ax:2, ay:4646, at:2 },
+  crescent_slash: { fw:128, fh:128, cols:9, n:9, fps:24, ax:2, ay:2826, at:2 },
+  heavy_stomp: { fw:128, fh:128, cols:12, n:12, fps:20, ax:2, ay:3866, at:2 },
+  energy_ring: { fw:128, fh:128, cols:13, n:13, fps:20, ax:2, ay:3216, at:2 },
+  plasma_burst: { fw:128, fh:128, cols:12, n:12, fps:20, ax:2, ay:4126, at:2 },
+  warp_jump: { fw:192, fh:192, cols:10, n:13, fps:20, ax:2, ay:1554, at:2 },
+  teleport_gate: { fw:192, fh:192, cols:10, n:16, fps:16, ax:2, ay:1166, at:2 },
+  reactor_burst: { fw:192, fh:192, cols:10, n:15, fps:18, ax:2, ay:778, at:2 },
+  ice_ground: { fw:128, fh:128, cols:14, n:14, fps:18, ax:2, ay:3996, at:2 },
+  slime_splat: { fw:128, fh:128, cols:13, n:13, fps:18, ax:2, ay:4256, at:2 },
+  healing_cross: { fw:128, fh:128, cols:14, n:14, fps:16, ax:2, ay:3736, at:2 },
+  smoke_ring: { fw:128, fh:128, cols:14, n:14, fps:16, ax:2, ay:4386, at:2 },
+  ember_whirl: { fw:128, fh:128, cols:12, n:12, fps:18, ax:2, ay:3086, at:2 },
 };
 /* ── 무사 10인 전용 기본 탄환 아틀라스 (sprites/hero_bullets_atlas.webp · 5열×2행 · 셀 128px) ──
    무사마다 컨셉에 맞는 2D 비트맵 탄환 1종. 부팅 때 원본(128px)과 밉(40px)을 각각 오프스크린에
@@ -2247,7 +2274,7 @@ const CHARS = [
     color: '#ff7fa8', aura: '#ff9ec4', tags: ['유도', '정화'],
     line: '부적을 흩뿌려 악령을 달랜다',
     lore: '산사의 마지막 무녀. 정화의 부적과 영혼구로 밤하늘을 달린다.',
-    shot: { shape: 'talisman', dmg: 3.4, spd: 470, rate: 9, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 9 }] },
+    shot: { shape: 'talisman', dmg: 5.0, spd: 470, rate: 9, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 9 }] },
     sub: { kind: 'homing', shape: 'fox', dmg: 3.0, spd: 320, rate: 0.62 },
     charge: { name: '정화 대부적', hanja: '淨化大符', kind: 'burst', dmg: 8, count: 13 },
     bomb: { name: '대결계 정화광', hanja: '大結界淨化光', kind: 'nova', dmg: 120 },
@@ -2257,7 +2284,7 @@ const CHARS = [
     color: '#8fd8ff', aura: '#bfe9ff', tags: ['관통', '분신'],
     line: '한 번의 발도가 구름을 가른다',
     lore: '떠돌이 검객. 검기 한 줄기로 요괴의 떼를 꿰뚫는다.',
-    shot: { shape: 'wave', dmg: 4.4, spd: 540, rate: 7.5, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 5 }, { n: 3, sp: 8 }] },
+    shot: { shape: 'wave', dmg: 6.4, spd: 540, rate: 7.5, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 5 }, { n: 3, sp: 8 }] },
     sub: { kind: 'blade', shape: 'wave', dmg: 3.6, spd: 560, rate: 0.5, pierce: true },
     charge: { name: '일도양단', hanja: '一刀兩斷', kind: 'beam', dmg: 74 },
     bomb: { name: '만검귀종 난무', hanja: '萬劍歸宗亂舞', kind: 'blades', dmg: 105 },
@@ -2267,7 +2294,7 @@ const CHARS = [
     color: '#a98bff', aura: '#c9b4ff', tags: ['연사', '폭발'],
     line: '그림자에 숨어 표창을 뿌린다',
     lore: '어둠을 걷는 닌자. 부채꼴 표창과 폭발 쿠나이로 허를 찌른다.',
-    shot: { shape: 'shuriken', dmg: 2.6, spd: 500, rate: 10, levels: [{ n: 2, sp: 9 }, { n: 3, sp: 13 }, { n: 4, sp: 17 }] },
+    shot: { shape: 'shuriken', dmg: 3.9, spd: 500, rate: 10, levels: [{ n: 2, sp: 9 }, { n: 3, sp: 13 }, { n: 4, sp: 17 }] },
     sub: { kind: 'kunai', shape: 'needle', dmg: 6.5, spd: 380, rate: 0.95, homing: true },
     charge: { name: '암흑 폭풍', hanja: '暗黑暴風', kind: 'burst', dmg: 7, count: 18, spin: true },
     bomb: { name: '암흑 분신 폭풍', hanja: '暗黑分身暴風', kind: 'storm', dmg: 112 },
@@ -2277,7 +2304,7 @@ const CHARS = [
     color: '#ff9a4a', aura: '#ffc46a', tags: ['화력', '폭발'],
     line: '화포 한 방으로 성벽을 부순다',
     lore: '화약을 다루는 술사. 대구경 화염탄과 유도 로켓을 쏜다.',
-    shot: { shape: 'fire', dmg: 7.4, spd: 350, rate: 5.2, levels: [{ n: 1 }, { n: 2, sp: 8 }, { n: 2, sp: 8 }] },
+    shot: { shape: 'fire', dmg: 10.8, spd: 350, rate: 5.2, levels: [{ n: 1 }, { n: 2, sp: 8 }, { n: 2, sp: 8 }] },
     sub: { kind: 'rocket', shape: 'fire', dmg: 7, spd: 330, rate: 1.05, homing: true },
     charge: { name: '천화포', hanja: '天火砲', kind: 'beam', dmg: 88 },
     bomb: { name: '천화대폭발', hanja: '天火大爆發', kind: 'nova', dmg: 145 },
@@ -2287,7 +2314,7 @@ const CHARS = [
     color: '#84d8ff', aura: '#cdf1ff', tags: ['고속', '빙정'],
     line: '얼음 인형과 함께 눈보라를 부른다',
     lore: '얼음을 빚어 인형을 만드는 술사. 고속 얼음 침이 적을 얼린다.',
-    shot: { shape: 'ice', dmg: 2.4, spd: 660, rate: 11.5, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 9 }] },
+    shot: { shape: 'ice', dmg: 3.6, spd: 660, rate: 11.5, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 9 }] },
     sub: { kind: 'iceorb', shape: 'orb', dmg: 4.2, spd: 260, rate: 0.72, homing: true },
     charge: { name: '절대영도', hanja: '絕對零度', kind: 'nova', dmg: 64 },
     bomb: { name: '절대영도 빙결파', hanja: '絕對零度氷結波', kind: 'nova', dmg: 125 },
@@ -2297,7 +2324,7 @@ const CHARS = [
     color: '#ffe36e', aura: '#fff3b0', tags: ['관통', '뇌구'],
     line: '하늘의 번개를 부리는 도사',
     lore: '뇌문(雷文)을 새긴 지팡이로 천둥을 부른다. 뇌구가 몸을 감싼다.',
-    shot: { shape: 'bolt', dmg: 3.9, spd: 720, rate: 9, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 6 }] },
+    shot: { shape: 'bolt', dmg: 5.8, spd: 720, rate: 9, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 6 }] },
     sub: { kind: 'orbit', shape: 'orb', dmg: 3.4, rate: 0 },
     charge: { name: '천벌 낙뢰', hanja: '天罰落雷', kind: 'strikes', dmg: 92 },
     bomb: { name: '천벌 낙뢰진', hanja: '天罰落雷陣', kind: 'strikes', dmg: 150 },
@@ -2307,7 +2334,7 @@ const CHARS = [
     color: '#ffcf6a', aura: '#ffe8a8', tags: ['중장갑', '방벽'],
     line: '금강불괴, 그 무엇도 뚫지 못한다',
     lore: '금빛 갑주를 두른 승려. 염주를 던지고 방벽으로 탄막을 흘린다.',
-    shot: { shape: 'bead', dmg: 8.6, spd: 380, rate: 4.6, levels: [{ n: 1 }, { n: 2, sp: 9 }, { n: 2, sp: 9 }] },
+    shot: { shape: 'bead', dmg: 12.5, spd: 380, rate: 4.6, levels: [{ n: 1 }, { n: 2, sp: 9 }, { n: 2, sp: 9 }] },
     sub: { kind: 'barrier', shape: 'orb', dmg: 2.6, rate: 0 },
     charge: { name: '금강격', hanja: '金剛擊', kind: 'bigorb', dmg: 82 },
     bomb: { name: '금강불괴 대폭발', hanja: '金剛不壞大爆發', kind: 'nova', dmg: 165 },
@@ -2317,7 +2344,7 @@ const CHARS = [
     color: '#ff9bd2', aura: '#ffc6e6', tags: ['확산', '추적'],
     line: '아홉 꼬리로 여우불을 흩뿌린다',
     lore: '구미호의 피를 이은 술사. 여우불 다섯 갈래와 추적 영혼을 부린다.',
-    shot: { shape: 'fox', dmg: 3.0, spd: 430, rate: 8, levels: [{ n: 3, sp: 12 }, { n: 5, sp: 16 }, { n: 5, sp: 16 }] },
+    shot: { shape: 'fox', dmg: 4.5, spd: 430, rate: 8, levels: [{ n: 3, sp: 12 }, { n: 5, sp: 16 }, { n: 5, sp: 16 }] },
     sub: { kind: 'homing', shape: 'fox', dmg: 4.0, spd: 360, rate: 0.58 },
     charge: { name: '구미환영', hanja: '九尾幻影', kind: 'spread', dmg: 7, count: 20 },
     bomb: { name: '구미환영 난무', hanja: '九尾幻影亂舞', kind: 'storm', dmg: 132 },
@@ -2327,7 +2354,7 @@ const CHARS = [
     color: '#a8f070', aura: '#d0ffa8', tags: ['관통', '독'],
     line: '소리 없이 스며드는 죽음',
     lore: '독을 다루는 자객. 관통하는 독침과 산성 안개로 숨통을 끊는다.',
-    shot: { shape: 'needle', dmg: 3.7, spd: 640, rate: 9.5, pierce: true, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
+    shot: { shape: 'needle', dmg: 5.5, spd: 640, rate: 9.5, pierce: true, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
     sub: { kind: 'mist', shape: 'orb', dmg: 2.2, rate: 1.2 },
     charge: { name: '만독침', hanja: '萬毒針', kind: 'beam', dmg: 76 },
     bomb: { name: '만독천하 폭풍', hanja: '萬毒天下暴風', kind: 'storm', dmg: 122 },
@@ -2337,12 +2364,19 @@ const CHARS = [
     color: '#fff3b0', aura: '#fffbe0', tags: ['고속', '유성'],
     line: '별빛 화살이 하늘을 수놓는다',
     lore: '하늘의 별을 쏘는 궁수. 유성 화살과 빛의 비로 전장을 덮는다.',
-    shot: { shape: 'arrow', dmg: 4.1, spd: 780, rate: 10, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
+    shot: { shape: 'arrow', dmg: 6.0, spd: 780, rate: 10, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
     sub: { kind: 'rain', shape: 'arrow', dmg: 3.2, rate: 0.85 },
     charge: { name: '성광궤적', hanja: '星光軌跡', kind: 'beam', dmg: 80 },
     bomb: { name: '은하유성우', hanja: '銀河流星雨', kind: 'rain', dmg: 140 },
   },
 ];
+
+/* ── 기본 탄환 데미지 밸런스 (v11 · 사용자 요청 "캐릭터마다 탄환 기본데미지 올려줘") ──
+   전 10인 기본탄 데미지 +43~50% 상향. 파워업 1/2/3단계에서 기본탄 데미지 ×1.00 / ×1.18 / ×1.40.
+   (탄 수·확산·연사속도 등 캐릭터 개성은 기존 levels·rate 그대로 유지, 난이도 서열도 불변) */
+const POWER_DMG_MUL = [0, 1.0, 1.18, 1.40];
+function powerDmgMul(power) { return POWER_DMG_MUL[Math.max(1, Math.min(3, power | 0))] || 1; }
+const BASE_DMG_BEFORE = { yeonhwa: 3.4, cheongpung: 4.4, heukyeong: 2.6, hwaryeon: 7.4, baekseol: 2.4, noejeon: 3.9, geumgang: 8.6, wolha: 3.0, dokgo: 3.7, cheonseong: 4.1 };
 
 /* ── boss armor: +1000% defense (defBonus 10) ────────────
    Effective damage a boss takes:
@@ -2975,7 +3009,7 @@ const G = {
   diff: DIFFS[1], startStage: 0,
   charge: 0, charged: false, bombT: 0, chargeP: [], chargeSpawn: 0,
   orbit: [], barrier: 0, time: 0,
-  vfx: [], callout: null,
+  vfx: [], callout: null, ult: null, p2Cut: null, frags: [], trails: [],
   stats: { bombs: 0, charges: 0, bossKills: 0 },
   waveIdx: 0, waves: [], bossSpawned: false,
 };
@@ -3038,24 +3072,30 @@ function drawBossSprite(b, alpha, ox, oy) {
   if (alpha == null) alpha = 1;
   const bx = ox == null ? b.x : ox, by = oy == null ? b.y : oy;
   setAlpha(alpha);
+  if (b.phase === 2) {
+    /* 제2형태 — 전 보스 10종 전용 각성 아트 아틀라스(boss_p2_atlas.webp) */
+    const art = bossP2Art(b.idx);
+    if (art) { setSmooth(true); ctx.drawImage(art.full, bx - def.w / 2, by - def.h / 2, def.w, def.h); setSmooth(false); }
+    setAlpha(1);
+    return;
+  }
   if (def.spr > 5) {
     const im = IMG[`boss_${def.spr}`];
     if (im && im.naturalWidth) {
       const fw = im.naturalWidth / 2, fh = im.naturalHeight;
-      const sx = (b.phase === 2 ? 1 : 0) * fw;
-      ctx.drawImage(im, sx, 0, fw, fh, bx - def.w / 2, by - def.h / 2, def.w, def.h);
+      ctx.drawImage(im, 0, 0, fw, fh, bx - def.w / 2, by - def.h / 2, def.w, def.h);
     }
   } else {
-    const im = IMG[`boss_${def.spr}_${b.phase}`];
+    const im = IMG[`boss_${def.spr}_1`];
     if (im) ctx.drawImage(im, bx - def.w / 2, by - def.h / 2, def.w, def.h);
   }
   setAlpha(1);
 }
 
-/* ── 보스 제2형태(폭주) 파손 아트 ────────────────────────────────
-   보스 스프라이트를 1회 오프스크린에 구워(source-atop로 몸통 픽셀에만 적용)
-   균열·그을음·폭주 색조·가장자리 파손(구멍)을 새긴 full 캔버스와
-   균열 자체발광 전용 glow 캔버스를 캐시한다. 프레임에는 블릿만. */
+/* ── 보스 제2형태(폭주) 전용 각성 아트 ───────────────────────────────
+   전 보스 10종 모두 제2형태 전용 고품질 각성/폭주 일러스트(boss_p2_atlas.webp · 5열×2행 416×352)를
+   사용한다. 프레임에는 ① 폭주 루프 오라(CC0 시트) ② 각성 아트 ③ 자체발광 맥동 ④ 간헐 아크만 블릿. */
+const BOSS_P2_ATLAS = { cols: 5, rows: 2, cw: 416, ch: 352 };
 const BOSS_P2_ART = {};
 const BOSS_P2_OPTS = [
   { color: '#ff8a4a', sp: 38, life: .6, size: 4 },
@@ -3065,111 +3105,77 @@ const BOSS_P2_OPTS = [
 ];
 const BOSS_P2_BURST_A = { color: '#ffd27a', sp: 300, life: .85, size: 5 };
 const BOSS_P2_BURST_B = { color: '#ff5a4a', sp: 220, life: 1.0, size: 5 };
-const BOSS_P2_ELEM = ['bolt_short', 'ignite', 'ignite', 'ignite', 'bolt_arc', 'poison_bloom', 'slash_fire', 'bolt_arc', 'ignite', 'bolt_arc'];
+const BOSS_P2_LOOP = ['ignite', 'shadow_in', 'ignite', 'ice_shatter', 'shadow_in', 'healing_cross', 'purify_pink', 'storm_cloud', 'ignite', 'bolt_purple'];
+const BOSS_P2_LOOP_SIZE = [170, 170, 170, 170, 170, 162, 162, 182, 170, 174];
+const BOSS_P2_FLASH = ['bolt_short', 'bolt_short', 'ignite', 'ice_burst', 'bolt_purple', 'healing_cross', 'crescent_slash', 'bolt_blue', 'ignite', 'bolt_purple'];
 function bossP2Art(idx) {
   if (BOSS_P2_ART[idx]) return BOSS_P2_ART[idx];
-  const def = BOSSES[idx];
-  let im, fw, fh, sx = 0;
-  if (def.spr > 5) {
-    im = IMG['boss_' + def.spr];
-    if (!im || !im.naturalWidth) return null;
-    fw = (im.naturalWidth / 2) | 0; fh = im.naturalHeight; sx = fw;
-  } else {
-    im = IMG['boss_' + def.spr + '_2'];
-    if (!im || !im.naturalWidth) im = IMG['boss_' + def.spr + '_1'];
-    if (!im || !im.naturalWidth) return null;
-    fw = im.naturalWidth; fh = im.naturalHeight;
-  }
-  const full = document.createElement('canvas'); full.width = fw; full.height = fh;
-  const fxc = full.getContext('2d'); fxc.imageSmoothingEnabled = true;
-  fxc.drawImage(im, sx, 0, fw, fh, 0, 0, fw, fh);
-  const glow = document.createElement('canvas'); glow.width = fw; glow.height = fh;
-  const gxc = glow.getContext('2d'); gxc.imageSmoothingEnabled = true;
-  let seed = 1337 + idx * 7919;
-  const rnd2 = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const md = Math.min(fw, fh);
-  fxc.save();
-  fxc.globalCompositeOperation = 'source-atop';
-  /* 그을음 얼룩 */
-  for (let i = 0; i < 7; i++) {
-    const cx = fw * (0.16 + rnd2() * 0.68), cy = fh * (0.14 + rnd2() * 0.72), r = md * (0.12 + rnd2() * 0.16);
-    const g = fxc.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, 'rgba(8,4,12,.64)'); g.addColorStop(0.6, 'rgba(12,6,16,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    fxc.fillStyle = g; fxc.beginPath(); fxc.arc(cx, cy, r, 0, TAU); fxc.fill();
-  }
-  /* 폭주 색조: 붉은/보라 기운 + 가장자리 그을림 */
-  const tg = fxc.createLinearGradient(0, 0, fw, fh);
-  tg.addColorStop(0, 'rgba(255,70,60,.30)'); tg.addColorStop(0.5, 'rgba(180,40,90,.16)'); tg.addColorStop(1, 'rgba(120,40,220,.30)');
-  fxc.fillStyle = tg; fxc.fillRect(0, 0, fw, fh);
-  const vg = fxc.createRadialGradient(fw * .5, fh * .5, md * .22, fw * .5, fh * .5, Math.max(fw, fh) * .62);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,2,8,.55)');
-  fxc.fillStyle = vg; fxc.fillRect(0, 0, fw, fh);
-  /* 균열: 이음쇠처럼 갈라진 선 — 어두운 틈(fxc) + 발광 코어(gxc) */
-  const cracks = 5 + (idx % 3);
-  const strokePath = (ctx2, pts, col, w) => {
-    if (!(w > 0)) return;
-    ctx2.lineCap = 'round'; ctx2.lineJoin = 'round';
-    ctx2.beginPath(); ctx2.moveTo(pts[0][0], pts[0][1]);
-    for (let p = 1; p < pts.length; p++) ctx2.lineTo(pts[p][0], pts[p][1]);
-    ctx2.strokeStyle = col; ctx2.lineWidth = w; ctx2.stroke();
-  };
-  for (let c = 0; c < cracks; c++) {
-    let x = fw * (0.14 + rnd2() * 0.72), y = fh * (0.10 + rnd2() * 0.80);
-    let ang = rnd2() * TAU;
-    const segs = 5 + (rnd2() * 4 | 0);
-    const pts = [[x, y]];
-    for (let s = 0; s < segs; s++) {
-      ang += (rnd2() - 0.5) * 1.6;
-      const len = md * (0.06 + rnd2() * 0.11);
-      x += Math.cos(ang) * len; y += Math.sin(ang) * len;
-      pts.push([x, y]);
-    }
-    strokePath(fxc, pts, 'rgba(4,2,8,.88)', 4.4);
-    strokePath(fxc, pts, 'rgba(255,120,70,.95)', 1.7);
-    strokePath(fxc, pts, 'rgba(255,240,200,.95)', 0.7);
-    strokePath(gxc, pts, 'rgba(255,150,90,.9)', 2.4);
-    strokePath(gxc, pts, 'rgba(255,246,224,1)', 1.1);
-  }
-  fxc.restore();
-  /* 가장자리 파손(뜯긴 구멍) — destination-out으로 스프라이트 실루엣을 깎아낸다 */
-  fxc.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 4; i++) {
-    const side = (rnd2() * 4) | 0;
-    let cx = side === 0 ? 0 : side === 1 ? fw : fw * (0.15 + rnd2() * 0.7);
-    let cy = side === 2 ? 0 : side === 3 ? fh : fh * (0.15 + rnd2() * 0.7);
-    cx += (rnd2() - .5) * fw * .14; cy += (rnd2() - .5) * fh * .14;
-    const rr = md * (0.05 + rnd2() * 0.05);
-    fxc.beginPath();
-    for (let k = 0; k < 7; k++) {
-      const a = k / 7 * TAU, rad = rr * (0.55 + rnd2() * 0.6);
-      const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
-      if (k === 0) fxc.moveTo(px, py); else fxc.lineTo(px, py);
-    }
-    fxc.closePath(); fxc.fill();
-  }
-  fxc.globalCompositeOperation = 'source-over';
-  const art = { full, glow, w: fw, h: fh };
+  const im = IMG['boss_p2_atlas'];
+  if (!im || !im.naturalWidth) return null;
+  const cell = document.createElement('canvas');
+  cell.width = BOSS_P2_ATLAS.cw; cell.height = BOSS_P2_ATLAS.ch;
+  const cx = cell.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  const sx = (idx % BOSS_P2_ATLAS.cols) * BOSS_P2_ATLAS.cw, sy = ((idx / BOSS_P2_ATLAS.cols) | 0) * BOSS_P2_ATLAS.ch;
+  cx.drawImage(im, sx, sy, BOSS_P2_ATLAS.cw, BOSS_P2_ATLAS.ch, 0, 0, BOSS_P2_ATLAS.cw, BOSS_P2_ATLAS.ch);
+  const art = { full: cell, w: BOSS_P2_ATLAS.cw, h: BOSS_P2_ATLAS.ch };
   BOSS_P2_ART[idx] = art;
   return art;
 }
-/* 제2형태 보스 렌더: 파손 스프라이트 + 균열 자체발광 펄스 + 간헐 전기 아크 (전부 캐시 블릿) */
+/* 제2형태 렌더: 폭주 오라 루프 → 각성 일러스트(호흡 부유) → 자체발광 맥동 → 간헐 아크 */
 function drawBossP2(b, bx, by) {
   const def = BOSSES[b.idx];
   const art = bossP2Art(b.idx);
-  if (!art) { drawBossSprite(b, null, bx, by); return; }
-  const w = def.w, h = def.h, x0 = bx - w / 2, y0 = by - h / 2;
-  setSmooth(false);
-  ctx.drawImage(art.full, x0, y0, w, h);
-  const pulse = 0.5 + 0.32 * Math.sin(G.time * 11 + b.idx) + 0.18 * Math.sin(G.time * 23.7);
-  setComp('lighter'); setSmooth(true); setAlpha(Math.max(0, pulse));
-  ctx.drawImage(art.glow, x0, y0, w, h);
-  const cyc = (G.time + b.idx * 0.37) % 1.9;
-  if (cyc < 0.26) {
-    const d = FXS.bolt_short;
-    fxCore('bolt_short', bx + (b.idx % 2 ? 24 : -22), by - 12, 98, fxFrameOf(d, cyc * 3.4, false), 0, 1 - cyc / 0.26, 0, true, false);
-    xfReset();
+  if (!art) return;
+  const w = def.w, h = def.h;
+  /* ① 폭주 오라 루프 — 보스 뒤에서 맥동하며 타오른다(additive · 2프레임 간격으로 그려 비용 절감) */
+  const loopName = BOSS_P2_LOOP[b.idx] || 'ignite', ld = FXS[loopName];
+  if (ld && FXIMG[loopName] && ((G.fno || 0) & 1) === 0) {
+    const lw = (BOSS_P2_LOOP_SIZE[b.idx] || 236) * (1 + 0.06 * Math.sin(G.time * 6.8 + b.idx));
+    setComp('lighter'); setSmooth(true);
+    fxCore(loopName, bx, by + 4, lw, fxFrameOf(ld, G.time * 1.4, true), 0, 0.46 + 0.10 * Math.sin(G.time * 8 + b.idx), 0, true, false);
+    xfReset(); setComp('source-over'); setSmooth(false); setAlpha(1);
+  }
+  /* ② 각성 일러스트 — 위압적 부유(호흡 스케일) */
+  const br = 1 + 0.022 * Math.sin(G.time * 2.6 + b.idx);
+  const dw = w * br, dh = h * (2 - br);
+  setSmooth(true); setAlpha(1); setComp('source-over');
+  ctx.drawImage(art.full, bx - dw / 2, by - dh / 2, dw, dh);
+  /* ③ 간헐 아크 — 보스별 폭주 원소(0.24초 창) */
+  const cyc = (G.time + b.idx * 0.37) % 2.2;
+  if (cyc < 0.24) {
+    const nm = BOSS_P2_FLASH[b.idx] || 'bolt_short', dd = FXS[nm];
+    if (dd) {
+      setComp('lighter'); setSmooth(true);
+      fxCore(nm, bx + (b.idx % 2 ? 40 : -38), by - 14, 118, fxFrameOf(dd, cyc * 3.6, false), 0, 1 - cyc / 0.24, 0, true, false);
+      xfReset();
+    }
   }
   setAlpha(1); setComp('source-over'); setSmooth(false);
+}
+/* 전환 폭발 체인 — 보스별 폭주 속성에 맞춘 CC0 고화질 시트 연쇄 */
+const BOSS_P2_BURST = [
+  ['reactor_burst', 'large_fireball', 'smoke_ring', 'bolt_blue'],
+  ['shadow_in', 'crescent_slash', 'energy_ring', 'bolt_purple'],
+  ['large_fireball', 'fiery_bloom', 'ember_whirl', 'mushroom_cloud'],
+  ['ice_burst', 'crystal_deton', 'ice_ground', 'ice_shatter'],
+  ['shadow_in', 'bolt_purple', 'slash_shadow', 'warp_jump'],
+  ['smoke_rise', 'healing_cross', 'teleport_gate', 'purify_gold'],
+  ['fiery_bloom', 'crescent_slash', 'purify_pink', 'smoke_ring'],
+  ['storm_cloud', 'bolt_blue', 'bolt_purple', 'chain_arc'],
+  ['mushroom_cloud', 'ember_whirl', 'large_fireball', 'reactor_burst'],
+  ['storm_cloud', 'shadow_in', 'bolt_purple', 'reactor_burst'],
+];
+function spawnBossP2Burst(idx, b) {
+  const x = b.x, y = b.y;
+  if (G.vfx.length < 226) {
+    fxInst('shockwave', x, y, { w: 140, w1: 320, life: .8, alpha: .95 });
+    fxInst('energy_ring', x, y, { w: 110, w1: 290, life: .8, alpha: .9 });
+    const arr = BOSS_P2_BURST[idx] || BOSS_P2_BURST[0];
+    for (let i = 0; i < arr.length; i++) {
+      fxInstD(arr[i], x + rnd(46, -46), y + rnd(40, -40), { w: rnd(160, 120), w1: rnd(250, 186), life: .8, tOff: i * .05, alpha: .95 }, 0.05 + i * 0.09);
+    }
+  }
+  G.p2Cut = { t: 0, life: 1.5, idx, color: BOSSES[idx].color };
 }
 /* ── 챕터별 잡몹 아틀라스 (10장 × 2종 = 20칸 · 5열×4행 256×224) ──
    칸 순서: [장*2+0] = 소형(종류 1·4), [장*2+1] = 대형(종류 2·3·5) — 각 장 테마에 맞춘 전용 몬스터 */
@@ -3178,21 +3184,138 @@ function foeCell(kind, stage) {
   const st = Math.max(0, Math.min(STAGES.length - 1, stage | 0));
   return st * 2 + ((kind === 2 || kind === 3 || kind === 5) ? 1 : 0);
 }
+/* ── v11 몬스터 역동성 — 종류별 모션 프로파일 ─────────────────────────────
+   · 날갯짓(kind 4 급상승/하강 물결) · 호흡(squash & stretch) · 좌우 기울기(sway)
+   · 공격 전조(발사 0.45초 전 움츠림 + 차오르는 오라·경고 링)
+   · 피격 히트스톱(0.045초 정지 + 진동)·백색 플래시·넉백(kx)·찌그러짐(squash)
+   · 격파 시 스프라이트 조각 분열(frags) + 잔상 트레일(돌진형) + 등장 소환 광 */
+const FOE_MOTION = [
+  null,
+  { bobAmp: 5,  bobHz: 2.6, sway: 0.14, breath: 0.070, flapHz: 5.4, flap: 0.060, knock: 95,  frags: 2 },
+  { bobAmp: 7,  bobHz: 2.2, sway: 0.11, breath: 0.060, flapHz: 3.6, flap: 0.050, knock: 70,  frags: 2 },
+  { bobAmp: 9,  bobHz: 1.8, sway: 0.15, breath: 0.060, flapHz: 3.0, flap: 0.055, knock: 55,  frags: 3 },
+  { bobAmp: 12, bobHz: 4.0, sway: 0.18, breath: 0.040, flapHz: 9.0, flap: 0.180, knock: 150, frags: 2 },
+  { bobAmp: 4,  bobHz: 1.6, sway: 0.06, breath: 0.080, flapHz: 2.3, flap: 0.040, knock: 26,  frags: 3 },
+];
+const FRAG_POOL = [], FRAG_CAP = 30;
+const TRAIL_POOL = [], TRAIL_CAP = 20;
+function spawnFoeFrags(f) {
+  const im = IMG['foes_atlas'];
+  if (!im || !im.naturalWidth || !G.frags) return;
+  const idx = f.species != null ? f.species : foeCell(f.kind, G.stage);
+  const sx0 = (idx % FOE_ATLAS.cols) * FOE_ATLAS.cw, sy0 = ((idx / FOE_ATLAS.cols) | 0) * FOE_ATLAS.ch;
+  const M = FOE_MOTION[f.kind] || FOE_MOTION[1];
+  const n = M.frags;
+  for (let i = 0; i < n && G.frags.length < FRAG_CAP; i++) {
+    const pw = FOE_ATLAS.cw * (0.30 + Math.random() * 0.22), ph = FOE_ATLAS.ch * (0.28 + Math.random() * 0.24);
+    const fr = FRAG_POOL.length ? FRAG_POOL.pop() : {};
+    fr.sx = sx0 + Math.random() * (FOE_ATLAS.cw - pw);
+    fr.sy = sy0 + Math.random() * (FOE_ATLAS.ch - ph);
+    fr.sw = pw; fr.sh = ph;
+    const ang = Math.random() * TAU, sp = 70 + Math.random() * 150;
+    fr.x = f.x + rnd(10, -10); fr.y = f.y + rnd(10, -10);
+    fr.vx = Math.cos(ang) * sp + 90; fr.vy = Math.sin(ang) * sp - 40;
+    fr.rot = Math.random() * TAU; fr.vr = (Math.random() - 0.5) * 14;
+    fr.w = f.w * (pw / FOE_ATLAS.cw) * 0.9; fr.h = f.h * (ph / FOE_ATLAS.ch) * 0.9;
+    fr.life = fr.max = 0.34 + Math.random() * 0.20;
+    G.frags.push(fr);
+  }
+}
+function drawFrags() {
+  const im = IMG['foes_atlas'];
+  const arr = G.frags;
+  if (!im || !im.naturalWidth || !arr || !arr.length) return;
+  setSmooth(true);
+  for (let i = 0; i < arr.length; i++) {
+    const fr = arr[i];
+    const a = fr.life / fr.max;
+    if (a <= 0) continue;
+    setAlpha(a > 1 ? 1 : a);
+    xfAt(fr.x, fr.y, fr.rot);
+    ctx.drawImage(im, fr.sx, fr.sy, fr.sw, fr.sh, -fr.w / 2, -fr.h / 2, fr.w, fr.h);
+  }
+  xfReset(); setAlpha(1); setSmooth(false);
+}
+function addFoeTrail(f) {
+  if (!G.trails || G.trails.length >= TRAIL_CAP) return;
+  const tr = TRAIL_POOL.length ? TRAIL_POOL.pop() : {};
+  tr.species = f.species; tr.x = f.x; tr.y = f.y; tr.w = f.w; tr.h = f.h;
+  tr.rot = f.tilt || 0; tr.life = tr.max = 0.16;
+  G.trails.push(tr);
+}
+function drawFoeTrails() {
+  const im = IMG['foes_atlas'];
+  const arr = G.trails;
+  if (!im || !im.naturalWidth || !arr || !arr.length) return;
+  setSmooth(true);
+  for (let i = 0; i < arr.length; i++) {
+    const t = arr[i];
+    const a = (t.life / t.max) * 0.34;
+    if (a <= 0) continue;
+    const idx = t.species;
+    const sx = (idx % FOE_ATLAS.cols) * FOE_ATLAS.cw, sy = ((idx / FOE_ATLAS.cols) | 0) * FOE_ATLAS.ch;
+    setAlpha(a);
+    xfAt(t.x, t.y, t.rot || 0);
+    ctx.drawImage(im, sx, sy, FOE_ATLAS.cw, FOE_ATLAS.ch, -t.w / 2, -t.h / 2, t.w, t.h);
+  }
+  xfReset(); setAlpha(1); setSmooth(false);
+}
 function drawFoe(f) {
   const im = IMG['foes_atlas'];
   if (!im || !im.naturalWidth) return;
   const idx = f.species != null ? f.species : foeCell(f.kind, G.stage);
   const sx = (idx % FOE_ATLAS.cols) * FOE_ATLAS.cw, sy = ((idx / FOE_ATLAS.cols) | 0) * FOE_ATLAS.ch;
+  const M = FOE_MOTION[f.kind] || FOE_MOTION[1];
   const w = f.w, h = f.h;
-  setSmooth(true);
+  const age = f.age != null ? f.age : f.t;
+  const ph = f.phase || 0;
+  /* 절차적 다프레임 모션: 날갯짓(수직 스케일)·호흡·기울기·상하 부유 */
+  let sxk = 1, syk = 1;
+  let rot = Math.sin(age * M.bobHz + ph) * M.sway;
+  let oy = Math.sin(age * M.bobHz * 1.3 + ph) * M.bobAmp * 0.22;
   if (f.kind === 4) {
-    xfAt(f.x, f.y, Math.sin(f.t * 6) * 0.12);
-    ctx.drawImage(im, sx, sy, FOE_ATLAS.cw, FOE_ATLAS.ch, -w / 2, -h / 2, w, h);
-    xfReset();
+    const fl = Math.sin(age * M.flapHz + ph);
+    syk = 1 + fl * M.flap * 1.8; sxk = 1 - fl * M.flap;
+    rot = fl * M.sway + Math.sin(age * 1.7 + ph) * 0.05;
   } else {
-    ctx.drawImage(im, sx, sy, FOE_ATLAS.cw, FOE_ATLAS.ch, f.x - w / 2, f.y - h / 2, w, h);
+    const br = Math.sin(age * M.flapHz + ph);
+    sxk = 1 + br * M.breath; syk = 1 - br * M.breath;
   }
+  /* 피격 찌그러짐 + 넉백 기울기 */
+  const sq = f.squash || 0;
+  if (sq > 0) { sxk += sq * 0.18; syk -= sq * 0.13; rot += sq * 0.12; }
+  /* 공격 전조: 움츠렸다가 발사 순간 늘어난다 */
+  const tele = f.tele || 0;
+  if (tele > 0) { sxk *= 1 - tele * 0.12; syk *= 1 + tele * 0.14; }
+  const rc = f.recoil || 0;
+  if (rc > 0) { sxk *= 1 + rc * 0.16; syk *= 1 - rc * 0.11; rot -= rc * 0.08; }
+  /* 등장 스케일 인 */
+  if (f.spawnT > 0) { const k = 1 - f.spawnT / 0.30; const sc = 0.55 + 0.45 * k; sxk *= sc; syk *= sc; }
+  /* 피격 히트스톱 중 좌우 미세 진동 */
+  const hx = (f.hitStop > 0) ? Math.sin(age * 90) * 1.6 : 0;
+  f.tilt = rot;
+  setSmooth(true);
+  xfAt(f.x + hx, f.y + oy, rot);
+  ctx.scale(sxk, syk);
+  ctx.drawImage(im, sx, sy, FOE_ATLAS.cw, FOE_ATLAS.ch, -w / 2, -h / 2, w, h);
+  xfReset();
   setSmooth(false);
+  /* 공격 전조 발광 — 적탄 발사 직전 차오르는 오라(+중장갑 경고 링) */
+  if (tele > 0.12) {
+    setComp('lighter'); setSmooth(true);
+    drawGlow('#ff8a5a', f.x, f.y, f.r * (1.1 + tele * 1.1), tele * 0.5);
+    if (f.kind === 5 && tele > 0.45) {
+      fxCore('energy_ring', f.x, f.y, f.r * (1.5 + tele * 1.8), fxFrameOf(FXS.energy_ring, G.time * 1.6, true), 0, tele * 0.45, 0, true, false);
+      xfReset();
+    }
+    setAlpha(1); setSmooth(false); setComp('source-over');
+  }
+  /* 등장 순간 소환 광 (중형·중장갑만 — 소형까지 그리면 스폰 물량에서 부담) */
+  if (f.spawnT > 0 && f.kind >= 2) {
+    setComp('lighter'); setSmooth(true);
+    drawGlow(STAGES[G.stage].accent, f.x, f.y, f.r * 1.8, Math.min(0.45, f.spawnT * 1.6));
+    setAlpha(1); setSmooth(false); setComp('source-over');
+  }
 }
 
 /* ── player ─────────────────────────────────────────────── */
@@ -3237,6 +3360,9 @@ function startGame(mode, opts) {
   G.beams = []; G.nova = []; G.strikes = []; G.rushIdx = 0;
   G.vfx = []; G.callout = null; G.chargeP.length = 0; G.chargeSpawn = 0;
   G.bombT = 0; G.charge = 0; G.flash = 0; G.hitFlash = 0; G.shake = 0; G.charged = false;
+  if (G.frags) recycleArr(G.frags, FRAG_POOL, 96);
+  if (G.trails) recycleArr(G.trails, TRAIL_POOL, 96);
+  G.frags = []; G.trails = []; G.ult = null; G.p2Cut = null;
   G.time = 0;
   G.st = 'play';
   show('scr-game');
@@ -3347,9 +3473,10 @@ function spawnFoe(kind, x, y, extra = {}) {
     kind, species: foeCell(kind, G.stage), x, y, t: 0, hp: d.hp * hpScale, maxhp: d.hp * hpScale,
     r: d.r, w: d.w, h: d.h, vx: -d.spd * spdScale, vy: 0, flash: 0,
     fireT: 0.6 + Math.random() * 1.0, score: d.score,
-    baseY: y, sine: !!extra.sine, amp: extra.amp || 0, stopX: extra.stopX || 0,
+    baseY: y, sine: !!extra.sine, amp: extra.amp || (kind === 4 ? 26 : 0), stopX: extra.stopX || 0,
     stopped: false, dead: false, shots: d.shots, burstLeft: 0, burstT: 0,
     fireRate: d.fire * DIFF.mobFireMul * Math.max(DIFF.mobFireMin, 1 - G.stage * DIFF.mobFireStage) / Math.max(0.35, dfc.fire),
+    /* v11 모션 상태 */ age: 0, phase: Math.random() * TAU, kx: 0, squash: 0, recoil: 0, tele: 0, hitStop: 0, spawnT: 0.30, trailT: 0, tilt: 0,
   };
   G.foes.push(f);
 }
@@ -3439,7 +3566,7 @@ function firePrimary() {
     const a = n === 1 ? 0 : (i - (n - 1) / 2) * sp;
     G.pb.push({
       x: P.x + 20, y: P.y, vx: Math.cos(a) * cfg.spd, vy: Math.sin(a) * cfg.spd,
-      dmg: cfg.dmg, shape: cfg.shape, color: ch.color, r: 6,
+      dmg: cfg.dmg * powerDmgMul(P.power), shape: cfg.shape, color: ch.color, r: 6,
       pierce: !!cfg.pierce, kind: 'p', t: 0, ang: a, life: 2.2,
       hb: G.charIdx, rot: a,   /* 무사 전용 탄환 아틀라스 + 진행 방향 회전 캐시 */
     });
@@ -3553,9 +3680,10 @@ function useBomb() {
   G.bombT = 2.0;
   G.p.invuln = Math.max(G.p.invuln, 2.0);
   G.flash = .9;
-  G.shake = 16;
+  G.shake = 24;
   Snd.bomb();
   showCallout(ch.bomb, ch, true);
+  startUlt(ch);
   // clear bullets
   for (let i = 0; i < G.eb.length; i++) { const b = G.eb[i]; if (G.fx.length < FX_CAP) addFx(b.x, b.y, 1, { color: ch.color, sp: 40, life: .35, size: 3 }); }
   const cleared = G.eb.length;
@@ -3579,6 +3707,7 @@ function useBomb() {
     for (let i = 0; i < targets.length; i++) { const f = targets[i]; G.strikes.push({ x: f.x, y: f.y, life: .45 + i * 0.025, dmg: 10, color: ch.color, thunder: true, seed: rnd(999), big: true }); }
   }
   spawnSkillVfx(ch, P, true);
+  spawnUltChain(ch, P);
   paintHUD();
 }
 
@@ -3914,6 +4043,255 @@ function spawnSkillVfx(ch, P, isBomb, targets) {
   }
 }
 
+/* ══════════════════════════════════════════════════════════════
+   v11 비오의(필살기) 전면 연출
+   배경 암전 → 캐릭터 컬러 잔광 → 방사 집중선 → 대형 컷인 배너
+   → 다단 CC0 연쇄 폭발(비트 4회) → 충격파 링 → 잔류 마법진 → 카메라 쉐이크
+   모든 레이어는 1회 베이킹 캔버스 블릿 / 풀링된 fxInst 로만 구성한다.
+   ══════════════════════════════════════════════════════════════ */
+const ULT_BEATS = [0.16, 0.44, 0.76];
+const ULT_BACK_CACHE = [null, null, null, null, null, null, null, null, null, null];
+const ULT_BACK_ORDER = [];
+const ULT_CUT_CACHE = [];
+/* 비오의 배경 — 배경 암전 + 캐릭터 컬러 잔광 + 방사 집중선을 캐릭터별 1장 캔버스에 미리 합성해
+   프레임에는 RGBA 풀스크린 블릿 1회만 수행한다(기존 3-pass: fillRect + 가법 글로우 + 회전 집중선 → 1-pass). */
+function bakeUltBack(ch, idx) {
+  const W = VW, H = VH, RS = 2;
+  const m = mk(W * RS, H * RS);
+  const x = m.x; x.scale(RS, RS);
+  /* ① 배경 암전 */
+  x.fillStyle = 'rgba(4,2,10,0.60)'; x.fillRect(0, 0, W, H);
+  /* ② 캐릭터 컬러 잔광 (중앙 우측 라디얼) */
+  x.globalCompositeOperation = 'lighter';
+  const gr = Math.max(W, H) * 0.78;
+  const g = x.createRadialGradient(W * 0.56, H * 0.42, 0, W * 0.56, H * 0.42, gr);
+  g.addColorStop(0, ch.color + '66'); g.addColorStop(0.42, ch.color + '26'); g.addColorStop(1, ch.color + '00');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  /* ③ 방사 집중선 */
+  let seed = 20261219 + idx * 977;
+  const r2 = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  x.lineCap = 'round';
+  for (let i = 0; i < 84; i++) {
+    const a = r2() * TAU;
+    const rOut = 440, rIn = 96 + r2() * 170;
+    x.strokeStyle = 'rgba(255,255,255,' + (0.20 + r2() * 0.5).toFixed(3) + ')';
+    x.lineWidth = 0.6 + r2() * 2.4;
+    x.beginPath();
+    x.moveTo(W / 2 + Math.cos(a) * rOut, H / 2 + Math.sin(a) * rOut);
+    x.lineTo(W / 2 + Math.cos(a) * rIn, H / 2 + Math.sin(a) * rIn);
+    x.stroke();
+  }
+  x.globalCompositeOperation = 'source-over';
+  return m.c;
+}
+function ultBackdrop(ch, idx) {
+  let c = ULT_BACK_CACHE[idx];
+  if (!c) {
+    c = bakeUltBack(ch, idx);
+    ULT_BACK_CACHE[idx] = c;
+    ULT_BACK_ORDER.push(idx);
+    if (ULT_BACK_ORDER.length > 2) { const old = ULT_BACK_ORDER.shift(); ULT_BACK_CACHE[old] = null; }
+  }
+  return c;
+}
+/* 대형 컷인 배너 — 사선 밴드 + 초상화 클립 + 한자 비오의 명칭 (무사별 1회 베이킹) */
+function bakeUltCut(ch) {
+  const idx = Math.max(0, CHARS.indexOf(ch));
+  if (ULT_CUT_CACHE[idx]) return ULT_CUT_CACHE[idx];
+  const W = VW, H = 132, RS = 2;
+  const m = mk(W * RS, H * RS);
+  const x = m.x; x.scale(RS, RS);
+  x.save();
+  x.beginPath();
+  x.moveTo(0, 26); x.lineTo(W, 2); x.lineTo(W, H - 30); x.lineTo(0, H - 4); x.closePath();
+  x.clip();
+  const bg = x.createLinearGradient(0, 0, W, 0);
+  bg.addColorStop(0, 'rgba(6,4,11,.97)'); bg.addColorStop(.55, 'rgba(14,8,22,.92)'); bg.addColorStop(1, 'rgba(6,4,11,.42)');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  /* 속도선 */
+  const sl = x.createLinearGradient(0, 0, W, 0);
+  sl.addColorStop(0, ch.color); sl.addColorStop(1, ch.aura);
+  x.strokeStyle = sl; x.globalAlpha = .30; x.lineWidth = 1;
+  for (let i = 0; i < 16; i++) {
+    const yy = 6 + ((i * 31) % (H - 12));
+    const ln = 24 + ((i * 53) % 100);
+    const xx = W - ((i * 97) % W);
+    x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx - ln, yy); x.stroke();
+  }
+  x.globalAlpha = 1;
+  /* 초상화 크게 (portraits_atlas 5열×2행 · 420×560 칸) */
+  const pim = PORTRAIT_CANVAS || PORTRAIT_IMG;
+  if (pim && (pim.naturalWidth || pim.width)) {
+    const col = idx % 5, row = (idx / 5) | 0;
+    const sx = col * 420, sy = row * 560;
+    x.save();
+    x.beginPath();
+    x.moveTo(58, H + 8); x.lineTo(58 + 40, -8); x.lineTo(58 + 40 + 122, -8); x.lineTo(58 + 122, H + 8); x.closePath();
+    x.clip();
+    x.drawImage(pim, sx + 40, sy + 10, 340, 430, 44, -8, 190, 152);
+    x.restore();
+  }
+  x.restore();
+  /* 사선 슬래시 트림 */
+  x.strokeStyle = ch.color; x.lineWidth = 2.6; x.beginPath(); x.moveTo(0, 26); x.lineTo(W, 2); x.stroke();
+  x.strokeStyle = ch.aura; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, H - 4); x.lineTo(W, H - 30); x.stroke();
+  /* 한자 대형 명칭 + 한글 스킬명 */
+  const bomb = ch.bomb || {}, hanja = bomb.hanja || ch.hanja || '', text = bomb.name || '';
+  x.textAlign = 'right'; x.textBaseline = 'middle';
+  const rx = W - 14;
+  x.font = '400 42px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
+  x.lineJoin = 'round';
+  x.shadowColor = ch.color; x.shadowBlur = 16 * RS;
+  x.strokeStyle = 'rgba(6,4,11,.95)'; x.lineWidth = 7; x.strokeText(hanja, rx, 48);
+  const tg = x.createLinearGradient(0, 20, 0, 80);
+  tg.addColorStop(0, '#ffffff'); tg.addColorStop(.45, ch.aura); tg.addColorStop(1, ch.color);
+  x.fillStyle = tg; x.fillText(hanja, rx, 48);
+  x.shadowBlur = 0;
+  x.font = '700 14px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
+  x.fillStyle = '#fff8e8'; x.fillText('✦ 飛奧義 · ' + text, rx, 92);
+  x.font = '700 9.5px "Galmuri11", "Noto Sans CJK KR", monospace';
+  x.fillStyle = ch.aura; x.fillText(ch.name + ' ' + ch.hanja + ' · 必殺', rx, 114);
+  const res = { c: m.c, w: W, h: H };
+  ULT_CUT_CACHE[idx] = res;
+  return res;
+}
+/* 흑영 분신용 — 무사 스프라이트 실루엣(1회 베이킹) */
+const HERO_SIL = [];
+function heroSilhouette(ci) {
+  if (HERO_SIL[ci]) return HERO_SIL[ci];
+  const ch = CHARS[ci]; if (!ch) return null;
+  const im = IMG[`hero_${String(ch.spr).padStart(2, '0')}_b`];
+  if (!im || !im.naturalWidth) return null;
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const x = c.getContext('2d');
+  x.drawImage(im, 0, 0);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = '#9a6cff';
+  x.fillRect(0, 0, c.width, c.height);
+  HERO_SIL[ci] = c;
+  return c;
+}
+function startUlt(ch) {
+  const idx = Math.max(0, CHARS.indexOf(ch));
+  G.ult = { t: 0, life: 1.80, id: ch.id, idx, color: ch.color, aura: ch.aura, ch, beats: ULT_BEATS, beat: 0 };
+  ultBackdrop(ch, idx);
+  bakeUltCut(ch);
+}
+/* 비트 타격 — 충격파 링 + 섬광 + 캐릭터별 연쇄 폭발 */
+function ultBeatFx(u, bi) {
+  const id = u.id, ch = u.ch;
+  const cx = VW * (0.62 - bi * 0.03), cy = VH * (0.30 + bi * 0.10);
+  G.shake = Math.max(G.shake, 11 + (bi % 2) * 5);
+  if (bi !== 1) vfxAdd({ type: 'flash', x: cx, y: cy, r: 82, life: .18, color: ch.aura });
+  fxInst('shockwave', cx, cy, { w: 70 + bi * 10, w1: 150 + bi * 12, life: .46, alpha: .8 });
+  /* 세 비트 중 한 번씩만 캐릭터 원소 타격(작게) — 대형 연출은 발동 순간 체인이 담당 */
+  if (bi !== 1) return;
+  const dx = rnd(VW - 80, 90), dy = rnd(VH - 130, 80);
+  if (id === 'yeonhwa') fxInstD('purify_gold', dx, dy, { w: 110, w1: 150, life: .55, alpha: .95 }, .02);
+  else if (id === 'cheongpung') fxInstD('crescent_slash', dx, dy, { w: 140, w1: 160, life: .32, rot: rnd(.5, -.5), alpha: .95 }, .02);
+  else if (id === 'heukyeong') fxInstD('slash_shadow', dx, dy, { w: 130, w1: 150, life: .38, rot: rnd(TAU), alpha: .95 }, .02);
+  else if (id === 'hwaryeon') fxInstD('fiery_bloom', dx, dy, { w: 110, w1: 150, life: .55, alpha: .95 }, .02);
+  else if (id === 'baekseol') fxInstD('crystal_deton', dx, dy, { w: 100, w1: 140, life: .5, alpha: .95 }, .02);
+  else if (id === 'noejeon') fxInstD('bolt_blue', dx, dy, { w: 100, w1: 125, life: .35, alpha: .95 }, .02);
+  else if (id === 'geumgang') fxInstD('energy_ring', dx, dy, { w: 100, w1: 150, life: .55, alpha: .9 }, .02);
+  else if (id === 'wolha') fxInstD('energy_ring', dx, dy, { w: 95, w1: 140, life: .55, alpha: .9 }, .02);
+  else if (id === 'dokgo') fxInstD('smoke_rise', dx, dy, { w: 95, w1: 125, life: .7, alpha: .9 }, .02);
+  else if (id === 'cheonseong') fxInstD('plasma_burst', dx, dy, { w: 95, w1: 130, life: .45, alpha: .95 }, .02);
+}
+/* 비오의 발동 순간 — 캐릭터 컨셉에 맞춘 화면 전면 연쇄 폭발 체인 */
+function spawnUltChain(ch, P) {
+  const id = ch.id;
+  const cx = VW * 0.58, cy = VH * 0.40;
+  if (id === 'yeonhwa') {
+    fxInstD('purify_gold', cx, cy, { w: 120, w1: 160, life: .7, alpha: .9 }, .02);
+    fxInstD('healing_cross', rnd(VW - 70, 70), rnd(VH - 110, 100), { w: 80, w1: 105, life: .45, alpha: .92 }, .10);
+    fxInstD('reactor_burst', P.x + 30, P.y, { w: 100, w1: 145, life: .55, alpha: .95 }, .06);
+  } else if (id === 'cheongpung') {
+    for (let i = 0; i < 2; i++) fxInstD('crescent_slash', rnd(VW - 90, 120), rnd(VH - 100, 70), { w: rnd(150, 120), vx: -rnd(520, 320), life: .38, rot: rnd(.4, -.4), alpha: .95 }, .04 + i * .1);
+    fxInstD('slash_cluster', cx, cy, { w: 130, w1: 160, life: .45, rot: rnd(TAU), alpha: .85 }, .08);
+  } else if (id === 'heukyeong') {
+    fxInstD('warp_jump', rnd(VW - 80, 100), rnd(VH - 120, 100), { w: 85, w1: 115, life: .45, alpha: .9 }, .04);
+    for (let i = 0; i < 2; i++) fxInstD('slash_shadow', rnd(VW - 80, 80), rnd(VH - 90, 80), { w: rnd(140, 110), life: .36, rot: rnd(TAU), vr: rnd(2, -2), alpha: .95 }, .08 + i * .1);
+    for (let i = 0; i < 3; i++) vfxAdd({ type: 'clone', x: -30 - i * 26, y: VH * (0.25 + i * 0.25) + rnd(20, -20), vx: rnd(760, 560), vy: rnd(40, -40), life: .42 + i * 0.04, rot: 0, alpha: .8 });
+  } else if (id === 'hwaryeon') {
+    fxInstD('large_fireball', cx, cy, { w: 110, w1: 150, life: .65, alpha: .95 }, .02);
+    fxInstD('fiery_bloom', rnd(VW - 70, 60), rnd(VH - 100, 80), { w: 110, w1: 140, life: .55, alpha: .95 }, .10);
+    fxInstD('mushroom_cloud', VW * .64, VH * .36, { w: 110, w1: 160, life: .8, alpha: .95 }, .20);
+  } else if (id === 'baekseol') {
+    fxInstD('ice_burst', cx, cy, { w: 110, w1: 150, life: .6, alpha: .95 }, .02);
+    fxInstD('crystal_deton', rnd(VW - 70, 60), rnd(VH - 110, 90), { w: 100, w1: 135, life: .55, alpha: .95 }, .10);
+    fxInstD('ice_ground', VW * .64, VH - 90, { w: 95, w1: 125, life: .6, alpha: .9 }, .14);
+  } else if (id === 'noejeon') {
+    fxInstD('storm_cloud', VW * .56, 76, { w: 140, w1: 175, life: 1.1, loop: true, alpha: .95 }, .02);
+    fxInstD('bolt_blue', rnd(VW - 70, 40), rnd(VH - 90, 70), { w: 100, w1: 125, life: .38, alpha: .95 }, .08);
+    fxInstD('bolt_charge', cx, cy, { w: 85, w1: 120, life: .45, alpha: .95 }, .05);
+  } else if (id === 'geumgang') {
+    fxInstD('heavy_stomp', cx, cy, { w: 115, w1: 155, life: .6, alpha: .95 }, .02);
+    fxInstD('energy_ring', rnd(VW - 60, 60), rnd(VH - 100, 80), { w: 105, w1: 150, life: .6, alpha: .85 }, .12);
+  } else if (id === 'wolha') {
+    fxInstD('teleport_gate', rnd(VW - 70, 70), rnd(VH - 110, 90), { w: 90, w1: 125, life: .65, alpha: .85 }, .05);
+    fxInstD('energy_ring', rnd(VW - 60, 60), rnd(VH - 100, 80), { w: 100, w1: 145, life: .6, alpha: .9 }, .12);
+    fxInstD('spirit_pink', cx, cy, { w: 100, w1: 155, life: .85, loop: true, vr: 2, alpha: .85 }, .05);
+  } else if (id === 'dokgo') {
+    fxInstD('poison_bloom', cx, cy, { w: 115, w1: 155, life: .75, loop: true, alpha: .95 }, .02);
+    fxInstD('slime_splat', rnd(VW - 70, 60), rnd(VH - 100, 90), { w: 95, w1: 130, life: .55, alpha: .95 }, .10);
+    fxInstD('smoke_rise', rnd(VW - 70, 70), rnd(VH - 110, 90), { w: 90, w1: 120, life: .8, alpha: .85 }, .18);
+  } else if (id === 'cheonseong') {
+    fxInstD('reactor_burst', cx, cy, { w: 110, w1: 155, life: .65, alpha: .95 }, .02);
+    fxInstD('plasma_burst', rnd(VW - 70, 60), rnd(VH - 100, 80), { w: 95, w1: 125, life: .5, alpha: .95 }, .10);
+    fxInstD('energy_ring', rnd(VW - 60, 60), rnd(VH - 100, 80), { w: 100, w1: 145, life: .6, alpha: .9 }, .18);
+  }
+}
+function drawUltBack() {
+  const u = G.ult;
+  if (!u) return;
+  const t = u.t;
+  /* 암전·집중선은 발동 1.2초까지만 — 이후 0.6초는 잔류 이펙트·컷인 아웃만 */
+  if (t >= 1.2) return;
+  const k = t < 0.10 ? t / 0.10 : t > 0.92 ? Math.max(0, (1.2 - t) / 0.28) : 1;
+  if (k <= 0) return;
+  const c = ultBackdrop(u.ch, u.idx);
+  ctx.setTransform(SS, 0, 0, SS, 0, 0);
+  setComp('source-over'); setSmooth(true);
+  setAlpha(Math.min(1, Math.max(0, k * (0.94 + 0.06 * Math.sin(t * 22)))));
+  ctx.drawImage(c, 0, 0, VW, VH);
+  setAlpha(1); setSmooth(false);
+  xfReset();
+}
+function drawP2CutBack() {
+  const c = G.p2Cut;
+  if (!c) return;
+  const t = c.t, life = c.life;
+  const k = t < 0.10 ? t / 0.10 : t > life - 0.35 ? Math.max(0, (life - t) / 0.35) : 1;
+  if (k <= 0) return;
+  ctx.setTransform(SS, 0, 0, SS, 0, 0);
+  setComp('source-over'); setAlpha(1);
+  ctx.fillStyle = 'rgba(16,2,6,' + (0.46 * k).toFixed(3) + ')';
+  ctx.fillRect(0, 0, VW, VH);
+  setComp('lighter'); setSmooth(true);
+  setAlpha(Math.max(0, 0.26 * k * (0.75 + 0.25 * Math.sin(t * 24))));
+  ctx.drawImage(auraSpr(c.color, 'cc'), 0, 0, VW, VH);
+  setAlpha(1); setSmooth(false); setComp('source-over');
+  xfReset();
+}
+function drawUltFront() {
+  const u = G.ult;
+  if (!u) return;
+  const ct = u.t - 0.02, cin = 0.13, hold = 0.70, cout = 0.16;
+  if (ct < 0 || ct >= cin + hold + cout) return;
+  const cut = bakeUltCut(u.ch);
+  let x;
+  if (ct < cin) { const e = ct / cin; x = -(1 - e * e * (3 - 2 * e)) * VW; }
+  else if (ct < cin + hold) x = 0;
+  else { const e = (ct - cin - hold) / cout; x = (e * e * (3 - 2 * e)) * VW; }
+  const y = 140 + Math.sin(ct * 3.2) * 5 - (1 - Math.min(1, ct / cin)) * 16;
+  ctx.setTransform(SS, 0, 0, SS, Math.round(x) * SS, Math.round(y) * SS);
+  setAlpha(1); setComp('source-over'); setSmooth(true);
+  ctx.drawImage(cut.c, 0, 0, VW, cut.h);
+  setAlpha(1); setSmooth(false);
+  xfReset();
+}
+
 /* ── skill VFX rendering ────────────────────────────────── */
 function drawNova(n) {
   const p = clamp((n.r - 8) / Math.max(1, n.max - 8), 0, 1);
@@ -4022,6 +4400,16 @@ function drawVfx() {
       case 'beam':
         drawBeamStyled(v.x, v.y, v.life - v.t, v.life, v.char || v.style, v.big);
         break;
+      case 'clone': {
+        const sil = heroSilhouette(v.ci != null ? v.ci : G.charIdx);
+        if (!sil) break;
+        setSmooth(true);
+        const ca = (v.alpha == null ? 0.8 : v.alpha) * Math.min(1, (1 - p) * 1.8);
+        setAlpha(ca);
+        ctx.setTransform(SS, 0, 0, SS, (v.x + xfShakeX) * SS, (v.y + xfShakeY) * SS);
+        ctx.drawImage(sil, -30, -26, 60, 52);
+        break;
+      }
     }
   }
   xfReset(); setAlpha(1); setSmooth(false); setComp('source-over');
@@ -4125,6 +4513,7 @@ function drawChargeFx(P, ch) {
 function drawCallout() {
   const c = G.callout;
   if (!c || !c.img || c.t < 0 || c.t >= c.life) return;
+  if (c.bomb) return;   /* v11: 비오의는 대형 컷인 배너(drawUltFront)가 대체 */
   const p = c.t / c.life;
   const inP = Math.min(1, c.t / 0.14);
   const outP = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
@@ -4149,6 +4538,14 @@ function damageFoe(f, dmg) {
   if (f.dead) return;
   f.hp -= dmg;
   f.flash = 1;
+  /* v11 피격 반응 — 탄환·폭발 등 알맹이 타격(>=3)에만 히트스톱·넉백·찌그러짐(지속 피해 틱 제외) */
+  if (dmg >= 3) {
+    const M = FOE_MOTION[f.kind] || FOE_MOTION[1];
+    f.squash = Math.max(f.squash || 0, 1);
+    f.hitStop = Math.max(f.hitStop || 0, 0.045);
+    f.kx = (f.kx || 0) + M.knock * rnd(1.15, 0.65);
+    f.tele = Math.max(0, (f.tele || 0) - 0.35);   /* 맞으면 전조가 흔들린다 */
+  }
   if (f.hp <= 0) {
     f.dead = true;
     G.combo++; G.comboT = 2.4; G.kills++;
@@ -4156,6 +4553,7 @@ function damageFoe(f, dmg) {
     addScore(f.score);
     addFx(f.x, f.y, 14, { color: '#ffd27a', sp: 130, life: .5, size: 4 });
     addFx(f.x, f.y, 8, { color: STAGES[G.stage].accent, sp: 90, life: .6, size: 5 });
+    spawnFoeFrags(f);
     Snd.boom();
     const dr = (G.diff || DIFFS[1]).drops || 1;
     if (Math.random() < Math.min(.60, .16 * dr)) spawnItem(f.x, f.y, 'P');
@@ -4190,17 +4588,14 @@ function damageBoss(b, dmg, cls) {
   } else if (b.phase === 1 && b.hp <= b.maxhp * 0.5) {
     b.phase = 2;
     unlockCodex('boss' + b.idx + 'p2');
-    b.flash = 1; G.shake = 22; G.flash = 1;
+    b.flash = 1; G.shake = 26; G.flash = 1.1;
     addText(b.x, b.y - 60, '제2형태 · 폭주', '#ff7a6a');
     banner('제2형태 · 폭주!', 'ENRAGED', 'warn');
-    Snd.warn();
+    Snd.warn(); Snd.bigboom();
     recycleArr(G.eb, EB_POOL, EB_POOL_CAP);
-    /* 전환 연출: 파편 비산(풀링 파티클) + 충격파/원소 시트(캐시 블릿) + 파손 아트 프리베이크 */
-    if (G.fx.length < FX_CAP) { addFx(b.x, b.y, 26, BOSS_P2_BURST_A); addFx(b.x, b.y, 14, BOSS_P2_BURST_B); }
-    if (G.vfx.length < 238) {
-      fxInst('shockwave', b.x, b.y, { w: 120, w1: 300, life: .7, alpha: .9 });
-      fxInst(BOSS_P2_ELEM[b.idx] || 'hit_sparks', b.x, b.y, { w: 140, w1: 210, life: .55, alpha: .85 });
-    }
+    /* 전환 연출: 암전 + 경고 배너 + 장갑 파열 파편 + 다층 CC0 폭주 연쇄 + 충격파 링 + 화면 플래시 */
+    if (G.fx.length < FX_CAP) { addFx(b.x, b.y, 30, BOSS_P2_BURST_A); addFx(b.x, b.y, 18, BOSS_P2_BURST_B); }
+    spawnBossP2Burst(b.idx, b);
     bossP2Art(b.idx);
   }
   return taken;
@@ -4303,10 +4698,10 @@ function bossUpdate(b, dt) {
     b.x = lerp(b.x, VW - 104, Math.min(1, dt * 3.2));
     return;
   }
-  // hover
+  // hover — 제2형태는 부유 폭·진동이 커지고 광폭하게 움직인다
   const spd = b.phase === 2 ? 1.65 : 1.1;
-  b.y = VH * 0.46 + Math.sin(b.t * 0.9 * spd) * 92 + Math.sin(b.t * 1.7) * 22;
-  b.x = VW - 104 + Math.sin(b.t * 0.55 * spd) * 16;
+  b.y = VH * 0.46 + Math.sin(b.t * 0.9 * spd) * 92 + Math.sin(b.t * 1.7) * 22 + (b.phase === 2 ? Math.sin(b.t * 3.4) * 9 : 0);
+  b.x = VW - 104 + Math.sin(b.t * 0.55 * spd) * (b.phase === 2 ? 26 : 16) + (b.phase === 2 ? Math.sin(b.t * 2.9) * 5 : 0);
   b.patT += dt;
   const cycle = b.phase === 2 ? DIFF.bossCycleP2 : DIFF.bossCycleP1;
   if (b.patT > cycle) { b.patT = 0; b.pat = (b.pat + 1) % BOSSES[b.idx].patterns.length; }
@@ -4575,6 +4970,13 @@ function update(dt) {
   G.t += dt; G.stageT += dt; G.time += dt;
   G.scroll += dt * 60;
   updateAmbient(dt);
+  /* v11 비오의 컷인·연쇄 타임라인 / 보스 2페이즈 전환 암전 */
+  if (G.ult) {
+    const u = G.ult; u.t += dt;
+    while (u.beat < u.beats.length && u.t >= u.beats[u.beat]) { ultBeatFx(u, u.beat); u.beat++; }
+    if (u.t >= u.life) G.ult = null;
+  }
+  if (G.p2Cut) { G.p2Cut.t += dt; if (G.p2Cut.t >= G.p2Cut.life) G.p2Cut = null; }
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 60);
   if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 3);
   if (G.hitFlash > 0) G.hitFlash = Math.max(0, G.hitFlash - dt * 2.4);
@@ -4663,30 +5065,57 @@ function update(dt) {
     storyOpen('boss', G.stage, () => { if (!G.boss && G.st === 'play') spawnBoss(G.stage); });
   }
 
-  /* foes */
+  /* foes — v11: 종류별 궤적 + 공격 전조 + 히트스톱/넉백/찌그러짐 */
   const foesU = G.foes;
   for (let fi = 0; fi < foesU.length; fi++) {
     const f = foesU[fi];
-    f.t += dt;
+    f.t += dt; f.age = (f.age || 0) + dt;
     if (f.flash > 0) f.flash -= dt * 5;
-    if (f.stopX && f.x < f.stopX) { f.vx = 0; f.stopped = true; }
-    f.x += f.vx * dt;
-    if (f.sine) f.y = f.baseY + Math.sin(f.t * 2.2 + f.x * 0.01) * f.amp;
-    else f.y += f.vy * dt;
+    if (f.squash > 0) f.squash = Math.max(0, f.squash - dt * 7);
+    if (f.recoil > 0) f.recoil = Math.max(0, f.recoil - dt * 6);
+    if (f.spawnT > 0) f.spawnT = Math.max(0, f.spawnT - dt);
+    if (f.hitStop > 0) f.hitStop -= dt;
+    else {
+      if (f.stopX && f.x < f.stopX) { f.vx = 0; f.stopped = true; }
+      f.x += (f.vx + (f.kx || 0)) * dt;
+      if (f.kind === 4) {
+        /* 돌진형: 급상승·하강 물결 궤적 + 추진 잔상 */
+        f.y = f.baseY + Math.sin(f.t * 4.2 + f.phase) * f.amp;
+        f.x += Math.sin(f.t * 1.4 + f.phase) * 22 * dt;
+        f.trailT -= dt;
+        if (f.trailT <= 0) { f.trailT = 0.10; addFoeTrail(f); }
+      } else if (f.kind === 3) {
+        /* 선회형: 완만한 8자 부유 */
+        f.y = f.baseY + Math.sin(f.t * 1.7 + f.phase) * 18 + Math.sin(f.t * 0.9 + f.phase * 2) * 8;
+      } else if (f.sine) {
+        f.y = f.baseY + Math.sin(f.t * 2.2 + f.x * 0.01) * f.amp;
+      } else {
+        f.y += f.vy * dt;
+        if (f.kind === 5) f.y += Math.sin(f.t * 2.3 + f.phase) * 14 * dt;   /* 중장갑: 느린 발구름 */
+      }
+    }
+    if (f.kx) { f.kx -= f.kx * Math.min(1, dt * 9); if (Math.abs(f.kx) < 2) f.kx = 0; }
     if (f.y < 20 || f.y > VH - 16) f.vy *= -1;
     // fire
     if (f.fireRate) {
       const dfc = G.diff || DIFFS[1];
+      /* 공격 전조: 발사 0.45초 전부터 차오르는 텔레그래프(맞으면 흔들림) */
+      const teleOn = f.x < VW - 6 && f.x > 20 && f.fireT > 0 && f.fireT <= 0.45 && f.burstLeft <= 0 && f.hitStop <= 0;
+      f.tele = teleOn ? Math.min(1, Math.max(f.tele || 0, 1 - f.fireT / 0.45)) : Math.max(0, (f.tele || 0) - dt * 5);
       if (f.burstLeft > 0) {
         f.burstT -= dt;
         if (f.burstT <= 0) {
           f.burstLeft--; f.burstT = 0.18;
-          if (f.x < VW - 10 && f.x > 30) fireFoeShot(f, (DIFF.mobBulletBase + G.stage * DIFF.mobBulletStage) * (dfc.bulletSpd || 1), STAGES[G.stage].accent);
+          if (f.x < VW - 10 && f.x > 30) {
+            fireFoeShot(f, (DIFF.mobBulletBase + G.stage * DIFF.mobBulletStage) * (dfc.bulletSpd || 1), STAGES[G.stage].accent);
+            f.recoil = 0.8; f.squash = Math.max(f.squash, 0.5);
+          }
         }
       }
       f.fireT -= dt;
       if (f.fireT <= 0 && f.x < VW - 10 && f.x > 30) {
         f.fireT = f.fireRate;
+        f.recoil = 1; f.squash = Math.max(f.squash, 0.7); f.tele = 0;
         fireFoeShot(f, (DIFF.mobBulletBase + G.stage * DIFF.mobBulletStage) * (dfc.bulletSpd || 1), STAGES[G.stage].accent);
         // 수라: 빠른 2연사 — 0.18초 뒤 같은 탄막을 한 번 더(탄 사이 틈 확보)
         if ((dfc.volley || 1) > 1 && (f.kind === 1 || f.kind === 2 || f.kind === 5)) {
@@ -4954,6 +5383,22 @@ function update(dt) {
     vfx.length = vw;
   }
   if (G.callout) { G.callout.t += dt; if (G.callout.t >= G.callout.life) G.callout = null; }
+
+  /* v11: 격파 파편·돌진 잔상 (풀링) */
+  if (G.frags && G.frags.length) {
+    const frs = G.frags;
+    for (let i = 0; i < frs.length; i++) {
+      const fr = frs[i]; fr.life -= dt;
+      fr.x += fr.vx * dt; fr.y += fr.vy * dt; fr.vy += 260 * dt; fr.vx *= 0.985;
+      fr.rot += fr.vr * dt;
+    }
+    sweepLifeSwap(frs, FRAG_POOL, 96);
+  }
+  if (G.trails && G.trails.length) {
+    const trs = G.trails;
+    for (let i = 0; i < trs.length; i++) trs[i].life -= dt;
+    sweepLifeSwap(trs, TRAIL_POOL, 96);
+  }
 
   /* cleanup (in-place, no array reallocation; dead bullets/particles go back to their pools) */
   sweepDeadSwap(G.foes, null, 0);
@@ -5532,6 +5977,7 @@ function paintHUDLight() {
 
 /* ── render ─────────────────────────────────────────────── */
 function render() {
+  G.fno = (G.fno || 0) + 1;
   if (!ITEM_SPR.coin) { buildOverlays(); buildItemSprites(); }
   const sh = G.shake;
   xfShakeX = sh > 0.4 ? rnd(sh, -sh) * .5 : 0;
@@ -5559,6 +6005,10 @@ function render() {
     setAlpha(1); setComp('source-over'); setSmooth(false);
   }
 
+  // v11 비오의 배경 암전·집중선 / 보스 2페이즈 전환 암전
+  drawUltBack();
+  drawP2CutBack();
+
   // items (cached pickup sprites)
   const items = G.items;
   if (items.length) {
@@ -5575,6 +6025,9 @@ function render() {
       }
     }
   }
+
+  // foe trails (돌진형 잔상)
+  drawFoeTrails();
 
   // foes
   const foes = G.foes;
@@ -5594,7 +6047,10 @@ function render() {
     }
   }
 
-  // boss (cached aura sprite + additive flash; phase-2 = baked crack/scorch sprite + enrage fx)
+  // foe frags (격파 분열 조각)
+  drawFrags();
+
+  // boss (cached aura sprite + additive flash; phase-2 = 전용 각성 아트 + 폭주 루프)
   if (G.boss) {
     const b = G.boss;
     const bd = BOSSES[b.idx];
@@ -5810,6 +6266,9 @@ function render() {
     ctx.drawImage(auraSpr(charDef().color, 'ff'), 0, 0, VW, VH);
     setAlpha(1); setSmooth(false); setComp('source-over');
   }
+
+  // v11 대형 비오의 컷인 배너
+  drawUltFront();
 
   // skill name callout (baked banner canvas)
   drawCallout();
@@ -6320,6 +6779,10 @@ window.SKY = {
   goto(i) { startStage(i); },
   killBoss() { if (G.boss) { G.boss.entering = 0; damageBoss(G.boss, 999999); } },
   hitBoss(raw, cls) { return G.boss ? damageBoss(G.boss, raw, cls) : 0; },
+  dmgInfo() { return CHARS.map(c => ({ id: c.id, name: c.name, before: BASE_DMG_BEFORE[c.id], base: c.shot.dmg, pct: +(c.shot.dmg / BASE_DMG_BEFORE[c.id] * 100 - 100).toFixed(1), dmgLv: [1, 2, 3].map(p => +(c.shot.dmg * POWER_DMG_MUL[p]).toFixed(2)), rate: c.shot.rate })); },
+  ultInfo() { return { active: !!G.ult, t: G.ult ? +G.ult.t.toFixed(2) : 0, life: G.ult ? G.ult.life : 0, id: G.ult ? G.ult.id : null, vfx: G.vfx.length, backs: ULT_BACK_CACHE.filter(Boolean).length, cuts: ULT_CUT_CACHE.filter(Boolean).length }; },
+  p2Info() { const im = IMG['boss_p2_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, arts: Object.keys(BOSS_P2_ART).length, phase: G.boss ? G.boss.phase : 0, cut: !!G.p2Cut }; },
+  foeFxInfo() { let tele = 0, sq = 0, hs = 0; for (const f of G.foes) { if (f.tele > 0.02) tele++; if ((f.squash || 0) > 0.05) sq++; if (f.hitStop > 0) hs++; } return { live: G.foes.length, tele, squash: sq, hitstop: hs, frags: G.frags ? G.frags.length : 0, trails: G.trails ? G.trails.length : 0 }; },
   power(n) { if (G.p) { G.p.power = n; paintHUD(); } },
   chargeNow() { G.charge = 1; G.charged = true; },
   chargeInfo() { return { charging: !!(G.p && G.p.charging), holds: G.p && G.p.chargeHolds ? { drag: !!G.p.chargeHolds.drag, pad: !!G.p.chargeHolds.pad, key: !!G.p.chargeHolds.key } : null, charge: +G.charge.toFixed(4), full: G.charge >= 0.999, canRelease: G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN, shots: G.stats.charges }; },
