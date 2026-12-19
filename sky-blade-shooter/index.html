@@ -490,17 +490,50 @@ canvas{display:block}
 .sb-line{margin-top:3px;font-size:12.5px;line-height:1.45;color:#f5eddc;word-break:keep-all}
 .sb-dots{flex:1;min-width:0;font-family:var(--f-pixel);font-size:8px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){
-  .sb-dialog{grid-template-columns:40px minmax(0,1fr) 40px;gap:5px}
-  .sb-port{width:40px;height:52px}
+  .sb-dialog{grid-template-columns:46px minmax(0,1fr) 46px;gap:5px}
+  .sb-port{width:46px;height:60px}
   .sb-line{font-size:12px;line-height:1.42}
   .sb-ntext{font-size:12.5px}
 }
 
+/* ── story CG frame (chapter key art · 16:9 · atlas 5×1 = 800×450 칸) ── */
+.storybox{display:none;flex-direction:column;min-width:0}
+.storybox.on{display:flex}
+.sb-cg{position:relative;width:100%;aspect-ratio:16/9;flex:none;border-radius:13px;overflow:hidden;z-index:1;
+  margin-bottom:-16px;background:#0a0714;border:1px solid rgba(232,194,104,.5);
+  box-shadow:0 16px 34px -18px #000,0 0 0 3px rgba(8,5,14,.9),inset 0 0 0 1px rgba(255,255,255,.05);pointer-events:none}
+.sb-cg-img,.sr-cg-img{position:absolute;inset:0;background-repeat:no-repeat;background-size:500% 100%;background-position:0% 0%;
+  opacity:1;transition:opacity .32s ease}
+.sb-cg-img.loading,.sr-cg-img.loading{opacity:0}
+.cg-a{background-image:url("sprites/story_cg_a.webp")}
+.cg-b{background-image:url("sprites/story_cg_b.webp")}
+.sb-cg::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,4,12,0) 50%,rgba(6,4,12,.6) 100%),radial-gradient(120% 95% at 50% 40%,transparent 58%,rgba(0,0,0,.26) 100%)}
+.sb-cg-cap{position:absolute;left:8px;top:8px;z-index:2;font-family:var(--f-pixel);font-size:8px;letter-spacing:.06em;
+  color:#fff1cf;background:rgba(10,6,16,.66);border:1px solid rgba(232,194,104,.46);padding:3px 8px;border-radius:99px;
+  max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-cg-port{position:absolute;left:7%;bottom:0;width:23%;aspect-ratio:3/4;z-index:2;display:none;
+  background-image:url("sprites/portraits_atlas.webp");background-size:500% 200%;background-repeat:no-repeat;
+  border-radius:10px 10px 0 0;border:1px solid rgba(255,224,138,.78);border-bottom:0;
+  box-shadow:0 0 22px rgba(255,190,90,.4),0 -4px 18px -6px #000}
+.sb-cg.hero-port .sb-cg-port{display:block}
+.sb-narr,.sb-dialog{position:relative;z-index:3;min-width:0}
+.sb-narr{margin-left:3px;margin-right:3px}
+.sb-dialog{margin-left:1px;margin-right:1px}
+.sb-port{width:52px;height:68px}
+.sb-port .sb-bossart{filter:drop-shadow(0 2px 4px #000)}
+
 /* ── story reading room (lobby overlay) ── */
+.sr-cg{position:relative;width:100%;aspect-ratio:16/9;flex:none;border-radius:13px;overflow:hidden;background:#0a0714;display:none;margin-bottom:8px;
+  border:1px solid rgba(232,194,104,.5);box-shadow:0 12px 26px -16px #000,inset 0 0 0 1px rgba(255,255,255,.05);min-width:0}
+.sr-cg.on{display:block}
+.sr-cg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,4,12,0) 56%,rgba(6,4,12,.58) 100%)}
+.sr-cg-cap{position:absolute;left:8px;bottom:8px;z-index:2;font-family:var(--f-pixel);font-size:8px;letter-spacing:.06em;color:#fff1cf;
+  background:rgba(10,6,16,.66);border:1px solid rgba(232,194,104,.46);padding:3px 8px;border-radius:99px}
 .story-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px 0 8px;min-width:0}
 .story-tabs button{min-width:0;min-height:34px;padding:5px 2px;border-radius:8px;font-family:var(--f-pixel);font-size:9.5px;color:var(--muted);background:rgba(255,255,255,.045);border:1px solid var(--line-soft);white-space:nowrap}
 .story-tabs button.on{color:#231704;background:linear-gradient(180deg,#ffe9b0,var(--gold));border-color:#ffeec0}
-.story-read{max-height:60vh;overflow-y:auto;overflow-x:hidden;min-width:0;display:grid;gap:9px;padding-right:2px}
+.story-read{max-height:max(150px,min(60vh,calc(100vh - 440px)));overflow-y:auto;overflow-x:hidden;min-width:0;display:grid;gap:9px;padding-right:2px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent)}
 .sr-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .sr-num{font-family:var(--f-pixel);font-size:9px;color:#1b1207;background:var(--gold);padding:2px 7px;border-radius:99px;font-weight:700}
 .sr-head b{font-family:var(--f-title);font-size:18px;color:#fff2d4;letter-spacing:.04em}
@@ -1248,6 +1281,11 @@ canvas{display:block}
         <div class="stage-vig" aria-hidden="true"></div>
         <div class="banner" id="banner"><b></b><span></span></div>
         <div class="storybox" id="storybox" aria-live="polite">
+          <div class="sb-cg" id="sb-cg" aria-hidden="true">
+            <div class="sb-cg-img" id="sb-cg-img"></div>
+            <div class="sb-cg-port" id="sb-cg-port"></div>
+            <span class="sb-cg-cap" id="sb-cg-cap"></span>
+          </div>
           <div class="sb-dialog" id="sb-dialog">
             <div class="sb-port sb-hero" id="sb-hero"></div>
             <div class="sb-textwrap">
@@ -1406,6 +1444,7 @@ canvas{display:block}
       </div>
       <div class="sub" style="text-align:left;margin:0 0 8px 2px">SKY BLADE · TEN CHAPTERS</div>
       <div class="story-tabs" id="story-tabs" role="tablist" aria-label="장 선택"></div>
+      <div class="sr-cg" id="sr-cg"></div>
       <div class="story-read" id="story-read"></div>
     </div>
   </div>
@@ -1690,7 +1729,7 @@ function mk(w, h) {
 const IMG = {};
 const NEED = [];
 for (let i = 1; i <= 10; i++) { NEED.push(`hero_${String(i).padStart(2, '0')}_a`, `hero_${String(i).padStart(2, '0')}_b`); }
-for (let i = 1; i <= 5; i++) { NEED.push(`foe_${i}`); }
+NEED.push('foes_atlas'); /* 챕터별 잡몹 20종 아틀라스 1장 */
 for (let i = 1; i <= 5; i++) { NEED.push(`boss_${i}_1`, `boss_${i}_2`); }
 for (let i = 6; i <= 10; i++) { NEED.push(`boss_${i}`); }
 
@@ -2654,6 +2693,55 @@ const HERO_ENDINGS = {
   cheonseong: '하늘의 별이 하나씩 제자리를 찾아갔다. 궁수는 마지막 화살을 하늘로 쏘아 올리고, 은하수에 별자리를 그려 넣었다 — 영원히 지지 않는 새벽의 별자리를.',
 };
 
+/* ── 스토리 CG 아틀라스 (제1~10장 × 16:9 · 5칸×1행 800×450 / a=1~5장, b=6~10장) ──
+   부팅·전투 시작을 막지 않도록 loadPromise에 넣지 않고 유휴 시간에 프리페치한다.
+   스토리 오버레이·열람실에서만 DOM 배경 한 겹으로 표시하므로 전투 중 렌더 부하는 0. */
+const STORY_CG = {
+  cols: 5, cellW: 800, cellH: 450,
+  files: { a: 'sprites/story_cg_a.webp', b: 'sprites/story_cg_b.webp' },
+  img: { a: null, b: null }, pend: {}, fail: {}, prefetched: false,
+};
+function cgSlot(stage) {
+  const st = Math.max(0, Math.min(STAGES.length - 1, stage | 0));
+  return { stage: st, bank: st < 5 ? 'a' : 'b', idx: st % STORY_CG.cols };
+}
+function markStoryCgReady(bank) {
+  const ok = !!STORY_CG.img[bank];
+  const nodes = document.querySelectorAll('.sb-cg-img.cg-' + bank + ',.sr-cg-img.cg-' + bank);
+  for (let i = 0; i < nodes.length; i++) nodes[i].classList.toggle('loading', !ok);
+}
+function loadStoryCg(stage) {
+  const bank = cgSlot(stage).bank;
+  if (STORY_CG.img[bank] || STORY_CG.pend[bank]) return;
+  STORY_CG.pend[bank] = true;
+  const im = new Image();
+  im.decoding = 'async';
+  im.onload = () => { STORY_CG.pend[bank] = false; STORY_CG.img[bank] = im; markStoryCgReady(bank); };
+  im.onerror = () => { STORY_CG.pend[bank] = false; STORY_CG.fail[bank] = true; };
+  im.src = STORY_CG.files[bank];
+}
+function prefetchStoryCg() {
+  if (STORY_CG.prefetched) return;
+  STORY_CG.prefetched = true;
+  const kick = () => {
+    loadStoryCg(0); /* a: 제1~5장 */
+    const later = () => loadStoryCg(5); /* b: 제6~10장 */
+    if (window.requestIdleCallback) requestIdleCallback(later, { timeout: 2200 }); else setTimeout(later, 700);
+  };
+  if (window.requestIdleCallback) requestIdleCallback(kick, { timeout: 1400 }); else setTimeout(kick, 350);
+}
+function paintStoryCg(stage) {
+  const box = $('#sb-cg'), im = $('#sb-cg-img'), cap = $('#sb-cg-cap');
+  if (!box || !im) return;
+  loadStoryCg(stage);
+  const sl = cgSlot(stage);
+  im.className = 'sb-cg-img cg-' + sl.bank + (STORY_CG.img[sl.bank] ? '' : ' loading');
+  im.style.backgroundPosition = (sl.idx * 25) + '% 0%';
+  if (cap) cap.textContent = STAGES[sl.stage].name;
+  box.classList.add('on');
+  box.classList.remove('hero-port');
+}
+
 /* ── story presentation (compact, tap / Space / Enter to advance, SKIP, auto) ── */
 const STORY_UI = { open: false, kind: '', stage: 0, lines: [], idx: 0, onDone: null, prevSt: 'play', auto: false, timer: 0 };
 function buildStoryLines(kind, stage) {
@@ -2683,6 +2771,7 @@ function storyOpen(kind, stage, onDone) {
   u.open = true; G.st = 'story';
   u.auto = !!Store.settings.storyAuto;
   const box = $('#storybox'); if (box) box.classList.add('on');
+  paintStoryCg(stage);
   paintStoryLine();
   storyResetAuto();
 }
@@ -2690,6 +2779,7 @@ function storyClose(skipped) {
   const u = STORY_UI; if (!u.open) return;
   u.open = false; clearTimeout(u.timer); u.timer = 0;
   const box = $('#storybox'); if (box) box.classList.remove('on');
+  const cg = $('#sb-cg'); if (cg) cg.classList.remove('on', 'hero-port');
   const back = u.prevSt;
   G.st = (back === 'story' || !back) ? 'play' : back;
   const cb = u.onDone; u.onDone = null;
@@ -2739,6 +2829,15 @@ function paintStoryLine() {
   if (!dlg || !nar) return;
   if (ln.k === 'narr') {
     dlg.classList.remove('on'); nar.classList.add('on');
+    const cg = $('#sb-cg');
+    if (cg) cg.classList.toggle('hero-port', !!ln.last);
+    if (ln.last) {
+      const hp = $('#sb-cg-port'), hi2 = Math.max(0, CHARS.findIndex(c => c.id === charDef().id));
+      if (hp && hp.dataset.hi !== String(hi2)) {
+        hp.dataset.hi = String(hi2);
+        hp.style.backgroundPosition = (hi2 % 5) * 25 + '% ' + ((hi2 / 5) | 0) * 100 + '%';
+      }
+    }
     $('#sb-nchap').textContent = ln.kicker || '';
     $('#sb-nsub').textContent = STAGES[u.stage].name;
     const nt = $('#sb-ntext'); nt.textContent = ln.text;
@@ -2746,6 +2845,7 @@ function paintStoryLine() {
     $('#sb-hint').textContent = (u.auto ? '자동 넘김' : '탭 · Space · Enter') + ' (' + (u.idx + 1) + '/' + u.lines.length + ')';
   } else {
     nar.classList.remove('on'); dlg.classList.add('on');
+    const cg = $('#sb-cg'); if (cg) cg.classList.remove('hero-port');
     const ch = charDef(), b = BOSSES[u.stage];
     const hi = Math.max(0, CHARS.findIndex(c => c.id === ch.id));
     const heroP = $('#sb-hero'), bossP = $('#sb-boss');
@@ -2777,6 +2877,7 @@ function openStoryRoom(st) {
   const cur = st == null ? Math.max(0, (+Store.settings.startStage || 1) - 1) : st;
   storyRoomSel = Math.max(0, Math.min(STAGES.length - 1, cur));
   const ov = $('#overlay-story'); if (ov) ov.classList.add('on');
+  loadStoryCg(storyRoomSel);
   renderStoryRoom();
 }
 function closeStoryRoom() { const ov = $('#overlay-story'); if (ov) ov.classList.remove('on'); }
@@ -2803,6 +2904,13 @@ function renderStoryRoom() {
     ? '<div class="sr-bossart sheet" style="background-image:url(\'sprites/boss_' + b.spr + '.webp\')"></div>'
     : '<img class="sr-bossart" src="sprites/boss_' + b.spr + '_1.webp" alt="" draggable="false">';
   const ch = CHARS[selIdx] || CHARS[0];
+  loadStoryCg(st);
+  const sl = cgSlot(st), cgReady = !!STORY_CG.img[sl.bank];
+  const cgEl = $('#sr-cg');
+  if (cgEl) {
+    cgEl.innerHTML = '<div class="sr-cg-img cg-' + sl.bank + (cgReady ? '' : ' loading') + '" style="background-position:' + (sl.idx * 25) + '% 0%"></div><span class="sr-cg-cap">' + escapeHtml(stg.name) + '</span>';
+    cgEl.classList.add('on');
+  }
   let h = '<div class="sr-head"><span class="sr-num">제' + (st + 1) + '장</span><b>' + escapeHtml((stg.name.split(' · ')[1] || stg.name)) + '</b><i>' + escapeHtml(stg.sub) + '</i></div>';
   h += '<div class="sr-sec"><div class="sr-k">도입 · 줄거리</div><p class="sr-p">' + escapeHtml(s.intro) + '</p></div>';
   h += '<div class="sr-boss"><div class="sr-boss-hd">' + bossThumb + '<div class="sr-boss-in"><b>' + escapeHtml(b.name) + ' <i>' + escapeHtml(b.hanja) + '</i></b><span>' + escapeHtml(b.lore) + '</span></div></div>'
@@ -2840,9 +2948,9 @@ function drawHero(x, y, frame, alpha) {
   const im = IMG[`hero_${ch._spr2 || (ch._spr2 = String(ch.spr).padStart(2, '0'))}_${frame ? 'b' : 'a'}`];
   if (!im) return;
   if (alpha == null) alpha = 1;
-  setAlpha(alpha);
+  setAlpha(alpha); setSmooth(true);
   ctx.drawImage(im, x - 30, y - 26, 60, 52);
-  setAlpha(1);
+  setSmooth(false); setAlpha(1);
 }
 function drawBossSprite(b, alpha, ox, oy) {
   const def = BOSSES[b.idx];
@@ -2982,17 +3090,28 @@ function drawBossP2(b, bx, by) {
   }
   setAlpha(1); setComp('source-over'); setSmooth(false);
 }
+/* ── 챕터별 잡몹 아틀라스 (10장 × 2종 = 20칸 · 5열×4행 256×224) ──
+   칸 순서: [장*2+0] = 소형(종류 1·4), [장*2+1] = 대형(종류 2·3·5) — 각 장 테마에 맞춘 전용 몬스터 */
+const FOE_ATLAS = { cols: 5, rows: 4, cw: 256, ch: 224 };
+function foeCell(kind, stage) {
+  const st = Math.max(0, Math.min(STAGES.length - 1, stage | 0));
+  return st * 2 + ((kind === 2 || kind === 3 || kind === 5) ? 1 : 0);
+}
 function drawFoe(f) {
-  const im = IMG['foe_' + f.kind];
-  if (!im) return;
+  const im = IMG['foes_atlas'];
+  if (!im || !im.naturalWidth) return;
+  const idx = f.species != null ? f.species : foeCell(f.kind, G.stage);
+  const sx = (idx % FOE_ATLAS.cols) * FOE_ATLAS.cw, sy = ((idx / FOE_ATLAS.cols) | 0) * FOE_ATLAS.ch;
   const w = f.w, h = f.h;
+  setSmooth(true);
   if (f.kind === 4) {
     xfAt(f.x, f.y, Math.sin(f.t * 6) * 0.12);
-    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.drawImage(im, sx, sy, FOE_ATLAS.cw, FOE_ATLAS.ch, -w / 2, -h / 2, w, h);
     xfReset();
   } else {
-    ctx.drawImage(im, f.x - w / 2, f.y - h / 2, w, h);
+    ctx.drawImage(im, sx, sy, FOE_ATLAS.cw, FOE_ATLAS.ch, f.x - w / 2, f.y - h / 2, w, h);
   }
+  setSmooth(false);
 }
 
 /* ── player ─────────────────────────────────────────────── */
@@ -3143,7 +3262,7 @@ function spawnFoe(kind, x, y, extra = {}) {
   const hpScale = (DIFF.mobHpBase + G.stage * DIFF.mobHpStage + Math.pow(G.stage, 1.3) * DIFF.mobHpCurve) * dfc.hp;
   const spdScale = DIFF.mobSpdBase + G.stage * DIFF.mobSpdStage;
   const f = {
-    kind, x, y, t: 0, hp: d.hp * hpScale, maxhp: d.hp * hpScale,
+    kind, species: foeCell(kind, G.stage), x, y, t: 0, hp: d.hp * hpScale, maxhp: d.hp * hpScale,
     r: d.r, w: d.w, h: d.h, vx: -d.spd * spdScale, vy: 0, flash: 0,
     fireT: 0.6 + Math.random() * 1.0, score: d.score,
     baseY: y, sine: !!extra.sine, amp: extra.amp || 0, stopX: extra.stopX || 0,
@@ -5975,6 +6094,7 @@ loadPromise.then(() => {
   show('scr-lobby');
   requestAnimationFrame(loop);
   window.__SKY_READY = true;
+  setTimeout(prefetchStoryCg, 0); /* 스토리 CG는 첫 화면 뒤 유휴 시간에 지연 로드 */
 });
 window.__SKY_FX = () => Object.keys(FXS).map(k => ({ n: k, w: FXIMG[k] ? (FXIMG[k].naturalWidth || FXIMG[k].width) : 0, h: FXIMG[k] ? (FXIMG[k].naturalHeight || FXIMG[k].height) : 0, fw: FXS[k].fw, fh: FXS[k].fh, n_frames: FXS[k].n, fps: FXS[k].fps }));
 
@@ -5997,6 +6117,9 @@ window.SKY = {
   story: STORY, heroEndings: HERO_ENDINGS, storyOpen, storyAdvance, storySkip, storyAbort,
   openStoryRoom, closeStoryRoom,
   storyState() { const u = STORY_UI; return { open: u.open, kind: u.kind, stage: u.stage, idx: u.idx, n: u.lines.length, auto: !!Store.settings.storyAuto }; },
+  storyCgInfo() { const bk = b => STORY_CG.img[b] ? { loaded: true, w: STORY_CG.img[b].naturalWidth, h: STORY_CG.img[b].naturalHeight } : { loaded: false, pending: !!STORY_CG.pend[b], failed: !!STORY_CG.fail[b] }; return { a: bk('a'), b: bk('b'), cols: STORY_CG.cols, cellW: STORY_CG.cellW, cellH: STORY_CG.cellH, prefetched: STORY_CG.prefetched, stages: STAGES.map((_, i) => { const s = cgSlot(i), im = STORY_CG.img[s.bank]; return { stage: i + 1, bank: s.bank, idx: s.idx, w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0 }; }) }; },
+  foeInfo() { const im = IMG['foes_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, cols: FOE_ATLAS.cols, rows: FOE_ATLAS.rows, cw: FOE_ATLAS.cw, ch: FOE_ATLAS.ch, cells: 20, stageCells: STAGES.map((_, st) => [foeCell(1, st), foeCell(2, st)]), live: G.foes.slice(0, 40).map(f => ({ kind: f.kind, species: f.species })) }; },
+  heroInfo() { return CHARS.map((c, i) => { const n = String(c.spr).padStart(2, '0'); const a = IMG['hero_' + n + '_a'], b = IMG['hero_' + n + '_b']; return { i, id: c.id, name: c.name, a: a ? [a.naturalWidth, a.naturalHeight] : null, b: b ? [b.naturalWidth, b.naturalHeight] : null }; }); },
   selectHero, randomHero, pageShift, DIFFS, currentDiff, diffById, diffDef, allHeroStats,
   result(win) { showResult(!!win); },
   die() { gameOver(); },
