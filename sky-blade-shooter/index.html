@@ -429,6 +429,11 @@ canvas{display:block}
   background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
   mix-blend-mode:multiply;opacity:.5;
 }
+/* canvas vignette cached as a static CSS layer instead of a per-frame full-screen blit */
+.stage-vig{
+  position:absolute;border-radius:5px;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse 78% 72% at 50% 44%, rgba(0,0,0,0) 48%, rgba(0,0,0,.32) 100%);
+}
 
 /* banner over canvas */
 .banner{
@@ -449,6 +454,78 @@ canvas{display:block}
 }
 .banner.warn b{color:#ffb9a4;text-shadow:0 0 22px rgba(226,60,40,.8),0 2px 0 #2b0705}
 .banner.small b{font-size:clamp(18px,5.6vw,22px)}
+
+/* ── story box (compact dialogue / narration over the canvas, pauses combat) ── */
+.storybox{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:9;display:none;pointer-events:auto;min-width:0;max-width:100%}
+.storybox.on{display:block}
+.sb-narr{display:none;padding:9px 11px 8px;border-radius:12px;border:1px solid rgba(232,194,104,.42);
+  background:linear-gradient(180deg,rgba(12,8,20,.94),rgba(7,5,12,.96));
+  box-shadow:0 10px 30px -10px #000,0 0 0 1px rgba(255,255,255,.04) inset}
+.sb-narr.on{display:block}
+.sb-nhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.sb-nchap{font-family:var(--f-pixel);font-size:9px;color:#241606;background:linear-gradient(180deg,#ffe9b0,var(--gold));padding:2px 7px;border-radius:99px;font-weight:700}
+.sb-nsub{font-family:var(--f-pixel);font-size:8.5px;color:var(--muted);letter-spacing:.08em}
+.sb-ntext{margin-top:6px;font-size:13px;line-height:1.5;color:#f3ead8;word-break:keep-all}
+.sb-ntext.ending{font-size:13.5px;color:#fff4d6}
+.sb-foot{display:flex;align-items:center;gap:6px;margin-top:7px;min-width:0}
+.sb-hint{flex:1;min-width:0;font-family:var(--f-pixel);font-size:8px;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-auto,.sb-skip{font-family:var(--f-pixel);font-size:9px;min-height:30px;padding:3px 8px;border-radius:7px;flex:none;
+  color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line-soft);touch-action:manipulation}
+.sb-auto.on{color:#231704;background:var(--gold);border-color:#ffeec0}
+.sb-skip{color:#ffe1d6;border-color:rgba(255,120,90,.45);background:rgba(120,20,18,.5)}
+.sb-dialog{display:none;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;align-items:end}
+.sb-dialog.on{display:grid}
+.sb-port{width:46px;height:60px;border-radius:10px;overflow:hidden;border:1px solid rgba(232,194,104,.5);background:#0c0914;flex:none;position:relative;transition:opacity .15s,filter .15s}
+.sb-hero{background-image:url("sprites/portraits_atlas.webp");background-size:500% 200%;background-repeat:no-repeat}
+.sb-boss{display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(120,30,50,.45),rgba(8,5,14,.9))}
+.sb-bossart{width:100%;height:100%;object-fit:contain}
+.sb-bossart.sheet{background-size:200% 100%;background-position:0 0;background-repeat:no-repeat}
+.sb-dialog.side-hero .sb-boss,.sb-dialog.side-boss .sb-hero{opacity:.52;filter:grayscale(.5)}
+.sb-dialog.side-hero .sb-hero,.sb-dialog.side-boss .sb-boss{box-shadow:0 0 0 1px #ffe08a,0 0 14px rgba(255,180,90,.55)}
+.sb-textwrap{min-width:0;padding:7px 9px 6px;border-radius:12px;border:1px solid rgba(232,194,104,.42);
+  background:linear-gradient(180deg,rgba(12,8,20,.95),rgba(7,5,12,.97));box-shadow:0 10px 30px -10px #000}
+.sb-who{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.sb-who b{font-family:var(--f-title);font-size:13px;color:#ffe7a9;letter-spacing:.04em}
+.sb-who i{font-style:normal;font-family:var(--f-pixel);font-size:8px;color:var(--muted)}
+.sb-line{margin-top:3px;font-size:12.5px;line-height:1.45;color:#f5eddc;word-break:keep-all}
+.sb-dots{flex:1;min-width:0;font-family:var(--f-pixel);font-size:8px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){
+  .sb-dialog{grid-template-columns:40px minmax(0,1fr) 40px;gap:5px}
+  .sb-port{width:40px;height:52px}
+  .sb-line{font-size:12px;line-height:1.42}
+  .sb-ntext{font-size:12.5px}
+}
+
+/* ── story reading room (lobby overlay) ── */
+.story-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px 0 8px;min-width:0}
+.story-tabs button{min-width:0;min-height:34px;padding:5px 2px;border-radius:8px;font-family:var(--f-pixel);font-size:9.5px;color:var(--muted);background:rgba(255,255,255,.045);border:1px solid var(--line-soft);white-space:nowrap}
+.story-tabs button.on{color:#231704;background:linear-gradient(180deg,#ffe9b0,var(--gold));border-color:#ffeec0}
+.story-read{max-height:60vh;overflow-y:auto;overflow-x:hidden;min-width:0;display:grid;gap:9px;padding-right:2px}
+.sr-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sr-num{font-family:var(--f-pixel);font-size:9px;color:#1b1207;background:var(--gold);padding:2px 7px;border-radius:99px;font-weight:700}
+.sr-head b{font-family:var(--f-title);font-size:18px;color:#fff2d4;letter-spacing:.04em}
+.sr-head i{font-style:normal;font-family:var(--f-pixel);font-size:8px;color:var(--muted2);letter-spacing:.12em}
+.sr-sec{display:grid;gap:5px;min-width:0}
+.sr-k{font-family:var(--f-pixel);font-size:8.5px;color:var(--gold-d);letter-spacing:.08em}
+.sr-k em{font-style:normal;color:var(--muted2);font-size:8px;margin-left:4px}
+.sr-p{margin:0;font-size:12.5px;line-height:1.55;color:#e9dfcb;word-break:keep-all}
+.sr-boss{border-radius:12px;padding:9px;background:rgba(255,255,255,.035);border:1px solid var(--line-soft);display:grid;gap:8px;min-width:0}
+.sr-boss-hd{display:flex;gap:9px;align-items:center;min-width:0}
+.sr-bossart{width:64px;height:56px;flex:none;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:rgba(0,0,0,.3)}
+.sr-bossart.sheet{background-size:200% 100%;background-position:0 0;background-repeat:no-repeat}
+.sr-boss-in{min-width:0;display:grid;gap:2px}
+.sr-boss-in b{font-family:var(--f-title);font-size:14px;color:#ffe0c8}
+.sr-boss-in b i{font-style:normal;font-family:var(--f-pixel);font-size:8px;color:var(--gold-d);margin-left:3px}
+.sr-boss-in span{font-size:11px;line-height:1.4;color:var(--muted)}
+.sr-line{display:flex;gap:6px;font-size:11.5px;line-height:1.45;min-width:0}
+.sr-line b{flex:none;font-family:var(--f-pixel);font-size:8.5px;padding:2px 5px;border-radius:5px;height:fit-content;margin-top:1px}
+.sr-line.hero b{color:#0b1a16;background:#7de3c4}
+.sr-line.boss b{color:#fff0f2;background:#8f2030}
+.sr-line span{color:#e6dcc8;word-break:keep-all;min-width:0}
+.sr-end{padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)}
+.sr-end b{font-family:var(--f-title);font-size:12.5px}
+.sr-end b i{font-style:normal;font-family:var(--f-pixel);font-size:8px;color:var(--muted2);margin-left:3px}
+.sr-end .sr-p{margin-top:3px}
 
 /* deck */
 .deck{
@@ -1018,8 +1095,8 @@ canvas{display:block}
   .arc-start .st-main{font-size:21px}
   .arc-go-side .arc-b{min-height:32px;font-size:9.5px}
   .arc-subrow{flex-direction:column;align-items:stretch;gap:4px}
-  .arc-sub-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-  .arc-sub-links .arc-b.sm{min-height:26px;font-size:9px;padding:2px 4px}
+  .arc-sub-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .arc-sub-links .arc-b.sm{min-height:26px;font-size:8.5px;padding:2px 2px;white-space:nowrap}
   .arc-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;justify-content:stretch}
   .arc-chip{min-height:26px;font-size:9px;justify-content:center;padding:2px 4px}
   .arc-chip.seg span{display:none}
@@ -1111,6 +1188,7 @@ canvas{display:block}
         <div class="arc-sub-links">
           <button class="arc-b sm" id="btn-rush" type="button">☠️ 보스 러시</button>
           <button class="arc-b sm" id="btn-codex" type="button">📖 도감</button>
+          <button class="arc-b sm" id="btn-story" type="button">📜 스토리</button>
           <button class="arc-b sm" id="btn-ach" type="button">🏅 업적</button>
         </div>
         <div class="arc-chips">
@@ -1165,9 +1243,34 @@ canvas{display:block}
 
     <div class="game-flex">
       <div class="stage-wrap">
-        <canvas id="cv" width="720" height="960"></canvas>
+        <canvas id="cv" width="720" height="1120"></canvas>
         <div class="scan"></div>
+        <div class="stage-vig" aria-hidden="true"></div>
         <div class="banner" id="banner"><b></b><span></span></div>
+        <div class="storybox" id="storybox" aria-live="polite">
+          <div class="sb-dialog" id="sb-dialog">
+            <div class="sb-port sb-hero" id="sb-hero"></div>
+            <div class="sb-textwrap">
+              <div class="sb-who"><b id="sb-who">연화</b><i id="sb-who-sub"></i></div>
+              <div class="sb-line" id="sb-line"></div>
+              <div class="sb-foot">
+                <span class="sb-dots" id="sb-dots"></span>
+                <button class="sb-auto" id="sb-auto" type="button">자동</button>
+                <button class="sb-skip" id="sb-skip" type="button">건너뛰기 ▸▸</button>
+              </div>
+            </div>
+            <div class="sb-port sb-boss" id="sb-boss"></div>
+          </div>
+          <div class="sb-narr" id="sb-narr">
+            <div class="sb-nhead"><span class="sb-nchap" id="sb-nchap"></span><span class="sb-nsub" id="sb-nsub"></span></div>
+            <div class="sb-ntext" id="sb-ntext"></div>
+            <div class="sb-foot">
+              <span class="sb-hint" id="sb-hint"></span>
+              <button class="sb-auto" id="sb-auto2" type="button">자동</button>
+              <button class="sb-skip" id="sb-skip2" type="button">건너뛰기 ▸▸</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="deck">
@@ -1293,6 +1396,20 @@ canvas{display:block}
     </div>
   </div>
 
+  <!-- ══════════ STORY READING ROOM ══════════ -->
+  <div class="overlay" id="overlay-story">
+    <div class="card" style="max-width:460px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <h3 style="flex:1;text-align:left;font-size:20px">📜 스토리</h3>
+        <span class="cc px" style="color:var(--muted)">전 10장</span>
+        <button class="icon-btn" id="story-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="sub" style="text-align:left;margin:0 0 8px 2px">SKY BLADE · TEN CHAPTERS</div>
+      <div class="story-tabs" id="story-tabs" role="tablist" aria-label="장 선택"></div>
+      <div class="story-read" id="story-read"></div>
+    </div>
+  </div>
+
   <!-- ══════════ TOP-30 LEADERBOARD ══════════ -->
   <div class="overlay" id="overlay-rank">
     <div class="card" style="max-width:440px">
@@ -1316,7 +1433,8 @@ canvas{display:block}
    ══════════════════════════════════════════════════════════════ */
 
 const VW = 360, VH = 560;          // design units
-const SS = 2;                      // canvas backing = design * SS
+let SS = 2;                        // canvas backing scale = design * SS (adaptive: 2 → 1.75 → 1.5 → 1.25 under sustained heavy load)
+const SS_MAX = 2, SS_MIN = 1.25;
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 cv.width = VW * SS; cv.height = VH * SS;
@@ -1340,6 +1458,17 @@ function xfAt(x, y, rot) {
   } else ctx.setTransform(SS, 0, 0, SS, ox, oy);
 }
 function setAlpha(a) { if (csAlpha !== a) { csAlpha = a; ctx.globalAlpha = a; } }
+/* 동적 렌더 스케일: 모바일 고DPI/대량 탄막에서 백버퍼 픽셀 수를 낮춰 필레이트 병목을 없앤다.
+   캔버스 크기를 바꾸면 2D 컨텍스트 상태가 초기화되므로 미러 캐시도 함께 되돌린다. */
+function setRenderScale(s) {
+  s = Math.max(SS_MIN, Math.min(SS_MAX, Math.round(s * 100) / 100));
+  if (Math.abs(s - SS) < 0.001) return;
+  SS = s;
+  cv.width = Math.round(VW * SS); cv.height = Math.round(VH * SS);
+  csAlpha = 1; csSmooth = false; csComp = 'source-over';
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
+  xfReset();
+}
 function setComp(c) { if (csComp !== c) { csComp = c; ctx.globalCompositeOperation = c; } }
 function setSmooth(b) { if (csSmooth !== b) { csSmooth = b; ctx.imageSmoothingEnabled = b; } }
 const EMPTY_OBJ = {};
@@ -1403,7 +1532,7 @@ function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch 
 
 const Store = {
   best: load(K.best, { score: 0, stage: 0, combo: 0 }),
-  settings: load(K.settings, { musin: false, auto: false, speed: 1, sfx: true, bgm: true, diff: 'normal', startStage: 0 }),
+  settings: load(K.settings, { musin: false, auto: false, speed: 1, sfx: true, bgm: true, diff: 'normal', startStage: 0, storyAuto: false }),
   ach: load(K.ach, {}),
   codex: load(K.codex, {}),
   hero: load(K.hero, 'yeonhwa'),
@@ -1620,10 +1749,30 @@ const FXS = {
 const FXIMG = {};
 const FX_ATLAS = [];
 let PORTRAIT_IMG = null, PORTRAIT_CANVAS = null;
-/* bitmap stage background atlases (CC0 OpenGameArt · see CREDITS.md) */
-const BG_SHEETS = { sky: 'sprites/bg_sky.webp', far: 'sprites/bg_far.webp', near: 'sprites/bg_near.webp' };
-const BG_IMG = { sky: null, far: null, near: null };
-const BGW = 720, BGH = 560;
+/* chapter map art — 열 장 전용 고해상도 일러스트 + 전경 실루엣 (images 생성 · CREDITS.md) */
+const MAP_COUNT = 10;
+const MAP_SRC = st => `sprites/map_${String(st + 1).padStart(2, '0')}.webp`;
+const FG_SRC = st => `sprites/fg_${String(st + 1).padStart(2, '0')}.webp`;
+const MAP_IMG = new Array(MAP_COUNT).fill(null);
+const FG_IMG = new Array(MAP_COUNT).fill(null);
+const MAP_PEND = {}, FG_PEND = {};
+function loadMapArt(st) {
+  if (st < 0 || st >= MAP_COUNT) return;
+  if (!MAP_IMG[st] && !MAP_PEND[st]) {
+    MAP_PEND[st] = true;
+    const im = new Image();
+    im.onload = () => { MAP_PEND[st] = false; MAP_IMG[st] = im; if (STAGE_LAYERS.st === st) ensureStageLayers(st, true); };
+    im.onerror = () => { MAP_PEND[st] = false; };
+    im.src = MAP_SRC(st);
+  }
+  if (!FG_IMG[st] && !FG_PEND[st]) {
+    FG_PEND[st] = true;
+    const fg = new Image();
+    fg.onload = () => { FG_PEND[st] = false; FG_IMG[st] = fg; if (STAGE_LAYERS.st === st) ensureStageLayers(st, true); };
+    fg.onerror = () => { FG_PEND[st] = false; };
+    fg.src = FG_SRC(st);
+  }
+}
 
 let loadDone = 0;
 const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
@@ -1641,12 +1790,7 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
   im.onload = () => { PORTRAIT_IMG = im; loadDone++; res(); };
   im.onerror = () => { PORTRAIT_IMG = null; loadDone++; res(); };
   im.src = 'sprites/portraits_atlas.webp';
-})]).concat(Object.keys(BG_SHEETS).map(k => new Promise(res => {
-  const im = new Image();
-  im.onload = () => { BG_IMG[k] = im; loadDone++; res(); };
-  im.onerror = () => { BG_IMG[k] = null; loadDone++; res(); };
-  im.src = BG_SHEETS[k];
-})))).then(() => {
+})])).then(() => {
   /* 초상화는 로비 컷인용으로 1회 캔버스에 구워 둔다 (아틀라스 2장은 첫 출격 시 ensureFxReady()에서 구움) */
   if (PORTRAIT_IMG && PORTRAIT_IMG.naturalWidth) {
     const pc = document.createElement('canvas');
@@ -1688,36 +1832,119 @@ const STAGES = [
   { name: '제10장 · 천마 신궁', sub: 'DEMON EMPEROR PALACE', accent: '#c08bff', ambient: { kind: 'star', color: '#e0c0ff', n: 40 } },
 ];
 
-/* ── bitmap stage backgrounds ───────────────────────────────
-   Every stage's sky / far mountains / near scenery + ground is
-   drawn from CC0 OpenGameArt bitmap atlases (GitHub mirrors,
-   see CREDITS.md). Three packed sheets, zero procedural shapes:
-     sprites/bg_sky.png  10 panels of 360x560 (stage columns)
-     sprites/bg_far.png  10 tileable strips 720x560 (stage rows)
-     sprites/bg_near.png 10 tileable strips 720x560 (stage rows)
+/* ── chapter maps · 다중 패럴랙스 (전용 고해상도 일러스트 + 안개 + 전경 실루엣) ──────
+   열 장 각각 전용 아트(map_01..10.webp · fg_01..10.webp)를 스테이지 진입 시 1회
+   오프스크린 캔버스로 구워(현재 렌더 스케일) 프레임에는 1:1 소스 블릿만 한다.
+     · 원경(far)  : 일러스트를 화면 높이에 맞춰 굽고 느리게(13px/s) 미러 타일 스크롤 → 가로 심리스
+     · 안개(mist) : 스테이지 강조색으로 구운 주기형 안개 띠 (가법 · 중간 속도 34px/s)
+     · 전경(fg)   : 흰 배경을 키잉한 실루엣을 어둡게 착색해 굽고 빠르게(58px/s) 미러 타일 스크롤
    ─────────────────────────────────────────────────────────── */
+const MAP_SPEED = { far: 13, mist: 34, fg: 58 };
+const STAGE_FALLBACK = ['#0a1024', '#3a1a10', '#0b1626', '#2a0d08', '#1d2c44', '#0c1f1a', '#2a0a18', '#0e1a2c', '#2a0c06', '#150a26'];
+const ST_FG_TINT = ['#04060e', '#120706', '#060b14', '#120503', '#0b1524', '#06120e', '#14040d', '#081220', '#120402', '#0a0516'];
+const STAGE_LAYERS = { st: -1, scale: 0, far: null, farW: 0, farH: 0, farPxW: 0, fg: null, fgW: 0, fgH: 0, fgPxW: 0, mist: null, mistPxW: 0 };
+
+function ensureStageLayers(st, force) {
+  const L = STAGE_LAYERS;
+  if (!force && L.st === st && L.scale === SS) return;
+  const im = MAP_IMG[st];
+  if (!im || !im.naturalWidth) { L.st = st; L.scale = SS; L.far = null; L.fg = null; L.mist = null; return; }
+  const s = SS;
+  /* 원경: 높이 = 화면 높이(VH design) */
+  const fwD = im.naturalWidth * VH / im.naturalHeight;
+  const far = document.createElement('canvas');
+  far.width = Math.max(1, Math.round(fwD * s)); far.height = Math.round(VH * s);
+  const fx = far.getContext('2d');
+  fx.imageSmoothingEnabled = true; fx.imageSmoothingQuality = 'high';
+  fx.drawImage(im, 0, 0, far.width, far.height);
+  /* 전경 실루엣: 디자인 폭 900, 하단 고정 */
+  let fg = null, gwD = 0, ghD = 0;
+  const fgIm = FG_IMG[st];
+  if (fgIm && fgIm.naturalWidth) {
+    gwD = 900; ghD = gwD * fgIm.naturalHeight / fgIm.naturalWidth;
+    fg = document.createElement('canvas');
+    fg.width = Math.max(1, Math.round(gwD * s)); fg.height = Math.max(1, Math.round(ghD * s));
+    const gx = fg.getContext('2d');
+    gx.imageSmoothingEnabled = true; gx.imageSmoothingQuality = 'high';
+    gx.drawImage(fgIm, 0, 0, fg.width, fg.height);
+    gx.globalCompositeOperation = 'source-in';
+    gx.fillStyle = ST_FG_TINT[st] || '#05040c';
+    gx.fillRect(0, 0, fg.width, fg.height);
+  }
+  /* 안개 띠: 디자인 360 x 96 주기형(좌우 랩) — 강조색 라디얼 글로우 3개를 1회 베이킹 */
+  const mist = document.createElement('canvas');
+  mist.width = Math.round(VW * s); mist.height = Math.round(96 * s);
+  const mx = mist.getContext('2d');
+  mx.imageSmoothingEnabled = true;
+  mx.scale(s, s);
+  const col = STAGES[st].accent;
+  const blobs = [[64, 52, 96, 26, '55'], [192, 42, 120, 28, '44'], [308, 56, 86, 22, '55']];
+  for (let bi = 0; bi < blobs.length; bi++) {
+    const cx = blobs[bi][0], cy = blobs[bi][1], rx = blobs[bi][2], ry = blobs[bi][3], a8 = blobs[bi][4];
+    for (let d = -1; d <= 1; d++) {
+      const px = cx + d * VW;
+      mx.save();
+      mx.translate(px, cy); mx.scale(1, ry / rx); mx.translate(-px, -cy);
+      const g = mx.createRadialGradient(px, cy, 0, px, cy, rx);
+      g.addColorStop(0, col + a8); g.addColorStop(1, col + '00');
+      mx.fillStyle = g; mx.beginPath(); mx.arc(px, cy, rx, 0, TAU); mx.fill();
+      mx.restore();
+    }
+  }
+  L.far = far; L.farW = fwD; L.farH = VH; L.farPxW = far.width;
+  L.fg = fg; L.fgW = gwD; L.fgH = ghD; L.fgPxW = fg ? fg.width : 0;
+  L.mist = mist; L.mistPxW = mist.width;
+  L.st = st; L.scale = s;
+}
+/* 가로 미러 타일 스트립: 짝수 타일 정방향, 홀수 타일 좌우 반전 → 이음새가 거울면이라 심리스 */
+function drawMirrorStrip(layer, wD, hD, yTop, off) {
+  const per = wD * 2;
+  off = ((off % per) + per) % per;
+  const pxW = layer.width, pxH = layer.height;
+  const kx = pxW / wD;
+  let k = Math.floor(off / wD);
+  let x = k * wD - off;
+  for (; x < VW; k++, x += wD) {
+    const x0 = Math.max(0, x), x1 = Math.min(VW, x + wD);
+    if (x1 <= x0) continue;
+    const lx0 = x0 - x, lx1 = x1 - x, sw = lx1 - lx0;
+    if ((k & 1) === 0) {
+      ctx.drawImage(layer, lx0 * kx, 0, sw * kx, pxH, x0, yTop, sw, hD);
+    } else {
+      const sx = (wD - lx1) * kx;
+      ctx.setTransform(-SS, 0, 0, SS, (x1 + xfShakeX) * SS, (yTop + xfShakeY) * SS);
+      ctx.drawImage(layer, sx, 0, sw * kx, pxH, 0, 0, sw, hD);
+      xfReset();
+    }
+  }
+}
+function drawMistStrip(layer, yTop, off) {
+  const wD = VW, pxW = layer.width, pxH = layer.height;
+  const kx = pxW / wD;
+  const offD = ((off % wD) + wD) % wD;
+  const first = wD - offD, hD = pxH / SS;
+  if (first > 0.01) ctx.drawImage(layer, offD * kx, 0, first * kx, pxH, 0, yTop, first, hD);
+  if (first < VW) ctx.drawImage(layer, 0, 0, (VW - first) * kx, pxH, first, yTop, VW - first, hD);
+}
 function drawStageBG(idx) {
   const i = Math.max(0, Math.min(STAGES.length - 1, idx | 0));
-  setSmooth(false);
-  const sky = BG_IMG.sky, far = BG_IMG.far, near = BG_IMG.near;
-  if (sky && sky.naturalWidth) ctx.drawImage(sky, i * 360, 0, 360, 560, 0, 0, 360, 560);
-  const offF = ((G.scroll * 14 / 60) % BGW + BGW) % BGW;
-  const offN = ((G.scroll * 48 / 60) % BGW + BGW) % BGW;
-  if (far && far.naturalWidth) drawScrollingStrip(far, i * BGH, offF);
-  if (near && near.naturalWidth) drawScrollingStrip(near, i * BGH, offN);
-}
-/* draw only the visible 360-wide window of a 720-wide tiled strip
-   (previously both tiled copies were scaled in full, 2x the pixels) */
-function drawScrollingStrip(im, sy, off) {
-  const W = VW;
-  if (off >= BGW - 0.01) off = 0;
-  if (off + W <= BGW) {
-    ctx.drawImage(im, off, sy, W, BGH, 0, 0, W, VH);
-  } else {
-    const w1 = BGW - off;
-    ctx.drawImage(im, off, sy, w1, BGH, 0, 0, w1, VH);
-    ctx.drawImage(im, 0, sy, W - w1, BGH, w1, 0, W - w1, VH);
+  const L = STAGE_LAYERS;
+  if (L.st !== i || L.scale !== SS) ensureStageLayers(i);
+  if (!L.far) {
+    ctx.fillStyle = STAGE_FALLBACK[i] || '#07060f';
+    ctx.fillRect(0, 0, VW, VH);
+    return;
   }
+  setSmooth(false);
+  const sc = G.scroll / 60;
+  drawMirrorStrip(L.far, L.farW, L.farH, 0, sc * MAP_SPEED.far);
+  if (L.mist) {
+    setComp('lighter'); setAlpha(.5);
+    drawMistStrip(L.mist, VH - 236, sc * MAP_SPEED.mist);
+    setAlpha(1); setComp('source-over');
+  }
+  if (L.fg) drawMirrorStrip(L.fg, L.fgW, L.fgH, VH - L.fgH + 14, sc * MAP_SPEED.fg);
+  xfReset();
 }
 
 /* ── ambient particles ──────────────────────────────────── */
@@ -1832,28 +2059,33 @@ function normHex(c) {
   if (!/^#[0-9a-fA-F]{6}$/.test(c)) c = '#ff5a86';
   return c;
 }
+/* 탄환 스프라이트: 디자인 1단위 = 2px(RS=2)로 1회 베이킹 → SS=2에서 1:1 블릿(업스케일 제거).
+   바늘(needle)은 22x7 직사각 스프라이트로 분리해 빈 픽셀 낭비를 없앴다. */
+const EB_SPR_RS = 2;
 function ebulletSpr(kind, color) {
   const k = kind + (color || '');
   color = normHex(color);
   if (EB_SPR[k]) return EB_SPR[k];
-  const S = kind === 'big' ? 34 : kind === 'rice' ? 22 : 22;
-  const { c, x } = mk(S, S);
-  const m = S / 2;
-  x.translate(m, m);
+  const wD = kind === 'needle' ? 22 : kind === 'big' ? 30 : 19;
+  const hD = kind === 'needle' ? 7 : wD;
+  const { c, x } = mk(Math.round(wD * EB_SPR_RS), Math.round(hD * EB_SPR_RS));
+  x.scale(EB_SPR_RS, EB_SPR_RS);
+  const mx = wD / 2, my = hD / 2, m = Math.min(mx, my);
+  x.translate(mx, my);
   const g = x.createRadialGradient(0, 0, 0, 0, 0, m);
   g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#ffffff');
   g.addColorStop(0.62, color); g.addColorStop(0.9, color + 'aa'); g.addColorStop(1, 'transparent');
   if (kind === 'rice') {
     x.rotate(0.6);
     x.fillStyle = color;
-    x.beginPath(); x.ellipse(0, 0, 7.4, 3.4, 0, 0, TAU); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-0.8, -0.6, 3.6, 1.4, 0, 0, TAU); x.fill();
+    x.beginPath(); x.ellipse(0, 0, 6.7, 3.0, 0, 0, TAU); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-0.7, -0.5, 3.2, 1.25, 0, 0, TAU); x.fill();
   } else if (kind === 'big') {
     x.fillStyle = g; x.beginPath(); x.arc(0, 0, m, 0, TAU); x.fill();
     x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, m * 0.34, 0, TAU); x.fill();
     x.strokeStyle = '#ffffffaa'; x.lineWidth = 1.6; x.beginPath(); x.arc(0, 0, m * 0.62, 0, TAU); x.stroke();
   } else if (kind === 'needle') {
-    x.fillStyle = color; x.fillRect(-9, -1.4, 18, 2.8);
+    x.fillStyle = color; x.fillRect(-9.5, -1.4, 19, 2.8);
     x.fillStyle = '#fff'; x.fillRect(2, -0.6, 6, 1.2);
   } else {
     x.fillStyle = g; x.beginPath(); x.arc(0, 0, m, 0, TAU); x.fill();
@@ -2188,9 +2420,404 @@ const BOSSES = [
   },
 ];
 
+
+/* ══════════════════════════════════════════════════════════════
+   STORY · 1장~10장 서사 + 무사 10인 반응 · 엔딩
+   도입 내레이션 → 보스 조우 대화(초상화↔보스) → 격파 후 후일담
+   10장 최종 보스 격파 시 선택한 무사의 전용 엔딩이 이어진다.
+   ══════════════════════════════════════════════════════════════ */
+const STORY = [
+  {
+    intro: '천지가 뒤집힌 밤, 열 마리 마왕이 봉인을 깨고 세상으로 걸어 나왔다. 첫 번째 봉인이 풀린 곳은 구름이 잠든 밤구름 능선 — 안개 너머로 낡은 쇠울음소리가 들려온다.',
+    heroLines: {
+      yeonhwa: '구름에 섞인 원혼의 한이 느껴져요. 제가 달래 드릴게요.',
+      cheongpung: '구름을 가르는 데는 검 한 번이면 충분하다.',
+      heukyeong: '그림자 속까지 쇠울음이 시끄럽군. 입 닫아 주지.',
+      hwaryeon: '쇠로 만든 거북이라? 화포 한 방이면 녹아내리겠군!',
+      baekseol: '차가운 밤이네요. 얼려서 멈춰 세울게요.',
+      noejeon: '봉인이 풀리면 천둥이 먼저 알리는 법.',
+      geumgang: '무거운 쇠라도 금강 앞에서는 부서질 뿐.',
+      wolha: '여우불이 길을 밝혀 줄 거야. 따라와.',
+      dokgo: '냄새가 나는군. 녹슨 쇠와 오래된 원한이.',
+      cheonseong: '별들이 저 능선을 가리키고 있어요.',
+    },
+    bossLines: [
+      '크르릉… 봉인을 깨운 건 누구냐. 이 몸은 강철 거북선, 바다를 삼키던 포대다.',
+      '쇠껍질에 흠집 하나 못 내면, 너희는 구름 속에 묻히리라!',
+    ],
+    heroReply: '봉인을 깨고 돌아온 건 너야. 이번엔 다시 못 일어나게 묻어 줄게.',
+    outro: '강철 거북선의 용머리가 힘없이 내려앉았다. 첫 봉인이 빛을 품고 닫히지만, 능선 너머에서 붉은 단풍이 바람에 실려 온다.',
+  },
+  {
+    intro: '단풍이 붉게 물든 산길 곳곳에서 요기가 피어오른다. 바람을 다스리는 텐구 대장이 산 정상의 고목 위에 앉아, 지나가는 길을 막아섰다.',
+    heroLines: {
+      yeonhwa: '붉은 단풍 속에 섞인 요기를 제가 걷어낼게요.',
+      cheongpung: '바람은 읽을 수 있다. 칼보다 빠르진 않지.',
+      heukyeong: '바람을 다루는 놈은 그림자도 못 본다더군.',
+      hwaryeon: '산 전체가 타 버리기 전에 내가 먼저 쏜다!',
+      baekseol: '붉은 잎이 슬프네요. 하얗게 덮어 드릴게요.',
+      noejeon: '바람이 거세면 천둥이 더 크게 응답한다.',
+      geumgang: '흔들리는 단풍도 금강의 발밑에선 조용하다.',
+      wolha: '부채질은 내 쪽이 더 화려한데? 나도 해 볼게.',
+      dokgo: '바람에 실린 독기를 맡았어. 내 쪽이 한 수 위야.',
+      cheonseong: '단풍잎보다 빠른 화살로 받아치겠어요.',
+    },
+    bossLines: [
+      '냐하하! 단풍이 곱게 물든 건 네놈들 피가 흩뿌려질 예고란다!',
+      '부채 한 번에 산이 울리고, 바람이 칼이 된다!',
+    ],
+    heroReply: '바람을 부린다고? 바람보다 빠르게 받아 치면 그만이야.',
+    outro: '텐구 대장의 부채가 부러져 산등성이를 굴렀다. 단풍잎이 한 번 크게 흔들린 뒤, 산은 다시 제 계절을 되찾았다.',
+  },
+  {
+    intro: '달빛 아래 잠긴 성곽의 성문이 활짝 열려 있었다. 성벽 위로 불티가 튀고, 불타는 대검을 늘어뜨린 귀무사가 조용히 검을 뽑았다.',
+    heroLines: {
+      yeonhwa: '달빛 아래 성벽에 쌓인 한을 정화하러 왔어요.',
+      cheongpung: '달이 밝으니 그림자도 칼보다 선명하군.',
+      heukyeong: '달빛은 내 편이지. 불꽃도 그림자 앞에선 무의미해.',
+      hwaryeon: '불을 쓰는 자에게 불로 맞서다니, 배짱은 좋군!',
+      baekseol: '달빛조차 차갑게 식힐 수 있어요.',
+      noejeon: '달이 떠 있으면 번개는 더 잘 보이는 법.',
+      geumgang: '불길이 타올라도 금강은 금이 가도 부서지지 않는다.',
+      wolha: '달 아래라니, 분위기 좀 제대로네. 나도 한몫할게.',
+      dokgo: '달빛에 비친 검의 독은 잘 보이지 않지.',
+      cheonseong: '달보다 높이, 별 사이로 화살을 쏘겠어요.',
+    },
+    bossLines: [
+      '이 성은 이미 내 것이다. 불로 지워진 이름들은 다시 새겨지지 않아.',
+      '불꽃에 닿는 순간, 그림자까지 재가 될 것이다.',
+    ],
+    heroReply: '불로 지운 이름이라면, 내가 다시 새겨 넣으면 돼.',
+    outro: '귀무사의 불검에서 불꽃이 꺼지고, 성벽 위로 달빛이 조용히 내려앉았다. 닫힌 성문 뒤로 잠긴 옛 이름들이 하나씩 빛을 냈다.',
+  },
+  {
+    intro: '능선을 넘자 하늘이 주홍빛으로 물들었다. 불길에 삼켜진 요새의 끝에서, 타오르는 폭염과 어울리지 않는 혹한의 숨결이 쏟아져 내린다.',
+    heroLines: {
+      yeonhwa: '불길 속에서도 제 정화 부적은 식지 않아요.',
+      cheongpung: '불과 얼음 사이에 칼날 하나 놓이면 충분하다.',
+      heukyeong: '연기 좋군. 그림자를 숨기기에 딱이야.',
+      hwaryeon: '불타는 요새에서 얼음이라니! 최고의 무대야!',
+      baekseol: '이 불길 속에도 얼음의 자리는 있네요.',
+      noejeon: '뜨거운 불길도 번개 앞에선 스러진다.',
+      geumgang: '불도 얼음도 금강 앞에선 스쳐 지나갈 뿐.',
+      wolha: '불꽃이 얼음이 되네? 맛있는 조합이야.',
+      dokgo: '열기 속에서 맑게 피어오르는 독 — 나쁘지 않아.',
+      cheonseong: '불티와 얼음 조각이 별처럼 흩날리는군요.',
+    },
+    bossLines: [
+      '불 속에서 태어난 나를, 뜨거움으로 이길 수 있다 생각하느냐.',
+      '내 숨결이 닿는 곳은 불도, 숨도, 얼어붙는다.',
+    ],
+    heroReply: '뜨겁든 차갑든 상관없어. 봉인을 지키던 네가 결국 무너질 뿐이야.',
+    outro: '빙룡의 날개가 불길 위로 부스러져 내렸다. 타오르던 요새의 불은 거대한 얼음비가 되어, 오랜 열기를 조용히 식혔다.',
+  },
+  {
+    intro: '구름 위로 떠오른 천공 신전. 신성한 황금 지붕 아래, 여섯 팔의 마왕 아수라가 검풍을 두르고 옥좌에 앉아 있었다.',
+    heroLines: {
+      yeonhwa: '구름 위 신전이라니, 정화의 빛이 더 잘 어울리겠어요.',
+      cheongpung: '하늘에 가까울수록 칼은 더 시원하게 몸을 감싼다.',
+      heukyeong: '구름 위라도 그림자가 없는 곳은 없지.',
+      hwaryeon: '옥좌에 앉은 놈! 내 천화포로 의자를 날려 주마!',
+      baekseol: '구름 위의 신전은 얼음꽃으로 장식해 드릴게요.',
+      noejeon: '하늘을 참칭하는 자는 천벌을 받는 법.',
+      geumgang: '여섯 팔이면 어떠하랴. 금강은 하나로 버틴다.',
+      wolha: '여섯 팔 달린 마왕이라? 나랑 춤춰 볼래?',
+      dokgo: '신성한 척하는 자일수록 독 한 잔에 잘 무너지지.',
+      cheonseong: '천공의 별자리가 당신의 끝을 그려 두었어요.',
+    },
+    bossLines: [
+      '하늘에 닿은 자가 오만을 버릴 수 있겠느냐. 여섯 자루의 칼이 그 교만을 베어낼 것이다.',
+      '신전의 기둥이 무너지는 소리를 들어라!',
+    ],
+    heroReply: '하늘은 네 옥좌가 아니야. 무너지는 건 옥좌 쪽이지.',
+    outro: '여섯 자루의 검이 바닥에 떨어지자 구름 위 신전에 오랜 빛이 돌아왔다. 천공의 계단을 내려오는 발걸음이 유난히 가벼웠다.',
+  },
+  {
+    intro: '안개가 걷히지 않는 폐사원. 무너진 토리이와 썩은 목탁 소리 사이로, 이름을 잊은 노승의 그림자가 염주를 굴리고 있다.',
+    heroLines: {
+      yeonhwa: '이 절의 오래된 한을 조용히 달래 드리겠어요.',
+      cheongpung: '안개는 칼을 늦추지 못해. 베이는 건 한순간이다.',
+      heukyeong: '안개가 어둡든 밝든, 그림자에겐 안식처겠군.',
+      hwaryeon: '안개쯤 연기처럼 날려 버리면 되는 거 아냐!',
+      baekseol: '안개가 차가워지면 얼음이 되어 떨어지겠네요.',
+      noejeon: '안개는 천둥소리를 더 멀리 퍼뜨린다.',
+      geumgang: '공이라면, 나의 염주가 그대의 나머지를 밝혀 주겠다.',
+      wolha: '안개 속 여우불이라니, 정말 죽음의 묘미야.',
+      dokgo: '독안개 속에서 서로 만나게 될 줄이야.',
+      cheonseong: '안개가 걷히면, 별빛이 길을 밝혀 줄 거예요.',
+    },
+    bossLines: [
+      '산 자도 죽은 자도 모두 공으로 돌아간다. 이 늙은이는 그저 먼저 기다렸을 뿐.',
+      '염주 한 알에 한 영혼 — 네 혼도 거기 새겨 주마.',
+    ],
+    heroReply: '빈 것이 아니다. 여기 남은 이름들은 네가 지워도 지워지지 않아.',
+    outro: '노승의 염주가 안개 속으로 흩어지고, 무너진 토리이 곁에 햇살이 처음으로 비쳤다. 폐사원의 종소리가 오랜만에 맑게 울렸다.',
+  },
+  {
+    intro: '피처럼 붉은 매화가 계곡을 뒤덮은 곳. 바람에 꽃잎이 흩날릴 때마다, 꽃 아래 숨은 검이 서늘한 소리를 낸다.',
+    heroLines: {
+      yeonhwa: '붉은 꽃잎에 밴 한을 꽃을 향해 정화할게요.',
+      cheongpung: '꽃잎이 베려 한다면, 꽃보다 먼저 베겠다.',
+      heukyeong: '꽃이 흩날리면 가려지는 게 많아지지. 내 쪽이 유리해.',
+      hwaryeon: '피처럼 붉은 꽃? 내 화염으로 전부 재로 만들겠어!',
+      baekseol: '붉은 매화도 얼리면 더는 피로 보이지 않아요.',
+      noejeon: '꽃잎 사이로 번개가 내리치면 아름답겠군.',
+      geumgang: '꽃이든 가시든, 금강의 길에 피는 놈은 없다.',
+      wolha: '혈매의 꽃과 여우불, 이거 꽤 잘 어울리는데.',
+      dokgo: '꽃과 독은 원래 한 뿌리에서 나오지.',
+      cheonseong: '꽃잎이 흩날리는 속도보다 내 화살이 빠를게요.',
+    },
+    bossLines: [
+      '꽃이 피는 이유는 단 하나, 피를 먹기 위해서다. 아름답겠지, 너희가 꽃이 될 시간은.',
+      '흩날리는 꽃잎을 전부 베어 낼 수 있겠느냐?',
+    ],
+    heroReply: '꽃잎을 다 베지 않아도 돼. 꽃의 뿌리를 베면 그만이니까.',
+    outro: '혈매의 검이 꺾이자 계곡을 덮던 꽃잎이 한꺼번에 하늘로 흩어졌다. 붉은 강물이 맑아지며, 계곡에 봄이 한 번 돌아왔다.',
+  },
+  {
+    intro: '하늘을 찢는 번개가 설산을 내리쳤다. 뇌운의 봉우리에 몸을 낮춘 거대한 설원의 늑대가, 눈보라와 함께 포효한다.',
+    heroLines: {
+      yeonhwa: '번개가 내리치는 밤에도 정화의 마음은 흔들리지 않아요.',
+      cheongpung: '번개가 칼을 두르면, 나는 바람처럼 스치리라.',
+      heukyeong: '번쩍일 때는 그림자가 짙어지지. 고맙다고 해 둬.',
+      hwaryeon: '번개? 내 화포의 불꽃이 하늘을 더 붉게 물들일 거다!',
+      baekseol: '설산은 제 고향 같은 곳이네요. 발 디딜 곳은 제가 만들게요.',
+      noejeon: '백 번의 벼락이라면… 백 번 모두 돌려 주지.',
+      geumgang: '벼락을 맞아도 금강은 선 자리를 지킨다.',
+      wolha: '번개가 춤추는 산이라니, 나도 신나게 놀아 볼까.',
+      dokgo: '눈보라에 독이 섞이면 보이지 않게 스며들지.',
+      cheonseong: '폭풍 위에도 별은 있어요. 그 별로 화살을 쏠게요.',
+    },
+    bossLines: [
+      '백 번의 번개가 이 봉우리를 지켜 왔다. 너희는 몇 번의 벼락을 견딜 수 있느냐.',
+      '뇌운이 울릴 때마다 설원이 나의 이빨이 된다.',
+    ],
+    heroReply: '백 번이고 천 번이고 쳐라. 우린 번개보다 오래 버틸 테니까.',
+    outro: '설랑의 포효가 잦아들자 뇌운이 두 갈래로 갈라지고, 그 틈으로 오래 숨겨졌던 봉우리의 햇빛이 쏟아졌다.',
+  },
+  {
+    intro: '용암이 흐르는 무간 지옥문 앞. 업경과 사슬이 놓인 옥좌에서 염라대왕이 조용히 이름을 불렀다 — 살아 있는 모든 죄의 이름을.',
+    heroLines: {
+      yeonhwa: '지옥문 앞에서도 정화의 빛은 꺼지지 않아요.',
+      cheongpung: '사슬이 천 갈래라도 베는 건 한 번이면 족하다.',
+      heukyeong: '사슬은 나를 묶지 못해. 그림자엔 무게가 없으니까.',
+      hwaryeon: '지옥문이든 뭐든, 내 화포 앞에선 잿더미가 될 뿐이다!',
+      baekseol: '지옥의 불길도 얼음으로 덮어 드릴게요.',
+      noejeon: '업경대에 내 죄가 없으니, 염라는 패배를 적을 뿐.',
+      geumgang: '지옥도 공이라. 내 하나뿐인 염주로 마물을 밝히리라.',
+      wolha: '저승길은 이 몸도 이름이 높지. 가자, 구경하러!',
+      dokgo: '염라가 죄를 심판하면, 나는 염라의 독을 심판하지.',
+      cheonseong: '별빛은 지옥의 어둠도 뚫고 쏘아 내려옵니다.',
+    },
+    bossLines: [
+      '업경대 앞에 서는 순간, 네가 지나온 길이 모두 비쳐 보일 것이다.',
+      '사슬이 죄를 묶는다. 반항할수록 더 깊이.',
+    ],
+    heroReply: '지나온 길은 부끄럽지 않아. 네 사슬이 부러질 차례다.',
+    outro: '염라대왕의 업경대가 두 동강 나며 용암이 잦아들었다. 무간 지옥문이 무거운 소리를 내고, 사슬이 하나둘 풀려 내렸다.',
+  },
+  {
+    intro: '드디어 천마 신궁. 보랏빛 하늘 아래 검은 불꽃이 타오르는 옥좌에서, 태고마제가 열 번째 봉인의 주인이자 모든 재앙의 근원으로 앉아 있다.',
+    heroLines: {
+      yeonhwa: '모든 봉인의 끝에서, 제 마지막 부적을 바치겠어요.',
+      cheongpung: '여기까지 왔다. 이 한 검으로 모든 밤을 베겠다.',
+      heukyeong: '밤의 끝은 내 그림자로 닫아 주지.',
+      hwaryeon: '가장 화려한 불꽃으로 옥좌를 날려 버려 주마!',
+      baekseol: '새벽이 녹아내리기 전에, 이 얼음으로 멈춰 세울게요.',
+      noejeon: '마지막 벼락은 천마의 옥좌에 내리겠다.',
+      geumgang: '금강불괴의 마지막 한 방, 받아 보거라.',
+      wolha: '구미호의 마지막 꼬리까지 다 쓸 테니까. 각오해?',
+      dokgo: '열 개의 봉인 끝에서, 마지막 독을 남겨 두었지.',
+      cheonseong: '하늘의 마지막 별 하나가 아직 네 뒤에 남아 있어요.',
+    },
+    bossLines: [
+      '열 개의 봉인을 풀고 여기까지 왔다고? 기특하구나. 그러나 이 봉인은 나를 가두려던 게 아니었다.',
+      '자, 너희가 쌓아 올린 열 개의 별을, 검은 불꽃으로 지워 주마.',
+      '천마의 옥좌에 오른 자는 세상의 모든 밤을 다시 써야 한다.',
+    ],
+    heroReply: '네가 쓴 밤은 여기서 끝이야. 우리 손으로 새벽을 되찾겠어.',
+    outro: '태고마제의 검은 불꽃이 산산이 흩어졌다. 열 개의 봉인이 하나씩 빛을 내며 하늘로 돌아가고 — 오래 잠겼던 새벽이 다시 밝아 오른다.',
+  },
+];
+
+/* 제10장 격파 시 선택한 무사 각자의 엔딩 에필로그 */
+const HERO_ENDINGS = {
+  yeonhwa: '연화는 마지막 부적을 하늘로 던졌다. 정화의 빛이 온 산하를 감싸고, 천 년의 한이 눈물처럼 녹아내렸다. 산사의 무녀는 웃으며 경전을 접고, 다시 어두워지지 않는 밤하늘 아래로 돌아갔다.',
+  cheongpung: '칼집에 검을 꽂는 소리가 유난히 맑게 울렸다. 구름을 가른 그 한 번의 발도로 떠돌던 바람도 제 갈 길을 찾았다. 청풍은 술잔을 비우고, 다시 긴 하늘길에 올랐다.',
+  heukyeong: '그림자가 걷히자 그 자리엔 단 한 사람의 그림자만 남았다. 세상을 어둠에 내주지 않고 돌아온 닌자는, 미소 대신 덮은 가면을 살짝 올리며 소리 없이 사라졌다.',
+  hwaryeon: '마지막 화포는 하늘을 붉게 물들였다. 재에서 다시 피어난 불꽃은 이제 요괴가 아닌 새벽의 축포가 되었다. 화련은 대포를 어깨에 메고, 호탕한 웃음과 함께 새벽길을 걸었다.',
+  baekseol: '얼음 인형들이 손을 흔들며 눈발처럼 흩어졌다. 마지막 한 조각까지 녹지 않고 남은 것은 그녀의 다짐뿐 — 다시 봄이 오면, 그 얼음은 꽃이 될 것이다.',
+  noejeon: '하늘에 남은 마지막 벼락이 봉인의 자리를 가리켰다. 뇌전은 지팡이를 내려놓고 구름 위로 손을 뻗어, 천둥에게 조용히 작별 인사를 했다.',
+  geumgang: '금강불괴 — 흔들림 없던 갑주에 마지막 금이 간 것은 다름 아닌 기쁨 때문이었다. 승려는 크게 웃으며 염주를 흔들고, 천하의 평안을 빌었다.',
+  wolha: '아홉 꼬리 여우불이 별처럼 밤하늘에 흩날렸다. 구미호의 피를 이은 술사는 이제 더는 숨지 않고, 달 아래에서 사람들과 웃으며 살기로 했다.',
+  dokgo: '검은 안개가 걷히자 계곡에 맑은 물소리가 돌아왔다. 독을 다루던 자객은 마지막 독병을 땅에 묻고, 이름 없이 조용히 사라졌다.',
+  cheonseong: '하늘의 별이 하나씩 제자리를 찾아갔다. 궁수는 마지막 화살을 하늘로 쏘아 올리고, 은하수에 별자리를 그려 넣었다 — 영원히 지지 않는 새벽의 별자리를.',
+};
+
+/* ── story presentation (compact, tap / Space / Enter to advance, SKIP, auto) ── */
+const STORY_UI = { open: false, kind: '', stage: 0, lines: [], idx: 0, onDone: null, prevSt: 'play', auto: false, timer: 0 };
+function buildStoryLines(kind, stage) {
+  const s = STORY[stage], ch = charDef(), id = ch.id;
+  if (!s) return [];
+  if (kind === 'intro') return [{ k: 'narr', kicker: '도입 · 제' + (stage + 1) + '장', text: s.intro }];
+  if (kind === 'outro') return [{ k: 'narr', kicker: '후일담 · 제' + (stage + 1) + '장', text: s.outro }];
+  if (kind === 'ending') return [
+    { k: 'narr', kicker: '후일담 · 제10장', text: s.outro },
+    { k: 'narr', kicker: '무사 엔딩 · ' + ch.name + ' ' + ch.hanja, text: HERO_ENDINGS[id] || HERO_ENDINGS.yeonhwa, last: true },
+  ];
+  if (kind === 'boss') {
+    const bl = s.bossLines, hl = (s.heroLines && s.heroLines[id]) || s.heroReply;
+    const out = [{ k: 'hero', text: hl }, { k: 'boss', text: bl[0] }, { k: 'hero', text: s.heroReply }, { k: 'boss', text: bl[1] }];
+    if (bl[2]) out.push({ k: 'boss', text: bl[2] });
+    return out;
+  }
+  return [];
+}
+function storyOpen(kind, stage, onDone) {
+  if (G.mode !== 'arcade') { if (onDone) onDone(); return; }
+  const u = STORY_UI;
+  const lines = buildStoryLines(kind, stage);
+  if (!lines.length) { if (onDone) onDone(); return; }
+  u.kind = kind; u.stage = stage; u.lines = lines; u.idx = 0; u.onDone = onDone || null;
+  if (!u.open) u.prevSt = G.st;
+  u.open = true; G.st = 'story';
+  u.auto = !!Store.settings.storyAuto;
+  const box = $('#storybox'); if (box) box.classList.add('on');
+  paintStoryLine();
+  storyResetAuto();
+}
+function storyClose(skipped) {
+  const u = STORY_UI; if (!u.open) return;
+  u.open = false; clearTimeout(u.timer); u.timer = 0;
+  const box = $('#storybox'); if (box) box.classList.remove('on');
+  const back = u.prevSt;
+  G.st = (back === 'story' || !back) ? 'play' : back;
+  const cb = u.onDone; u.onDone = null;
+  if (cb) cb(skipped);
+}
+function storyAdvance() {
+  const u = STORY_UI; if (!u.open) return;
+  Snd.ui();
+  u.idx++;
+  if (u.idx >= u.lines.length) { storyClose(false); return; }
+  paintStoryLine(); storyResetAuto();
+}
+function storySkip() {
+  const u = STORY_UI; if (!u.open) return;
+  Snd.ui();
+  u.idx = u.lines.length; storyClose(true);
+}
+function storyAbort() {
+  const u = STORY_UI; if (!u.open) return;
+  u.onDone = null; storyClose(true);
+}
+function storyResetAuto() {
+  const u = STORY_UI;
+  clearTimeout(u.timer); u.timer = 0;
+  if (!u.open || !u.auto) return;
+  const ln = u.lines[u.idx];
+  const ms = 1400 + Math.min(2600, (ln ? ln.text.length : 20) * 42);
+  u.timer = setTimeout(() => { if (STORY_UI.open && STORY_UI.idx < STORY_UI.lines.length) storyAdvance(); }, ms);
+}
+function storySetAuto(on) {
+  Store.settings.storyAuto = !!on; save(K.settings, Store.settings);
+  STORY_UI.auto = !!on;
+  paintStoryAuto();
+  storyResetAuto();
+  paintStoryLine();
+}
+function paintStoryAuto() {
+  const on = !!Store.settings.storyAuto;
+  const a1 = $('#sb-auto'), a2 = $('#sb-auto2');
+  if (a1) { a1.classList.toggle('on', on); a1.textContent = on ? '자동 ✓' : '자동'; }
+  if (a2) { a2.classList.toggle('on', on); a2.textContent = on ? '자동 ✓' : '자동'; }
+}
+function paintStoryLine() {
+  const u = STORY_UI, ln = u.lines[u.idx];
+  if (!ln) return;
+  const dlg = $('#sb-dialog'), nar = $('#sb-narr');
+  if (!dlg || !nar) return;
+  if (ln.k === 'narr') {
+    dlg.classList.remove('on'); nar.classList.add('on');
+    $('#sb-nchap').textContent = ln.kicker || '';
+    $('#sb-nsub').textContent = STAGES[u.stage].name;
+    const nt = $('#sb-ntext'); nt.textContent = ln.text;
+    nt.classList.toggle('ending', !!ln.last);
+    $('#sb-hint').textContent = (u.auto ? '자동 넘김' : '탭 · Space · Enter') + ' (' + (u.idx + 1) + '/' + u.lines.length + ')';
+  } else {
+    nar.classList.remove('on'); dlg.classList.add('on');
+    const ch = charDef(), b = BOSSES[u.stage];
+    const hi = Math.max(0, CHARS.findIndex(c => c.id === ch.id));
+    const heroP = $('#sb-hero'), bossP = $('#sb-boss');
+    if (heroP.dataset.hi !== String(hi)) {
+      heroP.dataset.hi = String(hi);
+      heroP.style.backgroundPosition = (hi % 5) * 25 + '% ' + ((hi / 5) | 0) * 100 + '%';
+    }
+    if (bossP.dataset.st !== String(u.stage)) {
+      bossP.dataset.st = String(u.stage);
+      const spr = b.spr;
+      bossP.innerHTML = spr > 5
+        ? '<div class="sb-bossart sheet" style="background-image:url(\'sprites/boss_' + spr + '.webp\')"></div>'
+        : '<img class="sb-bossart" src="sprites/boss_' + spr + '_1.webp" alt="" draggable="false">';
+    }
+    const isHero = ln.k === 'hero';
+    dlg.classList.toggle('side-hero', isHero);
+    dlg.classList.toggle('side-boss', !isHero);
+    $('#sb-who').textContent = isHero ? ch.name : b.name;
+    $('#sb-who-sub').textContent = isHero ? (ch.hanja + ' · ' + ch.role) : (b.hanja + ' · 마왕');
+    $('#sb-line').textContent = ln.text;
+    $('#sb-dots').textContent = (u.idx + 1) + ' / ' + u.lines.length + (u.auto ? ' · 자동' : '');
+  }
+  paintStoryAuto();
+}
+
+/* ── 📜 스토리 열람실 (로비 오버레이) ─────────────────────────── */
+let storyRoomSel = 0;
+function openStoryRoom(st) {
+  const cur = st == null ? Math.max(0, (+Store.settings.startStage || 1) - 1) : st;
+  storyRoomSel = Math.max(0, Math.min(STAGES.length - 1, cur));
+  const ov = $('#overlay-story'); if (ov) ov.classList.add('on');
+  renderStoryRoom();
+}
+function closeStoryRoom() { const ov = $('#overlay-story'); if (ov) ov.classList.remove('on'); }
+function storyRoomDialogue(stage) {
+  const s = STORY[stage], ch = CHARS[selIdx] || CHARS[0], id = ch.id, b = BOSSES[stage];
+  const hl = (s.heroLines && s.heroLines[id]) || s.heroReply;
+  const rows = [
+    '<div class="sr-line hero"><b>' + escapeHtml(ch.name) + '</b><span>' + escapeHtml(hl) + '</span></div>',
+    '<div class="sr-line boss"><b>' + escapeHtml(b.name) + '</b><span>' + escapeHtml(s.bossLines[0]) + '</span></div>',
+    '<div class="sr-line hero"><b>' + escapeHtml(ch.name) + '</b><span>' + escapeHtml(s.heroReply) + '</span></div>',
+    '<div class="sr-line boss"><b>' + escapeHtml(b.name) + '</b><span>' + escapeHtml(s.bossLines[1]) + '</span></div>',
+  ];
+  if (s.bossLines[2]) rows.push('<div class="sr-line boss"><b>' + escapeHtml(b.name) + '</b><span>' + escapeHtml(s.bossLines[2]) + '</span></div>');
+  return rows.join('');
+}
+function renderStoryRoom() {
+  const tabs = $('#story-tabs'), body = $('#story-read');
+  if (!tabs || !body) return;
+  tabs.innerHTML = STAGES.map((s, i) => '<button type="button" role="tab" data-st="' + i + '" class="' + (i === storyRoomSel ? 'on' : '') + '" aria-selected="' + (i === storyRoomSel) + '">제' + (i + 1) + '장</button>').join('');
+  const btns = tabs.querySelectorAll('button');
+  for (let i = 0; i < btns.length; i++) btns[i].addEventListener('click', () => { storyRoomSel = +btns[i].dataset.st; Snd.ui(); renderStoryRoom(); });
+  const st = storyRoomSel, s = STORY[st], b = BOSSES[st], stg = STAGES[st];
+  const bossThumb = b.spr > 5
+    ? '<div class="sr-bossart sheet" style="background-image:url(\'sprites/boss_' + b.spr + '.webp\')"></div>'
+    : '<img class="sr-bossart" src="sprites/boss_' + b.spr + '_1.webp" alt="" draggable="false">';
+  const ch = CHARS[selIdx] || CHARS[0];
+  let h = '<div class="sr-head"><span class="sr-num">제' + (st + 1) + '장</span><b>' + escapeHtml((stg.name.split(' · ')[1] || stg.name)) + '</b><i>' + escapeHtml(stg.sub) + '</i></div>';
+  h += '<div class="sr-sec"><div class="sr-k">도입 · 줄거리</div><p class="sr-p">' + escapeHtml(s.intro) + '</p></div>';
+  h += '<div class="sr-boss"><div class="sr-boss-hd">' + bossThumb + '<div class="sr-boss-in"><b>' + escapeHtml(b.name) + ' <i>' + escapeHtml(b.hanja) + '</i></b><span>' + escapeHtml(b.lore) + '</span></div></div>'
+    + '<div class="sr-sec"><div class="sr-k">보스 조우 대사 <em>' + escapeHtml(ch.name) + ' 기준</em></div>' + storyRoomDialogue(st) + '</div></div>';
+  h += '<div class="sr-sec"><div class="sr-k">격파 후 · 후일담</div><p class="sr-p">' + escapeHtml(s.outro) + '</p></div>';
+  if (st === STAGES.length - 1) {
+    h += '<div class="sr-sec"><div class="sr-k">무사 10인 · 최종 엔딩</div>' + CHARS.map(c => '<div class="sr-end"><b style="color:' + c.color + '">' + escapeHtml(c.name) + ' <i>' + escapeHtml(c.hanja) + '</i></b><p class="sr-p">' + escapeHtml(HERO_ENDINGS[c.id] || '') + '</p></div>').join('') + '</div>';
+  }
+  body.innerHTML = h;
+  body.scrollTop = 0;
+}
+
 /* ── game state ─────────────────────────────────────────── */
 const G = {
-  st: 'boot', mode: 'arcade', stage: 0,
+  st: 'boot', mode: 'arcade', stage: 0, bossTalked: false, storySkipIntro: false,
   t: 0, stageT: 0, bossT: 0,
   score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0,
   p: null, pb: [], eb: [], foes: [], items: [], fx: [], texts: [],
@@ -2217,22 +2844,143 @@ function drawHero(x, y, frame, alpha) {
   ctx.drawImage(im, x - 30, y - 26, 60, 52);
   setAlpha(1);
 }
-function drawBossSprite(b, alpha) {
+function drawBossSprite(b, alpha, ox, oy) {
   const def = BOSSES[b.idx];
   if (alpha == null) alpha = 1;
+  const bx = ox == null ? b.x : ox, by = oy == null ? b.y : oy;
   setAlpha(alpha);
   if (def.spr > 5) {
     const im = IMG[`boss_${def.spr}`];
     if (im && im.naturalWidth) {
       const fw = im.naturalWidth / 2, fh = im.naturalHeight;
       const sx = (b.phase === 2 ? 1 : 0) * fw;
-      ctx.drawImage(im, sx, 0, fw, fh, b.x - def.w / 2, b.y - def.h / 2, def.w, def.h);
+      ctx.drawImage(im, sx, 0, fw, fh, bx - def.w / 2, by - def.h / 2, def.w, def.h);
     }
   } else {
     const im = IMG[`boss_${def.spr}_${b.phase}`];
-    if (im) ctx.drawImage(im, b.x - def.w / 2, b.y - def.h / 2, def.w, def.h);
+    if (im) ctx.drawImage(im, bx - def.w / 2, by - def.h / 2, def.w, def.h);
   }
   setAlpha(1);
+}
+
+/* ── 보스 제2형태(폭주) 파손 아트 ────────────────────────────────
+   보스 스프라이트를 1회 오프스크린에 구워(source-atop로 몸통 픽셀에만 적용)
+   균열·그을음·폭주 색조·가장자리 파손(구멍)을 새긴 full 캔버스와
+   균열 자체발광 전용 glow 캔버스를 캐시한다. 프레임에는 블릿만. */
+const BOSS_P2_ART = {};
+const BOSS_P2_OPTS = [
+  { color: '#ff8a4a', sp: 38, life: .6, size: 4 },
+  { color: '#ff4a5e', sp: 46, life: .55, size: 4 },
+  { color: '#c08bff', sp: 34, life: .65, size: 4 },
+  { color: '#ffd27a', sp: 64, life: .32, size: 3 },
+];
+const BOSS_P2_BURST_A = { color: '#ffd27a', sp: 300, life: .85, size: 5 };
+const BOSS_P2_BURST_B = { color: '#ff5a4a', sp: 220, life: 1.0, size: 5 };
+const BOSS_P2_ELEM = ['bolt_short', 'ignite', 'ignite', 'ignite', 'bolt_arc', 'poison_bloom', 'slash_fire', 'bolt_arc', 'ignite', 'bolt_arc'];
+function bossP2Art(idx) {
+  if (BOSS_P2_ART[idx]) return BOSS_P2_ART[idx];
+  const def = BOSSES[idx];
+  let im, fw, fh, sx = 0;
+  if (def.spr > 5) {
+    im = IMG['boss_' + def.spr];
+    if (!im || !im.naturalWidth) return null;
+    fw = (im.naturalWidth / 2) | 0; fh = im.naturalHeight; sx = fw;
+  } else {
+    im = IMG['boss_' + def.spr + '_2'];
+    if (!im || !im.naturalWidth) im = IMG['boss_' + def.spr + '_1'];
+    if (!im || !im.naturalWidth) return null;
+    fw = im.naturalWidth; fh = im.naturalHeight;
+  }
+  const full = document.createElement('canvas'); full.width = fw; full.height = fh;
+  const fxc = full.getContext('2d'); fxc.imageSmoothingEnabled = true;
+  fxc.drawImage(im, sx, 0, fw, fh, 0, 0, fw, fh);
+  const glow = document.createElement('canvas'); glow.width = fw; glow.height = fh;
+  const gxc = glow.getContext('2d'); gxc.imageSmoothingEnabled = true;
+  let seed = 1337 + idx * 7919;
+  const rnd2 = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const md = Math.min(fw, fh);
+  fxc.save();
+  fxc.globalCompositeOperation = 'source-atop';
+  /* 그을음 얼룩 */
+  for (let i = 0; i < 7; i++) {
+    const cx = fw * (0.16 + rnd2() * 0.68), cy = fh * (0.14 + rnd2() * 0.72), r = md * (0.12 + rnd2() * 0.16);
+    const g = fxc.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, 'rgba(8,4,12,.64)'); g.addColorStop(0.6, 'rgba(12,6,16,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    fxc.fillStyle = g; fxc.beginPath(); fxc.arc(cx, cy, r, 0, TAU); fxc.fill();
+  }
+  /* 폭주 색조: 붉은/보라 기운 + 가장자리 그을림 */
+  const tg = fxc.createLinearGradient(0, 0, fw, fh);
+  tg.addColorStop(0, 'rgba(255,70,60,.30)'); tg.addColorStop(0.5, 'rgba(180,40,90,.16)'); tg.addColorStop(1, 'rgba(120,40,220,.30)');
+  fxc.fillStyle = tg; fxc.fillRect(0, 0, fw, fh);
+  const vg = fxc.createRadialGradient(fw * .5, fh * .5, md * .22, fw * .5, fh * .5, Math.max(fw, fh) * .62);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,2,8,.55)');
+  fxc.fillStyle = vg; fxc.fillRect(0, 0, fw, fh);
+  /* 균열: 이음쇠처럼 갈라진 선 — 어두운 틈(fxc) + 발광 코어(gxc) */
+  const cracks = 5 + (idx % 3);
+  const strokePath = (ctx2, pts, col, w) => {
+    if (!(w > 0)) return;
+    ctx2.lineCap = 'round'; ctx2.lineJoin = 'round';
+    ctx2.beginPath(); ctx2.moveTo(pts[0][0], pts[0][1]);
+    for (let p = 1; p < pts.length; p++) ctx2.lineTo(pts[p][0], pts[p][1]);
+    ctx2.strokeStyle = col; ctx2.lineWidth = w; ctx2.stroke();
+  };
+  for (let c = 0; c < cracks; c++) {
+    let x = fw * (0.14 + rnd2() * 0.72), y = fh * (0.10 + rnd2() * 0.80);
+    let ang = rnd2() * TAU;
+    const segs = 5 + (rnd2() * 4 | 0);
+    const pts = [[x, y]];
+    for (let s = 0; s < segs; s++) {
+      ang += (rnd2() - 0.5) * 1.6;
+      const len = md * (0.06 + rnd2() * 0.11);
+      x += Math.cos(ang) * len; y += Math.sin(ang) * len;
+      pts.push([x, y]);
+    }
+    strokePath(fxc, pts, 'rgba(4,2,8,.88)', 4.4);
+    strokePath(fxc, pts, 'rgba(255,120,70,.95)', 1.7);
+    strokePath(fxc, pts, 'rgba(255,240,200,.95)', 0.7);
+    strokePath(gxc, pts, 'rgba(255,150,90,.9)', 2.4);
+    strokePath(gxc, pts, 'rgba(255,246,224,1)', 1.1);
+  }
+  fxc.restore();
+  /* 가장자리 파손(뜯긴 구멍) — destination-out으로 스프라이트 실루엣을 깎아낸다 */
+  fxc.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 4; i++) {
+    const side = (rnd2() * 4) | 0;
+    let cx = side === 0 ? 0 : side === 1 ? fw : fw * (0.15 + rnd2() * 0.7);
+    let cy = side === 2 ? 0 : side === 3 ? fh : fh * (0.15 + rnd2() * 0.7);
+    cx += (rnd2() - .5) * fw * .14; cy += (rnd2() - .5) * fh * .14;
+    const rr = md * (0.05 + rnd2() * 0.05);
+    fxc.beginPath();
+    for (let k = 0; k < 7; k++) {
+      const a = k / 7 * TAU, rad = rr * (0.55 + rnd2() * 0.6);
+      const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+      if (k === 0) fxc.moveTo(px, py); else fxc.lineTo(px, py);
+    }
+    fxc.closePath(); fxc.fill();
+  }
+  fxc.globalCompositeOperation = 'source-over';
+  const art = { full, glow, w: fw, h: fh };
+  BOSS_P2_ART[idx] = art;
+  return art;
+}
+/* 제2형태 보스 렌더: 파손 스프라이트 + 균열 자체발광 펄스 + 간헐 전기 아크 (전부 캐시 블릿) */
+function drawBossP2(b, bx, by) {
+  const def = BOSSES[b.idx];
+  const art = bossP2Art(b.idx);
+  if (!art) { drawBossSprite(b, null, bx, by); return; }
+  const w = def.w, h = def.h, x0 = bx - w / 2, y0 = by - h / 2;
+  setSmooth(false);
+  ctx.drawImage(art.full, x0, y0, w, h);
+  const pulse = 0.5 + 0.32 * Math.sin(G.time * 11 + b.idx) + 0.18 * Math.sin(G.time * 23.7);
+  setComp('lighter'); setSmooth(true); setAlpha(Math.max(0, pulse));
+  ctx.drawImage(art.glow, x0, y0, w, h);
+  const cyc = (G.time + b.idx * 0.37) % 1.9;
+  if (cyc < 0.26) {
+    const d = FXS.bolt_short;
+    fxCore('bolt_short', bx + (b.idx % 2 ? 24 : -22), by - 12, 98, fxFrameOf(d, cyc * 3.4, false), 0, 1 - cyc / 0.26, 0, true, false);
+    xfReset();
+  }
+  setAlpha(1); setComp('source-over'); setSmooth(false);
 }
 function drawFoe(f) {
   const im = IMG['foe_' + f.kind];
@@ -2263,6 +3011,8 @@ function playerInvincible() {
 
 function startGame(mode, opts) {
   ensureFxReady();
+  storyAbort();
+  G.bossTalked = false; G.storySkipIntro = false;
   G.mode = mode;
   BGM.unlock();
   G.charIdx = Math.max(0, CHARS.findIndex(c => c.id === Store.hero));
@@ -2287,9 +3037,10 @@ function startGame(mode, opts) {
   G.vfx = []; G.callout = null; G.chargeP.length = 0; G.chargeSpawn = 0;
   G.bombT = 0; G.charge = 0; G.flash = 0; G.hitFlash = 0; G.shake = 0; G.charged = false;
   G.time = 0;
-  startStage(G.startStage);
   G.st = 'play';
   show('scr-game');
+  qualReset();
+  startStage(G.startStage);
   paintDiffBadge();
   paintHUD();
 }
@@ -2304,6 +3055,7 @@ function startStage(i) {
   G.waveIdx = 0;
   G.waves = makeWaves(i);
   initAmbient(i);
+  loadMapArt(i); loadMapArt((i + 1) % MAP_COUNT);
   BGM.playStage(i);
   if (G.mode === 'bossrush') {
     G.waves = [];
@@ -2313,6 +3065,9 @@ function startStage(i) {
   $('#hud-stage').textContent = STAGES[i].name.split(' · ')[0];
   banner(STAGES[i].name.split(' · ')[1] || '', STAGES[i].sub, G.mode === 'bossrush' ? 'BOSS RUSH' : '');
   paintHUD();
+  G.bossTalked = false;
+  /* 장 도입 내레이션 — 탭/Space/Enter·건너뛰기로 바로 전투 시작 */
+  if (G.mode === 'arcade' && !G.storySkipIntro) storyOpen('intro', i, null);
 }
 
 /* ── wave scripting ─────────────────────────────────────── */
@@ -2405,8 +3160,8 @@ function spawnItem(x, y, kind) {
 
 /* pooled particles — hard cap keeps extreme bursts from flooding the frame */
 const FX_POOL = [];
-const FX_POOL_CAP = 520;
-const FX_CAP = 420;
+const FX_POOL_CAP = 420;
+const FX_CAP = 340;
 function addFx(x, y, n, opt) {
   opt = opt || EMPTY_OBJ;
   const arr = G.fx;
@@ -2457,9 +3212,10 @@ function eb(x, y, vx, vy, opt) {
   b.r = opt.r || 4.2; b.kind = kind; b.color = color;
   b.t = 0; b.life = opt.life || 12; b.dead = false;
   b.spr = ebulletSpr(kind, color);
-  b.s = kind === 'big' ? 27 : kind === 'rice' ? 21 : 20;
+  b.needle = kind === 'needle';
+  b.s = kind === 'big' ? 26 : 19;
   b.hs = b.s * 0.5;
-  b.rot = kind === 'needle' ? Math.atan2(vy, vx) : 0;
+  b.rot = b.needle ? Math.atan2(vy, vx) : 0;
   G.eb.push(b);
   return b;
 }
@@ -2663,7 +3419,7 @@ function vfxAdd(o) {
   if (!G.vfx) G.vfx = [];
   if (o.t == null) o.t = 0;
   G.vfx.push(o);
-  if (G.vfx.length > 260) G.vfx.splice(0, G.vfx.length - 260);
+  if (G.vfx.length > 240) { G.vfx.copyWithin(0, G.vfx.length - 240); G.vfx.length = 240; }
   return o;
 }
 /* ══════════════════════════════════════════════════════════
@@ -2710,8 +3466,8 @@ function fxInst(name, x, y, o = {}) {
   return vfxAdd({
     type: 'spr', name, x, y,
     vx: o.vx || 0, vy: o.vy || 0,
-    w0: Math.min(272, o.w != null ? o.w : d.fw),
-    w1: Math.min(272, o.w1 != null ? o.w1 : (o.w != null ? o.w : d.fw)),
+    w0: Math.min(184, o.w != null ? o.w : d.fw),
+    w1: Math.min(184, o.w1 != null ? o.w1 : (o.w != null ? o.w : d.fw)),
     life: o.life != null ? o.life : d.n / d.fps,
     rot: o.rot || 0, vr: o.vr || 0, h: o.h || 0,
     alpha: o.alpha == null ? 1 : o.alpha,
@@ -2966,21 +3722,21 @@ function drawNova(n) {
     const d = FXS.slash_cluster;
     const fr = Math.min(d.n - 1, Math.round(p * (d.n - 1) * 1.35));
     const al = Math.min(1, a * .5);
-    const w = Math.min(n.r * 1.6, 300);
+    const w = Math.min(n.r * 1.6, 196);
     fxCore('slash_cluster', n.x, n.y, w, fr, 0.3, al, 0, true, false);
     fxCore('slash_cluster', n.x, n.y, w * .86, fr, 0.3 + 2.1, al * .38, 0, true, false);
   } else {
     const name = NOVA_SHEET[n.char] || 'shockwave';
     const d = FXS[name];
     if (!d) { xfReset(); setAlpha(1); setSmooth(false); setComp('source-over'); return; }
-    const w = Math.min(n.r * (big ? 1.65 : 1.55), 290);
+    const w = Math.min(n.r * (big ? 1.65 : 1.55), 196);
     const frame = NOVA_LOOP[name]
       ? fxFrameOf(d, (1 - n.life) * 1.25, true)
       : Math.min(d.n - 1, Math.round(p * (d.n - 1) * 1.15));
     fxCore(name, n.x, n.y, w, frame, 0, a * .72, 0, true, false);
     fxCore(name, n.x, n.y, w * .62, frame, Math.PI, a * .38, 0, true, false);
     if (big) {
-      fxCore('shockwave', n.x, n.y, Math.min(w * 1.0, 290), Math.min(9, Math.round(p * 9)), 0, a * .5, 0, true, false);
+      fxCore('shockwave', n.x, n.y, Math.min(w * 1.0, 196), Math.min(9, Math.round(p * 9)), 0, a * .5, 0, true, false);
     }
   }
   xfReset(); setAlpha(1); setSmooth(false); setComp('source-over');
@@ -3203,11 +3959,18 @@ function damageBoss(b, dmg, cls) {
   } else if (b.phase === 1 && b.hp <= b.maxhp * 0.5) {
     b.phase = 2;
     unlockCodex('boss' + b.idx + 'p2');
-    b.flash = 1; G.shake = 18; G.flash = .7;
-    addText(b.x, b.y - 60, '제2형태', '#ff9a6a');
-    banner('제2형태', 'ENRAGED', '');
+    b.flash = 1; G.shake = 22; G.flash = 1;
+    addText(b.x, b.y - 60, '제2형태 · 폭주', '#ff7a6a');
+    banner('제2형태 · 폭주!', 'ENRAGED', 'warn');
     Snd.warn();
     recycleArr(G.eb, EB_POOL, EB_POOL_CAP);
+    /* 전환 연출: 파편 비산(풀링 파티클) + 충격파/원소 시트(캐시 블릿) + 파손 아트 프리베이크 */
+    if (G.fx.length < FX_CAP) { addFx(b.x, b.y, 26, BOSS_P2_BURST_A); addFx(b.x, b.y, 14, BOSS_P2_BURST_B); }
+    if (G.vfx.length < 238) {
+      fxInst('shockwave', b.x, b.y, { w: 120, w1: 300, life: .7, alpha: .9 });
+      fxInst(BOSS_P2_ELEM[b.idx] || 'hit_sparks', b.x, b.y, { w: 140, w1: 210, life: .55, alpha: .85 });
+    }
+    bossP2Art(b.idx);
   }
   return taken;
 }
@@ -3253,17 +4016,34 @@ function stageCleared() {
     setTimeout(() => { if (G.st === 'play' && !G.boss) spawnBoss(G.rushIdx); }, 1400);
     return;
   }
+  if (G.st === 'pause') { G.st = 'play'; const po = $('#overlay-pause'); if (po) po.classList.remove('on'); }
   if (G.stage >= STAGES.length - 1) {
-    showResult(true);
+    /* 최종장: 후일담 + 선택한 무사 전용 엔딩 → 결과 화면 */
+    G.st = 'play';
+    storyOpen('ending', G.stage, () => { showResult(true); });
+    if (G.st !== 'story') showResult(true);
     return;
   }
   G.st = 'clear';
   banner('적을 물리쳤다', 'STAGE CLEAR', '');
-  setTimeout(() => {
-    if (G.st !== 'clear') return;
-    startStage(G.stage + 1);
-    G.st = 'play';
-  }, 1600);
+  /* 격파 후 짧은 후일담 → 닫히면(건너뛰기 포함) 다음 장으로 */
+  storyOpen('outro', G.stage, () => {
+    if (G.st !== 'play' && G.st !== 'clear') return;
+    G.st = 'clear';
+    setTimeout(() => {
+      if (G.st !== 'clear') return;
+      G.st = 'play';
+      startStage(G.stage + 1);
+    }, 420);
+  });
+  if (G.st !== 'story') {
+    /* 스토리가 열리지 않은 경우에도 기존처럼 진행 */
+    setTimeout(() => {
+      if (G.st !== 'clear') return;
+      G.st = 'play';
+      startStage(G.stage + 1);
+    }, 1600);
+  }
 }
 
 
@@ -3304,9 +4084,12 @@ function bossUpdate(b, dt) {
   if (b.fireT <= 0) {
     b.fireT = runBossPattern(b, pat) * rate;
   }
-  // phase 2 aura particles
-  if (b.phase === 2 && Math.random() < dt * 24) {
-    addFx(b.x + rnd(80, -80), b.y + rnd(60, -60), 1, { color: '#ff7a6a', sp: 40, life: .5, size: 4 });
+  // phase 2 — 폭주 연기·불꽃·스파크 (공유 옵션 + 풀링 파티클, 초당 상한)
+  if (b.phase === 2 && G.fx.length < FX_CAP - 8) {
+    if (Math.random() < dt * 26) {
+      addFx(b.x + rnd(82, -82), b.y + rnd(64, -64), 1, BOSS_P2_OPTS[(G.time * 7 | 0) & 3]);
+    }
+    if (Math.random() < dt * 2.2) addFx(b.x + rnd(30, -30), b.y + rnd(24, -30), 3, BOSS_P2_BURST_B);
   }
 }
 
@@ -3638,11 +4421,15 @@ function update(dt) {
   if (!G.bossSpawned && G.mode === 'arcade' && G.stageT > 50) {
     G.bossWarn = 2.2;
     G.bossSpawned = true;
-    setTimeout(() => { if (G.st === 'play') spawnBoss(G.stage); }, 1500);
   }
   if (G.bossWarn > 0) {
     if (G.bossWarn === 2.2) banner('요괴 출현', 'WARNING', 'warn');
     G.bossWarn -= dt;
+  }
+  /* 예고가 끝나면 보스 조우 대화 → 닫히면(건너뛰기 포함) 보스 등장 */
+  if (G.bossSpawned && !G.boss && !G.bossTalked && G.mode === 'arcade' && G.bossWarn <= 0) {
+    G.bossTalked = true;
+    storyOpen('boss', G.stage, () => { if (!G.boss && G.st === 'play') spawnBoss(G.stage); });
   }
 
   /* foes */
@@ -3774,7 +4561,7 @@ function update(dt) {
       const b = ebArr[i];
       b.t += dt;
       b.x += b.vx * dt; b.y += b.vy * dt;
-      if (b.x < -40 || b.x > VW + 50 || b.y < -50 || b.y > VH + 50 || b.t > 14) b.dead = true;
+      if (b.x < -20 || b.x > VW + 20 || b.y < -20 || b.y > VH + 20 || b.t > 14) b.dead = true;
     }
   }
 
@@ -4002,6 +4789,11 @@ const Keys = { left: false, right: false, up: false, down: false };
 addEventListener('keydown', e => {
   const kt = e.target && e.target.tagName;
   if (kt === 'INPUT' || kt === 'TEXTAREA' || kt === 'SELECT') return;
+  if (STORY_UI.open) {
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); storyAdvance(); }
+    else if (e.key === 'Escape') { e.preventDefault(); storySkip(); }
+    return;
+  }
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') Keys.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') Keys.right = true;
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') Keys.up = true;
@@ -4496,14 +5288,14 @@ function paintHUDLight() {
 
 /* ── render ─────────────────────────────────────────────── */
 function render() {
-  if (!VIGNETTE_C) { buildOverlays(); buildItemSprites(); }
+  if (!ITEM_SPR.coin) { buildOverlays(); buildItemSprites(); }
   const sh = G.shake;
   xfShakeX = sh > 0.4 ? rnd(sh, -sh) * .5 : 0;
   xfShakeY = sh > 0.4 ? rnd(sh, -sh) * .5 : 0;
   csAlpha = 1; csSmooth = false; csComp = 'source-over';
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
   ctx.setTransform(SS, 0, 0, SS, 0, 0);
-  if (!(BG_IMG.sky && BG_IMG.sky.naturalWidth) || G.shake > 0.4) ctx.clearRect(0, 0, VW, VH);
+  if (G.shake > 0.4 || !(STAGE_LAYERS.st === G.stage && STAGE_LAYERS.scale === SS && STAGE_LAYERS.far)) ctx.clearRect(0, 0, VW, VH);
   xfReset();
 
   drawStageBG(G.stage);
@@ -4558,18 +5350,29 @@ function render() {
     }
   }
 
-  // boss (cached aura sprite + additive flash, no gradient allocation)
+  // boss (cached aura sprite + additive flash; phase-2 = baked crack/scorch sprite + enrage fx)
   if (G.boss) {
     const b = G.boss;
-    setComp('lighter'); setSmooth(true); setAlpha(1);
-    const auraCol = b.phase === 2 ? '#ff5a5a' : BOSSES[b.idx].color;
-    ctx.drawImage(auraSpr(auraCol, '33'), b.x - 130, b.y - 130, 260, 260);
-    setComp('source-over'); setSmooth(false);
+    const bd = BOSSES[b.idx];
+    const p2 = b.phase === 2;
+    let bx = b.x, by = b.y;
+    if (p2) {
+      /* 폭주 진동(jitter) — 그리기 좌표만 흔든다 */
+      const jt = G.time * 46 + b.idx;
+      bx += Math.sin(jt) * 1.7 + Math.sin(jt * 2.3) * 0.9;
+      by += Math.cos(jt * 1.3) * 1.2;
+    }
+    const auraCol = p2 ? '#ff5a5a' : bd.color;
+    setComp('lighter'); setSmooth(true); setAlpha(p2 ? 0.82 + Math.sin(G.time * 9) * 0.18 : 1);
+    const ar = p2 ? 150 + Math.sin(G.time * 7.5) * 8 : 130;
+    ctx.drawImage(auraSpr(auraCol, p2 ? '55' : '33'), bx - ar, by - ar, ar * 2, ar * 2);
+    setAlpha(1); setComp('source-over'); setSmooth(false);
+    if (p2) drawBossP2(b, bx, by);
     if (b.flash > 0) {
-      setComp('lighter'); drawBossSprite(b, Math.min(.5, b.flash)); setComp('source-over');
+      setComp('lighter'); drawBossSprite(b, Math.min(.5, b.flash), bx, by); setComp('source-over');
       b.flash = Math.max(0, b.flash - 0.06);
     }
-    drawBossSprite(b);
+    if (!p2) drawBossSprite(b);
   }
 
   // player bullets
@@ -4659,18 +5462,21 @@ function render() {
     }
   }
 
-  // enemy bullets (sprite + size pre-resolved at spawn; base transform only)
+  // enemy bullets (sprite + size pre-resolved at spawn; base transform only, off-canvas culled)
   const ebs = G.eb;
   if (ebs.length) {
     setComp('lighter'); setSmooth(false); setAlpha(1);
     for (let i = 0; i < ebs.length; i++) {
       const b = ebs[i];
-      if (b.kind === 'needle') {
+      if (b.needle) {
+        if (b.x < -14 || b.x > VW + 14 || b.y < -14 || b.y > VH + 14) continue;
         xfAt(b.x, b.y, b.rot);
-        ctx.drawImage(b.spr, -b.hs, -b.hs, b.s, b.s);
+        ctx.drawImage(b.spr, -11, -3.5, 22, 7);
         xfReset();
       } else {
-        ctx.drawImage(b.spr, b.x - b.hs, b.y - b.hs, b.s, b.s);
+        const h = b.hs;
+        if (b.x < -h || b.x > VW + h || b.y < -h || b.y > VH + h) continue;
+        ctx.drawImage(b.spr, b.x - h, b.y - h, b.s, b.s);
       }
     }
     setComp('source-over'); setAlpha(1);
@@ -4687,7 +5493,7 @@ function render() {
       const f = fxs[i];
       const a = f.life / f.max;
       if (a <= 0) continue;
-      const r = Math.max(1.5, f.size * a * 2.4);
+      const r = Math.max(1.5, f.size * a * 2.1);
       setAlpha(a > 1 ? 1 : a);
       ctx.drawImage(f.spr, f.x - r, f.y - r, r * 2, r * 2);
     }
@@ -4708,8 +5514,7 @@ function render() {
     setAlpha(1);
   }
 
-  // vignette (cached full-frame overlay)
-  ctx.drawImage(VIGNETTE_C, 0, 0, VW, VH);
+  // vignette: CSS 오버레이(.stage-vig)로 이동 — 프레임당 전체 화면 블릿 1회 제거
 
   // flash / hit vignette (screen-space, not shaken)
   ctx.setTransform(SS, 0, 0, SS, 0, 0);
@@ -4843,6 +5648,7 @@ function renderRank() {
 }
 
 function toLobby() {
+  storyAbort();
   G.st = 'lobby';
   BGM.stop();
   $('#overlay-result').classList.remove('on');
@@ -4937,11 +5743,18 @@ function fitCanvas() {
   if (h > availH) { h = availH; w = h * ar; }
   cv.style.width = Math.max(80, w) + 'px';
   cv.style.height = Math.max(100, h) + 'px';
-  const sc = document.querySelector('.scan');
-  if (sc) {
-    sc.style.width = w + 'px'; sc.style.height = h + 'px';
-    sc.style.left = '50%'; sc.style.top = '50%';
-    sc.style.transform = 'translate(-50%,-50%)';
+  for (const sel of ['.scan', '.stage-vig']) {
+    const sc = document.querySelector(sel);
+    if (sc) {
+      sc.style.width = w + 'px'; sc.style.height = h + 'px';
+      sc.style.left = '50%'; sc.style.top = '50%';
+      sc.style.transform = 'translate(-50%,-50%)';
+    }
+  }
+  const sb = document.getElementById('storybox');
+  if (sb) {
+    sb.style.width = Math.round(w) + 'px';
+    sb.style.bottom = Math.max(4, Math.round((wrap.clientHeight - h) / 2) + 4) + 'px';
   }
 }
 addEventListener('resize', () => { _wide = null; fitCanvas(); });
@@ -4964,6 +5777,7 @@ function cvPos(e) {
 }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (STORY_UI.open) { storyAdvance(); return; }
   if (G.st !== 'play' || !G.p) return;
   Snd.unlock(); BGM.unlock();
   dragId = e.pointerId; cv.setPointerCapture(e.pointerId);
@@ -4986,6 +5800,10 @@ cv.addEventListener('pointercancel', endDrag);
 
 /* ── main loop ──────────────────────────────────────────── */
 let lastT = 0, acc = 0;
+/* 동적 렌더 스케일 컨트롤러: 지속적으로 무거우면(ema>19.5ms) 백버퍼를 한 단계 낮추고,
+   오래 안정적으로 60fps(ema<17ms)면 다시 올린다. 히스테리시스로 진동을 막는다. */
+const QUAL = { ema: 16.7, down: 0, up: 0, cool: 0, drops: 0 };
+function qualReset() { QUAL.ema = 16.7; QUAL.down = 0; QUAL.up = 0; QUAL.cool = 30; }
 function loop(ts) {
   requestAnimationFrame(loop);
   if (!lastT) lastT = ts;
@@ -4995,8 +5813,20 @@ function loop(ts) {
   if (G.st === 'play') {
     const sub = 1;
     update(dt * (G.speed || 1));
+    QUAL.ema = QUAL.ema * 0.9 + (dt * 1000) * 0.1;
+    if (QUAL.cool > 0) QUAL.cool--;
+    if (QUAL.ema > 18.2) { QUAL.down++; QUAL.up = 0; }
+    else if (QUAL.ema < 16.95) { QUAL.up++; QUAL.down = 0; }
+    else { QUAL.down = Math.max(0, QUAL.down - 1); }
+    if (QUAL.down > 30 && SS > SS_MIN + 0.001 && QUAL.cool <= 0) {
+      setRenderScale(SS - 0.25); QUAL.down = 0; QUAL.cool = 100; QUAL.drops++;
+    } else if (QUAL.up > 700 && SS < SS_MAX - 0.001 && QUAL.cool <= 0) {
+      setRenderScale(SS + 0.25); QUAL.up = 0; QUAL.cool = 200;
+    }
+  } else {
+    QUAL.down = 0; QUAL.up = 0;
   }
-  if (G.st === 'play' || G.st === 'pause' || G.st === 'clear' || G.st === 'over' || G.st === 'result') {
+  if (G.st === 'play' || G.st === 'pause' || G.st === 'clear' || G.st === 'over' || G.st === 'result' || G.st === 'story') {
     render();
   }
 }
@@ -5019,6 +5849,15 @@ function wire() {
   });
   $('#btn-codex').addEventListener('click', () => openCodex('char'));
   $('#btn-random').addEventListener('click', randomHero);
+  /* story box: tap/click to advance, SKIP button, auto-advance toggle */
+  const sbox = $('#storybox');
+  if (sbox) sbox.addEventListener('click', e => { if (e.target.closest('button')) return; storyAdvance(); });
+  ['#sb-skip', '#sb-skip2'].forEach(s => { const b = $(s); if (b) b.addEventListener('click', e => { e.stopPropagation(); storySkip(); }); });
+  ['#sb-auto', '#sb-auto2'].forEach(s => { const b = $(s); if (b) b.addEventListener('click', e => { e.stopPropagation(); storySetAuto(!Store.settings.storyAuto); }); });
+  const btnStory = $('#btn-story');
+  if (btnStory) btnStory.addEventListener('click', () => { Snd.ui(); openStoryRoom(); });
+  const stClose = $('#story-close');
+  if (stClose) stClose.addEventListener('click', () => { Snd.ui(); closeStoryRoom(); });
   $('#btn-rank').addEventListener('click', () => { Snd.ui(); openRank(); });
   $('#btn-ach').addEventListener('click', openAch);
   $('#rank-close').addEventListener('click', closeRank);
@@ -5143,9 +5982,21 @@ window.__SKY_FX = () => Object.keys(FXS).map(k => ({ n: k, w: FXIMG[k] ? (FXIMG[
 window.SKY = {
   G, CHARS, BOSSES, STAGES, Store, BGM, BOSS_DEF, DIFF, bossDmgTaken,
   start: startGame,
-  bgInfo() { return { sky: BG_IMG.sky ? BG_IMG.sky.naturalWidth : 0, far: BG_IMG.far ? BG_IMG.far.naturalWidth : 0, near: BG_IMG.near ? BG_IMG.near.naturalWidth : 0 }; },
+  bgInfo() { return { map: MAP_IMG[G.stage] ? MAP_IMG[G.stage].naturalWidth : 0, fg: FG_IMG[G.stage] ? FG_IMG[G.stage].naturalWidth : 0, layers: !!STAGE_LAYERS.far, stage: STAGE_LAYERS.st, scale: STAGE_LAYERS.scale }; },
+  mapInfo() {
+    return {
+      loaded: MAP_IMG.map(i => i ? i.naturalWidth : 0), fgLoaded: FG_IMG.map(i => i ? i.naturalWidth : 0),
+      layer: { st: STAGE_LAYERS.st, scale: STAGE_LAYERS.scale, farW: Math.round(STAGE_LAYERS.farW), farH: STAGE_LAYERS.farH, farPxW: STAGE_LAYERS.farPxW, fgW: STAGE_LAYERS.fgW, fgH: Math.round(STAGE_LAYERS.fgH), fgPxW: STAGE_LAYERS.fgPxW },
+    };
+  },
+  renderScale() { return SS; },
+  setRenderScale(s) { setRenderScale(s); },
+  quality() { return { ema: +QUAL.ema.toFixed(2), drops: QUAL.drops, ss: SS }; },
   bgmState() { return BGM.current(); },
   openRank, closeRank, renderRank, submitRank, recordScore,
+  story: STORY, heroEndings: HERO_ENDINGS, storyOpen, storyAdvance, storySkip, storyAbort,
+  openStoryRoom, closeStoryRoom,
+  storyState() { const u = STORY_UI; return { open: u.open, kind: u.kind, stage: u.stage, idx: u.idx, n: u.lines.length, auto: !!Store.settings.storyAuto }; },
   selectHero, randomHero, pageShift, DIFFS, currentDiff, diffById, diffDef, allHeroStats,
   result(win) { showResult(!!win); },
   die() { gameOver(); },
@@ -5153,7 +6004,7 @@ window.SKY = {
   sheetState() {
     const out = {};
     Object.keys(IMG).forEach(k => { out[k] = IMG[k] ? IMG[k].naturalWidth : 0; });
-    Object.keys(BG_IMG).forEach(k => { out['bg_' + k] = BG_IMG[k] ? BG_IMG[k].naturalWidth : 0; });
+    for (let i = 0; i < MAP_COUNT; i++) { out['map_' + (i + 1)] = MAP_IMG[i] ? MAP_IMG[i].naturalWidth : 0; out['fg_' + (i + 1)] = FG_IMG[i] ? FG_IMG[i].naturalWidth : 0; }
     return out;
   },
   boss(i) { G.bossSpawned = true; spawnBoss(i); },
