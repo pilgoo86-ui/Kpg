@@ -2479,19 +2479,18 @@ const POWER_DMG_MUL = [0, 1.0, 1.18, 1.40];
 function powerDmgMul(power) { return POWER_DMG_MUL[Math.max(1, Math.min(3, power | 0))] || 1; }
 const BASE_DMG_BEFORE = { yeonhwa: 3.4, cheongpung: 4.4, heukyeong: 2.6, hwaryeon: 7.4, baekseol: 2.4, noejeon: 3.9, geumgang: 8.6, wolha: 3.0, dokgo: 3.7, cheonseong: 4.1 };
 
-/* ── boss armor: +100% defense (defBonus 1) · v15 전면 완화 ──────────
+/* ── boss armor · v16 인간 도전 가능 밸런스 ───────────────────────────
    Effective damage a boss takes:
-     normal shots → Math.max(1, Math.round(raw / normalDiv))  = raw / 2
-     charge arts  → pierces part of the armor → raw / 1.6
-     bombs        → pierces a little better   → raw / 1.4
-   v13까지의 +1000%(raw/11·/6·/5)에서 크게 낮춰 기본탄·차지·필살 모두 보스를 시원하게 깎는다.
-   난이도별 방어 프로필은 아래 DIFFS.bossDef에서 조정(쉬움 +50% < 보통 +100% < 어려움 +250% < 수라 +400%). */
+     normal shots → Math.max(1, Math.round(raw / normalDiv))
+     charge arts / bombs → slightly pierce the armor
+   v16: 보스 방어 감쇄를 대폭 제거 — 쉬움 +0%(÷1.0) < 보통 +15%(÷1.15) < 어려움 +50%(÷1.4) < 수라 +100%(÷1.8).
+   난이도별 방어 프로필은 아래 DIFFS.bossDef에서 조정. */
 const MAX_BOMBS = 5;               // v15 · 보유 가능한 필살기 최대 5개
 const BOSS_DEF = {
-  defBonus: 1,                     // +100% defense
-  normalDiv: 2,                    // 100% + 100%
-  chargeDiv: 1.6,                  // charge shots pierce part of the armor
-  bombDiv: 1.4,                    // bombs pierce a little better
+  defBonus: 0.15,                  // +15% defense
+  normalDiv: 1.15,                 // 100% + 15%
+  chargeDiv: 1.08,                 // charge shots pierce part of the armor
+  bombDiv: 1.05,                   // bombs pierce a little better
 };
 function diffDef(d) { return (d && d.bossDef) || BOSS_DEF; }
 function bossDmgTaken(rawDmg, cls, diff) {
@@ -2501,7 +2500,7 @@ function bossDmgTaken(rawDmg, cls, diff) {
 }
 
 /* ── difficulty select (arcade cabinet · 4 profiles) ─────
-   v15: 보통(normal) = 완화된 표준 기준(×1.0)이며, 모든 난이도가 쉬움<보통<어려움<수라 서열을 유지.
+   v16: 보통(normal) = 오락실 1코인 클리어 기준(×1.0)이며, 모든 난이도가 쉬움<보통<어려움<수라 서열을 유지.
    Every other difficulty scales the whole run on top of that baseline:
      hp / bossHp   → regular mob health / boss health
      bossDef       → armor profile (defBonus % + damage divisors for normal/charge/bomb)
@@ -2511,36 +2510,40 @@ function bossDmgTaken(rawDmg, cls, diff) {
      volley        → 2 = fast follow-up volley     drops     → power-up drop chance
      invuln        → i-frames after a hit (seconds) lives / bombs → starting stock
      mul           → final score multiplier */
-/* v15 전체 난이도 하향 — 4단계 서열(쉬움 < 보통 < 어려움 < 수라) 유지, 모든 수치를 한 단계 이상 여유롭게 조정 */
+/* v16 전체 난이도 대폭 현실화 — 폰 한 손으로 사람이 실제로 깰 수 있는 수준.
+   4단계 서열(쉬움 < 보통 < 어려움 < 수라) 유지:
+     쉬움 = 누구나 편하게 클리어 · 보통 = 오락실 1코인 클리어 감각
+     어려움 = 손맛 있는 도전 · 수라 = 빡세지만 사람이 충분히 깰 수 있는 극한 */
 const DIFFS = [
-  { id: 'easy',   name: '쉬움',   tag: '입문', mul: 0.8, hp: 0.35, bossHp: 0.35,
-    bossDef: { defBonus: 0.5, normalDiv: 1.5, chargeDiv: 1.3, bombDiv: 1.2 },
-    spawnCount: 0.62, spawnTime: 1.30, fire: 0.58, bossRate: 1.55,
-    bulletSpd: 0.65, bulletCount: 0.30, drops: 2.0, invuln: 3.2,
-    lives: 5, bombs: 5, color: '#7dffc4', blurb: '물량·탄막 모두 여유' },
-  { id: 'normal', name: '보통',   tag: '표준', mul: 1,   hp: 0.55, bossHp: 0.55,
+  { id: 'easy',   name: '쉬움',   tag: '입문', mul: 0.8, hp: 0.45, bossHp: 0.50,
+    bossDef: { defBonus: 0, normalDiv: 1.0, chargeDiv: 1.0, bombDiv: 1.0 },
+    spawnCount: 0.55, spawnTime: 1.35, fire: 0.62, bossRate: 1.55,
+    bulletSpd: 0.62, bulletCount: 0.30, drops: 2.0, invuln: 3.5,
+    lives: 5, bombs: 5, color: '#7dffc4', blurb: '누구나 편하게 클리어' },
+  { id: 'normal', name: '보통',   tag: '표준', mul: 1,   hp: 0.65, bossHp: 0.65,
     bossDef: BOSS_DEF,
-    spawnCount: 0.82, spawnTime: 1.12, fire: 0.80, bossRate: 1.20,
-    bulletSpd: 0.85, bulletCount: 0.52, drops: 1.25, invuln: 2.9,
-    lives: 3, bombs: 3, color: '#ffd24a', blurb: '여유로운 표준' },
-  { id: 'hard',   name: '어려움', tag: '숙련', mul: 1.5, hp: 0.85, bossHp: 0.85,
-    bossDef: { defBonus: 2.5, normalDiv: 3.5, chargeDiv: 2.6, bombDiv: 2.2 },
-    spawnCount: 1.05, spawnTime: 1.0, fire: 0.95, bossRate: 0.98,
-    bulletSpd: 1.05, bulletCount: 0.76, drops: 1.0, invuln: 2.6,
-    lives: 3, bombs: 2, color: '#ff9440', blurb: '탄속·물량·탄막 증가' },
-  { id: 'shura',  name: '수라',   tag: '극한', mul: 2.5, hp: 1.25, bossHp: 1.25,
-    bossDef: { defBonus: 4, normalDiv: 5, chargeDiv: 3.4, bombDiv: 2.8 },
-    spawnCount: 1.32, spawnTime: 0.90, fire: 1.08, bossRate: 0.80,
-    bulletSpd: 1.24, bulletCount: 1.05, volley: 2, drops: 0.85, invuln: 2.1,
-    lives: 2, bombs: 2, color: '#ff4a5e', blurb: '격렬한 탄막·물량 공세' },
+    spawnCount: 0.72, spawnTime: 1.15, fire: 0.82, bossRate: 1.25,
+    bulletSpd: 0.78, bulletCount: 0.45, drops: 1.35, invuln: 3.2,
+    lives: 3, bombs: 3, color: '#ffd24a', blurb: '오락실 1코인 클리어 감각' },
+  { id: 'hard',   name: '어려움', tag: '숙련', mul: 1.5, hp: 0.80, bossHp: 0.90,
+    bossDef: { defBonus: 0.5, normalDiv: 1.4, chargeDiv: 1.3, bombDiv: 1.2 },
+    spawnCount: 0.88, spawnTime: 1.0, fire: 0.98, bossRate: 1.05,
+    bulletSpd: 0.92, bulletCount: 0.62, drops: 1.15, invuln: 2.8,
+    lives: 3, bombs: 2, color: '#ff9440', blurb: '손맛 있는 도전' },
+  { id: 'shura',  name: '수라',   tag: '극한', mul: 2.5, hp: 0.95, bossHp: 1.05,
+    bossDef: { defBonus: 1.0, normalDiv: 1.8, chargeDiv: 1.55, bombDiv: 1.4 },
+    spawnCount: 1.0, spawnTime: 0.95, fire: 1.10, bossRate: 0.95,
+    bulletSpd: 1.05, bulletCount: 0.78, drops: 1.0, invuln: 2.4,
+    lives: 2, bombs: 2, color: '#ff4a5e', blurb: '빡세지만 깰 수 있는 탄막' },
 ];
 function diffById(id) { return DIFFS.find(d => d.id === id) || DIFFS[1]; }
 function currentDiff() { return diffById(Store.settings.diff); }
 function diffSummaryHTML(d) {
   const def = diffDef(d);
   const items = [
-    ['목숨', d.lives], ['필살', d.bombs + '/' + MAX_BOMBS], ['적 체력', '×' + d.hp], ['탄속', '×' + d.bulletSpd],
-    ['탄막', Math.round(d.bulletCount * 100) + '%'], ['물량', '×' + d.spawnCount], ['간격', '×' + d.spawnTime],
+    ['목숨', d.lives], ['필살', d.bombs + '/' + MAX_BOMBS], ['적 체력', '×' + d.hp], ['보스 체력', '×' + d.bossHp],
+    ['탄속', '×' + d.bulletSpd], ['탄막', Math.round(d.bulletCount * 100) + '%'],
+    ['물량', '×' + d.spawnCount], ['간격', '×' + d.spawnTime],
     ['보스 방어', '+' + def.defBonus * 100 + '%'], ['점수', '×' + d.mul],
   ];
   return `<span class="ds-lead">${d.name} <em>${d.tag}</em></span>` +
@@ -2564,72 +2567,73 @@ function paintDiffBadge() {
   }
 }
 
-/* ── difficulty tuning: v15 전체 완화 (이전 hardcore 기준에서 한 단계 이상 여유) ── */
+/* ── difficulty tuning · v16 사람이 깰 수 있는 난이도 ──
+   적·보스 체력 증가폭, 탄속, 연사, 탄막 수, 웨이브 물량을 전반적으로 크게 낮췄다. */
 const DIFF = {
   // regular mobs
-  mobHpBase: 1.45, mobHpStage: 0.42, mobHpCurve: 0.09,     // hpScale = base + stage*step + stage^1.3*curve
-  mobSpdBase: 1.02, mobSpdStage: 0.03,
-  mobFireMul: 0.86, mobFireStage: 0.05, mobFireMin: 0.42,
-  mobBulletBase: 1.08, mobBulletStage: 0.045,
+  mobHpBase: 1.15, mobHpStage: 0.22, mobHpCurve: 0.04,     // hpScale = base + stage*step + stage^1.3*curve
+  mobSpdBase: 1.02, mobSpdStage: 0.02,
+  mobFireMul: 1.35, mobFireStage: 0.035, mobFireMin: 0.55,
+  mobBulletBase: 0.90, mobBulletStage: 0.025,
   // waves
-  waveCountMul: 1.10, waveDensDiv: 1.8,
-  waveTimeBase: 0.88, waveTimeStage: 0.036, waveTimeMaxStage: 0.34,
-  waveGapStage: 0.032, waveGapMax: 0.34,
+  waveCountMul: 0.85, waveDensDiv: 2.5,
+  waveTimeBase: 1.15, waveTimeStage: 0.02, waveTimeMaxStage: 0.20,
+  waveGapStage: 0.015, waveGapMax: 0.18,
   // bosses
-  bossBulletBase: 1.08, bossBulletStage: 0.036, bossPhase2Spd: 0.14,
-  bossFireP1: 0.90, bossFireP2: 0.68,
-  bossCycleP1: 2.8, bossCycleP2: 2.1,
+  bossBulletBase: 0.92, bossBulletStage: 0.022, bossPhase2Spd: 0.10,
+  bossFireP1: 1.05, bossFireP2: 0.90,
+  bossCycleP1: 3.2, bossCycleP2: 2.6,
 };
 
 /* ── bosses (10 · 6–10 use 2-frame sheets sprites/boss_6..10.png) ── */
 const BOSSES = [
   {
-    name: '강철 거북선', hanja: '鐵龜船', spr: 1, hp: 1150, w: 200, h: 170,
+    name: '강철 거북선', hanja: '鐵龜船', spr: 1, hp: 680, w: 200, h: 170,
     color: '#8fd8ff', lore: '쇠로 된 거북선. 용머리에서 포탄을 뿜는다.',
     patterns: ['cannon', 'ring', 'aim'],
   },
   {
-    name: '요괴 텐구 대장', hanja: '天狗將', spr: 2, hp: 1530, w: 200, h: 176,
+    name: '요괴 텐구 대장', hanja: '天狗將', spr: 2, hp: 730, w: 200, h: 176,
     color: '#ff8f6d', lore: '붉은 가면의 텐구 장군. 깃부채로 폭풍을 일으킨다.',
     patterns: ['feather', 'aim', 'spiral'],
   },
   {
-    name: '화염 귀무사', hanja: '鬼武者', spr: 3, hp: 1950, w: 200, h: 176,
+    name: '화염 귀무사', hanja: '鬼武者', spr: 3, hp: 780, w: 200, h: 176,
     color: '#ffb347', lore: '불타는 대검을 든 귀신 무사. 검기로 하늘을 태운다.',
     patterns: ['slash', 'cannon', 'ring', 'aim'],
   },
   {
-    name: '빙룡', hanja: '氷龍', spr: 4, hp: 2530, w: 208, h: 168,
+    name: '빙룡', hanja: '氷龍', spr: 4, hp: 830, w: 208, h: 168,
     color: '#9fe6ff', lore: '얼음 결정의 날개를 편 용. 입김으로 세상을 얼린다.',
     patterns: ['breath', 'spiral', 'aim', 'ring'],
   },
   {
-    name: '마왕 아수라', hanja: '阿修羅', spr: 5, hp: 3210, w: 204, h: 176,
+    name: '마왕 아수라', hanja: '阿修羅', spr: 5, hp: 880, w: 204, h: 176,
     color: '#c08bff', lore: '여섯 팔의 마왕. 모든 것을 베어내는 검풍을 휘두른다.',
     patterns: ['blades', 'spiral', 'ring', 'aim', 'blades'],
   },
   {
-    name: '무명 노승', hanja: '無名老僧', spr: 6, hp: 4080, w: 200, h: 184,
+    name: '무명 노승', hanja: '無名老僧', spr: 6, hp: 950, w: 200, h: 184,
     color: '#5fe6b0', lore: '안개 폐사원의 망령 승려. 염주와 부적으로 혼을 묶는다.',
     patterns: ['seals', 'ring', 'aim', 'spiral'],
   },
   {
-    name: '혈매 검귀', hanja: '血梅鬼', spr: 7, hp: 5190, w: 200, h: 186,
+    name: '혈매 검귀', hanja: '血梅鬼', spr: 7, hp: 1000, w: 200, h: 186,
     color: '#ff5a86', lore: '피로 핀 매화를 휘두르는 검귀. 꽃잎 탄막이 사방을 물들인다.',
     patterns: ['petals', 'slash', 'aim', 'spiral'],
   },
   {
-    name: '백뢰 설랑', hanja: '白雷雪狼', spr: 8, hp: 6540, w: 214, h: 178,
+    name: '백뢰 설랑', hanja: '白雷雪狼', spr: 8, hp: 1050, w: 214, h: 178,
     color: '#9fe6ff', lore: '뇌운을 부르는 설원의 거대 늑대. 낙뢰와 냉기가 하늘을 가른다.',
     patterns: ['thunder', 'breath', 'aim', 'ring'],
   },
   {
-    name: '염라대왕', hanja: '閻羅大王', spr: 9, hp: 8190, w: 204, h: 188,
+    name: '염라대왕', hanja: '閻羅大王', spr: 9, hp: 1100, w: 204, h: 188,
     color: '#ff6a3c', lore: '무간 지옥문의 주인. 업경과 사슬로 모든 죄를 심판한다.',
     patterns: ['judgement', 'chain', 'cannon', 'ring'],
   },
   {
-    name: '태고마제', hanja: '太古魔帝', spr: 10, hp: 10350, w: 216, h: 196,
+    name: '태고마제', hanja: '太古魔帝', spr: 10, hp: 1150, w: 216, h: 196,
     color: '#c08bff', lore: '천마 신궁의 옥좌에 앉은 마계의 황제. 흑염과 모든 재앙을 다룬다.',
     patterns: ['blackflame', 'petals', 'thunder', 'chain', 'judgement'],
   },
@@ -3506,7 +3510,7 @@ function makeWaves(stage) {
   const A = (t, fn) => w.push({ t, fn });
   const dfc = G.diff || DIFFS[1];
   const dens = 1 + Math.floor(stage / DIFF.waveDensDiv);      // extra foes per group (1..6)
-  const cntMul = DIFF.waveCountMul * (dfc.spawnCount || 1);    // difficulty density × base 1.10 per group (v15 완화)
+  const cntMul = DIFF.waveCountMul * (dfc.spawnCount || 1);    // difficulty density × base 0.85 per group (v16 완화)
   const sp = (DIFF.waveTimeBase - Math.min(DIFF.waveTimeMaxStage, stage * DIFF.waveTimeStage)) * (dfc.spawnTime || 1); // wave cadence compressed per stage & difficulty
   const gk = Math.max(0.5, (1 - Math.min(DIFF.waveGapMax, stage * DIFF.waveGapStage)) / Math.sqrt(dfc.spawnCount || 1)); // spacing compression
   const line = (kind, n, y, gap, extra = {}) => () => {
@@ -3584,8 +3588,15 @@ function spawnFoe(kind, x, y, extra = {}) {
 }
 
 /* ── spawning helpers ───────────────────────────────────── */
+/* P(파워업)·B(필살기)는 오락실 횡스크롤처럼 화면 왼쪽으로 일정 속도로 흘러가며,
+   먹지 못하면 화면 밖으로 지나가 사라진다(자석 흡입·중력 정지 없음). */
+const ITEM_PASS_SPD = 120;           // px/s · 플레이어(260 px/s)가 따라가 먹을 수 있는 속도
 function spawnItem(x, y, kind) {
-  G.items.push({ x, y, kind, t: 0, vx: -30, vy: -20 });
+  if (kind === 'P' || kind === 'B') {
+    G.items.push({ x, y: Math.max(24, Math.min(VH - 24, y)), kind, t: 0, vx: -ITEM_PASS_SPD, vy: 0 });
+  } else {
+    G.items.push({ x, y, kind, t: 0, vx: -30, vy: -20 });
+  }
 }
 
 /* pooled particles — hard cap keeps extreme bursts from flooding the frame */
@@ -4756,7 +4767,7 @@ function runBossPattern(b, pat) {
   const col = STAGES[G.stage].accent;
   const spd = (DIFF.bossBulletBase + b.idx * DIFF.bossBulletStage + (p2 ? DIFF.bossPhase2Spd : 0)) * (dfc.bulletSpd || 1);
   if (pat === 'cannon') {
-    const n = N(p2 ? 12 : 8);
+    const n = N(p2 ? 9 : 6);
     const [ax, ay] = aimAt(b.x, b.y, 170 * spd);
     const base = Math.atan2(ay, ax);
     const stp = 0.13 * (p2 ? 12 : 8) / n;
@@ -4766,7 +4777,7 @@ function runBossPattern(b, pat) {
         { kind: 'big', r: 7, color: '#ffb066' });
     }
     if (p2) {
-      const n2 = N(26);
+      const n2 = N(14);
       for (let i = 0; i < n2; i++) {
         const a = (i / n2) * TAU + b.t;
         eb(b.x, b.y, Math.cos(a) * 145 * spd, Math.sin(a) * 145 * spd, { kind: 'rice', r: 4, color: col });
@@ -4775,21 +4786,21 @@ function runBossPattern(b, pat) {
     return 1.15;
   }
   if (pat === 'ring') {
-    const n = N(p2 ? 34 : 24);
+    const n = N(p2 ? 20 : 14);
     const spin = b.t * 0.5;
     for (let i = 0; i < n; i++) {
       const a = spin + (i / n) * TAU;
       eb(b.x + 20, b.y, Math.cos(a) * 150 * spd, Math.sin(a) * 150 * spd, { kind: 'rice', r: 4, color: col });
     }
     if (p2) {
-      const n2 = N(16);
+      const n2 = N(8);
       for (let i = 0; i < n2; i++) {
         const a = -spin + (i / n2) * TAU;
         eb(b.x + 20, b.y, Math.cos(a) * 112 * spd, Math.sin(a) * 112 * spd, { kind: 'orb', r: 4.4, color: '#fff3c4' });
       }
     } else if (dfc.volley > 1) {
       // 수라: 겹탄막 — 반대 회전 보조 고리 한 겹 추가(밀도 25%↓)
-      const n3 = N(12);
+      const n3 = N(6);
       for (let i = 0; i < n3; i++) {
         const a = -spin * 1.3 + (i / n3) * TAU;
         eb(b.x + 20, b.y, Math.cos(a) * 104 * spd, Math.sin(a) * 104 * spd, { kind: 'orb', r: 4.2, color: '#fff3c4' });
@@ -4798,7 +4809,7 @@ function runBossPattern(b, pat) {
     return 1.45;
   }
   if (pat === 'aim') {
-    const n = N(p2 ? 10 : 6);
+    const n = N(p2 ? 7 : 4);
     const [ax, ay] = aimAt(b.x, b.y, 245 * spd);
     const base = Math.atan2(ay, ax);
     const stp = 0.095 * (p2 ? 10 : 6) / n;
@@ -4810,7 +4821,7 @@ function runBossPattern(b, pat) {
     return 0.85;
   }
   if (pat === 'spiral') {
-    const arms = N(p2 ? 6 : 4);
+    const arms = N(p2 ? 4 : 3);
     const base = b.t * (p2 ? 2.9 : 2.2);
     for (let k = 0; k < arms; k++) {
       const a = base + (k / arms) * TAU;
@@ -4819,7 +4830,7 @@ function runBossPattern(b, pat) {
     return 0.11;
   }
   if (pat === 'feather') {
-    const n = N(p2 ? 14 : 9);
+    const n = N(p2 ? 10 : 6);
     for (let i = 0; i < n; i++) {
       const a = Math.PI * 0.40 + (i / n) * Math.PI * 0.20 + Math.sin(b.t) * .2;
       eb(b.x - 10, b.y - 20, (-Math.cos(a) * 205 - 30) * spd, Math.sin(a) * 155 * spd, { kind: 'rice', r: 4, color: '#ffd0a0' });
@@ -4827,10 +4838,10 @@ function runBossPattern(b, pat) {
     return 0.9;
   }
   if (pat === 'slash') {
-    const n = N(p2 ? 5 : 3);
+    const n = N(p2 ? 3 : 2);
     for (let i = 0; i < n; i++) {
-      const y = b.y + (i - (n - 1) / 2) * (34 * (p2 ? 5 : 3) / n);
-      for (let k = 0; k < 12; k++) {
+      const y = b.y + (i - (n - 1) / 2) * (34 * (p2 ? 3 : 2) / n);
+      for (let k = 0; k < 8; k++) {
         setTimeout(() => {
           if (!G.boss || G.boss.dead || G.st !== 'play') return;
           eb(VW + 10, y, -400 * spd, 0, { kind: 'needle', r: 4, color: '#ffb347' });
@@ -4840,7 +4851,7 @@ function runBossPattern(b, pat) {
     return 1.2;
   }
   if (pat === 'breath') {
-    const n = N(p2 ? 20 : 14);
+    const n = N(p2 ? 13 : 9);
     for (let i = 0; i < n; i++) {
       const a = Math.PI + (i / n - .5) * (p2 ? 1.35 : 1.0);
       eb(b.x - 40, b.y + 20, Math.cos(a) * 230 * spd, Math.sin(a) * 230 * spd, { kind: 'big', r: 6, color: '#9fe6ff' });
@@ -4848,7 +4859,7 @@ function runBossPattern(b, pat) {
     return 1.1;
   }
   if (pat === 'blades') {
-    const n = N(p2 ? 12 : 8);
+    const n = N(p2 ? 8 : 6);
     for (let i = 0; i < n; i++) {
       const a = -0.6 + (i / (n - 1)) * 1.2;
       eb(b.x, b.y, Math.cos(a) * 250 * spd, Math.sin(a) * 250 * spd, { kind: 'rice', r: 5, color: '#c08bff' });
@@ -4857,7 +4868,7 @@ function runBossPattern(b, pat) {
   }
   if (pat === 'seals') {
     // 6: rotating talisman rings + green aimed orbs
-    const n = N(p2 ? 28 : 20);
+    const n = N(p2 ? 18 : 12);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU + b.t * 0.8;
       eb(b.x + 10, b.y, Math.cos(a) * 145 * spd, Math.sin(a) * 145 * spd,
@@ -4865,7 +4876,7 @@ function runBossPattern(b, pat) {
     }
     const [ax, ay] = aimAt(b.x, b.y, 255 * spd);
     const base = Math.atan2(ay, ax);
-    const na = Math.max(2, Math.round(2 * bc));
+    const na = Math.max(1, Math.round(2 * bc));
     const astp = 0.13 * 2 / na;
     for (let i = -na; i <= na; i++) {
       if (!i) continue;
@@ -4876,13 +4887,13 @@ function runBossPattern(b, pat) {
   }
   if (pat === 'petals') {
     // 7: high-speed crimson blossom spiral + falling petal needles
-    const n = N(p2 ? 24 : 16);
+    const n = N(p2 ? 15 : 10);
     const base = b.t * 2.4;
     for (let i = 0; i < n; i++) {
       const a = base + (i / n) * TAU;
       eb(b.x, b.y, Math.cos(a) * 166 * spd, Math.sin(a) * 166 * spd, { kind: 'rice', r: 4.2, color: i % 2 ? '#ff5a86' : '#ff9ab0' });
     }
-    const m = N(p2 ? 9 : 6);
+    const m = N(p2 ? 6 : 4);
     for (let i = 0; i < m; i++) {
       const x = rnd(VW - 20, 20);
       eb(x, -10, rnd(34, -34), 290 * spd, { kind: 'needle', r: 4, color: '#ff5a86' });
@@ -4891,12 +4902,12 @@ function runBossPattern(b, pat) {
   }
   if (pat === 'thunder') {
     // 8: lightning lanes striking from above, tracking the player
-    const lanes = N(p2 ? 8 : 5);
+    const lanes = N(p2 ? 5 : 3);
     for (let i = 0; i < lanes; i++) {
       const tx = clamp(i === 0 ? G.p.x : G.p.x + (i % 2 ? 1 : -1) * (24 + i * 20) + rnd(14, -14), 18, VW - 18);
       setTimeout(() => {
         if (G.st !== 'play' || !G.boss || G.boss.dead) return;
-        for (let k = 0; k < 6; k++) {
+        for (let k = 0; k < 4; k++) {
           setTimeout(() => {
             if (G.st === 'play') eb(tx, -8, 0, 490 * spd, { kind: 'needle', r: 4.2, color: '#9fe6ff' });
           }, k * 40);
@@ -4907,7 +4918,7 @@ function runBossPattern(b, pat) {
   }
   if (pat === 'chain') {
     // 9: twin counter-rotating chains
-    const arms = N(p2 ? 6 : 4);
+    const arms = N(p2 ? 4 : 3);
     for (let k = 0; k < arms; k++) {
       for (let s = -1; s <= 1; s += 2) {
         const a = b.t * 1.75 * s + (k / arms) * TAU;
@@ -4918,11 +4929,11 @@ function runBossPattern(b, pat) {
   }
   if (pat === 'judgement') {
     // 9/10: walls of bullets with narrow gaps
-    const rows = p2 ? 4 : 3;
+    const rows = p2 ? 3 : 2;
     const bMul = Math.max(1, Math.min(2, bc));
-    const yStep = Math.max(11, 22 / bMul);
+    const yStep = Math.max(18, 30 / bMul);
     for (let r = 0; r < rows; r++) {
-      const gapY = rnd(VH - 90, 90), gapH = (p2 ? 38 : 50) / Math.max(1, Math.min(1.6, bc));
+      const gapY = rnd(VH - 110, 110), gapH = (p2 ? 76 : 92) / Math.max(1, Math.min(1.6, bc));
       for (let y = 24; y < VH - 18; y += yStep) {
         if (Math.abs(y - gapY) < gapH) continue;
         setTimeout(() => {
@@ -4934,7 +4945,7 @@ function runBossPattern(b, pat) {
   }
   if (pat === 'blackflame') {
     // 10: alternating rings + aimed black-flame orbs
-    const n = N(p2 ? 40 : 28);
+    const n = N(p2 ? 22 : 16);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU + b.t;
       const rr = (i % 2 ? 142 : 188) * spd;
@@ -4943,7 +4954,7 @@ function runBossPattern(b, pat) {
     }
     const [ax, ay] = aimAt(b.x, b.y, 270 * spd);
     const base = Math.atan2(ay, ax);
-    const na = Math.max(3, Math.round(3 * bc));
+    const na = Math.max(1, Math.round(3 * bc));
     const astp = 0.115 * 3 / na;
     for (let i = -na; i <= na; i++) {
       eb(b.x - 30, b.y + 10, Math.cos(base + i * astp) * 250 * spd, Math.sin(base + i * astp) * 250 * spd,
@@ -5357,13 +5368,20 @@ function update(dt) {
   for (let ii = 0; ii < itemsU.length; ii++) {
     const it = itemsU[ii];
     it.t += dt;
-    it.x += it.vx * dt; it.y += it.vy * dt;
-    it.vx *= 0.96; it.vy = it.vy * 0.94 + 60 * dt;
-    // magnet (제곱 거리로 먼저 컷)
+    const passBy = it.kind === 'P' || it.kind === 'B';
+    if (passBy) {
+      // 파워업·필살기: 반사·체류 없이 왼쪽으로 일정 속도로 통과(못 먹으면 화면 밖으로)
+      it.vx = -ITEM_PASS_SPD;
+      it.x += it.vx * dt;
+    } else {
+      it.x += it.vx * dt; it.y += it.vy * dt;
+      it.vx *= 0.96; it.vy = it.vy * 0.94 + 60 * dt;
+    }
+    // magnet (제곱 거리로 먼저 컷) — 점수 아이템만. P/B는 자석 흡입 없이 지나간다.
     if (P) {
       const mdx = P.x - it.x, mdy = P.y - it.y;
       const d2 = mdx * mdx + mdy * mdy;
-      if (d2 < 8100) {
+      if (!passBy && d2 < 8100) {
         const d = Math.sqrt(d2) || 1;
         it.vx += mdx / d * 260 * dt; it.vy += mdy / d * 260 * dt;
       }
@@ -5388,7 +5406,7 @@ function update(dt) {
         paintHUDLight();
       }
     }
-    if (it.x < -30) it.dead = true;
+    if (it.x < -24 || it.y > VH + 40 || it.y < -40) it.dead = true;
   }
 
   /* fx / texts */
