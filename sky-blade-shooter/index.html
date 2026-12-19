@@ -1292,7 +1292,7 @@ canvas{display:block}
         <span>도달 <b id="rec-stage">—</b></span>
         <span>보스 러시 <b id="rush-best">—</b></span>
         <span>업적 <b id="rec-ach">0/18</b></span>
-        <span class="arc-keys">조작 · 드래그 이동+충전 / 떼면 차지샷 · 자동 연사 · 필살 버튼 비오의</span>
+        <span class="arc-keys">조작 · 드래그 이동+충전 / 떼면 차지샷 · 자동 연사 · 필살 버튼 비오의(최대 5)</span>
       </div>
     </footer>
   </section>
@@ -1326,7 +1326,7 @@ canvas{display:block}
     <div class="bossbar" id="bossbar">
       <span class="nm" id="bossname">마왕</span>
       <span class="ph" id="bossphase">PH1</span>
-      <span class="def" id="bossdef">방어 +1000%</span>
+      <span class="def" id="bossdef">방어 +100%</span>
       <span class="track"><i class="fill"></i></span>
     </div>
 
@@ -2374,7 +2374,7 @@ const CHARS = [
     color: '#ff7fa8', aura: '#ff9ec4', tags: ['유도', '정화'],
     line: '부적을 흩뿌려 악령을 달랜다',
     lore: '산사의 마지막 무녀. 정화의 부적과 영혼구로 밤하늘을 달린다.',
-    shot: { shape: 'talisman', dmg: 5.0, spd: 470, rate: 9, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 9 }] },
+    shot: { shape: 'talisman', dmg: 6.4, spd: 470, rate: 9, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 9 }] },
     sub: { kind: 'homing', shape: 'fox', dmg: 3.0, spd: 320, rate: 0.62 },
     charge: { name: '정화 대부적', hanja: '淨化大符', kind: 'burst', dmg: 8, count: 13 },
     bomb: { name: '대결계 정화광', hanja: '大結界淨化光', kind: 'nova', dmg: 120 },
@@ -2384,7 +2384,7 @@ const CHARS = [
     color: '#8fd8ff', aura: '#bfe9ff', tags: ['관통', '분신'],
     line: '한 번의 발도가 구름을 가른다',
     lore: '떠돌이 검객. 검기 한 줄기로 요괴의 떼를 꿰뚫는다.',
-    shot: { shape: 'wave', dmg: 6.4, spd: 540, rate: 7.5, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 5 }, { n: 3, sp: 8 }] },
+    shot: { shape: 'wave', dmg: 8.2, spd: 540, rate: 7.5, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 5 }, { n: 3, sp: 8 }] },
     sub: { kind: 'blade', shape: 'wave', dmg: 3.6, spd: 560, rate: 0.5, pierce: true },
     charge: { name: '일도양단', hanja: '一刀兩斷', kind: 'beam', dmg: 74 },
     bomb: { name: '만검귀종 난무', hanja: '萬劍歸宗亂舞', kind: 'blades', dmg: 105 },
@@ -2394,7 +2394,7 @@ const CHARS = [
     color: '#a98bff', aura: '#c9b4ff', tags: ['연사', '폭발'],
     line: '그림자에 숨어 표창을 뿌린다',
     lore: '어둠을 걷는 닌자. 부채꼴 표창과 폭발 쿠나이로 허를 찌른다.',
-    shot: { shape: 'shuriken', dmg: 3.9, spd: 500, rate: 10, levels: [{ n: 2, sp: 9 }, { n: 3, sp: 13 }, { n: 4, sp: 17 }] },
+    shot: { shape: 'shuriken', dmg: 5.0, spd: 500, rate: 10, levels: [{ n: 2, sp: 9 }, { n: 3, sp: 13 }, { n: 4, sp: 17 }] },
     sub: { kind: 'kunai', shape: 'needle', dmg: 6.5, spd: 380, rate: 0.95, homing: true },
     charge: { name: '암흑 폭풍', hanja: '暗黑暴風', kind: 'burst', dmg: 7, count: 18, spin: true },
     bomb: { name: '암흑 분신 폭풍', hanja: '暗黑分身暴風', kind: 'storm', dmg: 112 },
@@ -2404,7 +2404,7 @@ const CHARS = [
     color: '#ff9a4a', aura: '#ffc46a', tags: ['화력', '폭발'],
     line: '화포 한 방으로 성벽을 부순다',
     lore: '화약을 다루는 술사. 대구경 화염탄과 유도 로켓을 쏜다.',
-    shot: { shape: 'fire', dmg: 10.8, spd: 350, rate: 5.2, levels: [{ n: 1 }, { n: 2, sp: 8 }, { n: 2, sp: 8 }] },
+    shot: { shape: 'fire', dmg: 13.8, spd: 350, rate: 5.2, levels: [{ n: 1 }, { n: 2, sp: 8 }, { n: 2, sp: 8 }] },
     sub: { kind: 'rocket', shape: 'fire', dmg: 7, spd: 330, rate: 1.05, homing: true },
     charge: { name: '천화포', hanja: '天火砲', kind: 'beam', dmg: 88 },
     bomb: { name: '천화대폭발', hanja: '天火大爆發', kind: 'nova', dmg: 145 },
@@ -2414,7 +2414,7 @@ const CHARS = [
     color: '#84d8ff', aura: '#cdf1ff', tags: ['고속', '빙정'],
     line: '얼음 인형과 함께 눈보라를 부른다',
     lore: '얼음을 빚어 인형을 만드는 술사. 고속 얼음 침이 적을 얼린다.',
-    shot: { shape: 'ice', dmg: 3.6, spd: 660, rate: 11.5, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 9 }] },
+    shot: { shape: 'ice', dmg: 4.6, spd: 660, rate: 11.5, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 9 }] },
     sub: { kind: 'iceorb', shape: 'orb', dmg: 4.2, spd: 260, rate: 0.72, homing: true },
     charge: { name: '절대영도', hanja: '絕對零度', kind: 'nova', dmg: 64 },
     bomb: { name: '절대영도 빙결파', hanja: '絕對零度氷結波', kind: 'nova', dmg: 125 },
@@ -2424,7 +2424,7 @@ const CHARS = [
     color: '#ffe36e', aura: '#fff3b0', tags: ['관통', '뇌구'],
     line: '하늘의 번개를 부리는 도사',
     lore: '뇌문(雷文)을 새긴 지팡이로 천둥을 부른다. 뇌구가 몸을 감싼다.',
-    shot: { shape: 'bolt', dmg: 5.8, spd: 720, rate: 9, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 6 }] },
+    shot: { shape: 'bolt', dmg: 7.4, spd: 720, rate: 9, pierce: true, levels: [{ n: 1 }, { n: 2, sp: 6 }, { n: 3, sp: 6 }] },
     sub: { kind: 'orbit', shape: 'orb', dmg: 3.4, rate: 0 },
     charge: { name: '천벌 낙뢰', hanja: '天罰落雷', kind: 'strikes', dmg: 92 },
     bomb: { name: '천벌 낙뢰진', hanja: '天罰落雷陣', kind: 'strikes', dmg: 150 },
@@ -2434,7 +2434,7 @@ const CHARS = [
     color: '#ffcf6a', aura: '#ffe8a8', tags: ['중장갑', '방벽'],
     line: '금강불괴, 그 무엇도 뚫지 못한다',
     lore: '금빛 갑주를 두른 승려. 염주를 던지고 방벽으로 탄막을 흘린다.',
-    shot: { shape: 'bead', dmg: 12.5, spd: 380, rate: 4.6, levels: [{ n: 1 }, { n: 2, sp: 9 }, { n: 2, sp: 9 }] },
+    shot: { shape: 'bead', dmg: 16.0, spd: 380, rate: 4.6, levels: [{ n: 1 }, { n: 2, sp: 9 }, { n: 2, sp: 9 }] },
     sub: { kind: 'barrier', shape: 'orb', dmg: 2.6, rate: 0 },
     charge: { name: '금강격', hanja: '金剛擊', kind: 'bigorb', dmg: 82 },
     bomb: { name: '금강불괴 대폭발', hanja: '金剛不壞大爆發', kind: 'nova', dmg: 165 },
@@ -2444,7 +2444,7 @@ const CHARS = [
     color: '#ff9bd2', aura: '#ffc6e6', tags: ['확산', '추적'],
     line: '아홉 꼬리로 여우불을 흩뿌린다',
     lore: '구미호의 피를 이은 술사. 여우불 다섯 갈래와 추적 영혼을 부린다.',
-    shot: { shape: 'fox', dmg: 4.5, spd: 430, rate: 8, levels: [{ n: 3, sp: 12 }, { n: 5, sp: 16 }, { n: 5, sp: 16 }] },
+    shot: { shape: 'fox', dmg: 5.8, spd: 430, rate: 8, levels: [{ n: 3, sp: 12 }, { n: 5, sp: 16 }, { n: 5, sp: 16 }] },
     sub: { kind: 'homing', shape: 'fox', dmg: 4.0, spd: 360, rate: 0.58 },
     charge: { name: '구미환영', hanja: '九尾幻影', kind: 'spread', dmg: 7, count: 20 },
     bomb: { name: '구미환영 난무', hanja: '九尾幻影亂舞', kind: 'storm', dmg: 132 },
@@ -2454,7 +2454,7 @@ const CHARS = [
     color: '#a8f070', aura: '#d0ffa8', tags: ['관통', '독'],
     line: '소리 없이 스며드는 죽음',
     lore: '독을 다루는 자객. 관통하는 독침과 산성 안개로 숨통을 끊는다.',
-    shot: { shape: 'needle', dmg: 5.5, spd: 640, rate: 9.5, pierce: true, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
+    shot: { shape: 'needle', dmg: 7.0, spd: 640, rate: 9.5, pierce: true, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
     sub: { kind: 'mist', shape: 'orb', dmg: 2.2, rate: 1.2 },
     charge: { name: '만독침', hanja: '萬毒針', kind: 'beam', dmg: 76 },
     bomb: { name: '만독천하 폭풍', hanja: '萬毒天下暴風', kind: 'storm', dmg: 122 },
@@ -2464,33 +2464,34 @@ const CHARS = [
     color: '#fff3b0', aura: '#fffbe0', tags: ['고속', '유성'],
     line: '별빛 화살이 하늘을 수놓는다',
     lore: '하늘의 별을 쏘는 궁수. 유성 화살과 빛의 비로 전장을 덮는다.',
-    shot: { shape: 'arrow', dmg: 6.0, spd: 780, rate: 10, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
+    shot: { shape: 'arrow', dmg: 7.7, spd: 780, rate: 10, levels: [{ n: 2 }, { n: 3, sp: 5 }, { n: 4, sp: 8 }] },
     sub: { kind: 'rain', shape: 'arrow', dmg: 3.2, rate: 0.85 },
     charge: { name: '성광궤적', hanja: '星光軌跡', kind: 'beam', dmg: 80 },
     bomb: { name: '은하유성우', hanja: '銀河流星雨', kind: 'rain', dmg: 140 },
   },
 ];
 
-/* ── 기본 탄환 데미지 밸런스 (v11 · 사용자 요청 "캐릭터마다 탄환 기본데미지 올려줘") ──
-   전 10인 기본탄 데미지 +43~50% 상향. 파워업 1/2/3단계에서 기본탄 데미지 ×1.00 / ×1.18 / ×1.40.
+/* ── 기본 탄환 데미지 밸런스 (v11 +43~50% 상향 · v15 추가 +27~29%) ──
+   전 10인 기본탄 데미지를 v11 대비 추가로 약 ×1.28(27.3~28.9%) 상향 — 연사·단발고화력 비율 유지.
+   파워업 1/2/3단계에서 기본탄 데미지 ×1.00 / ×1.18 / ×1.40.
    (탄 수·확산·연사속도 등 캐릭터 개성은 기존 levels·rate 그대로 유지, 난이도 서열도 불변) */
 const POWER_DMG_MUL = [0, 1.0, 1.18, 1.40];
 function powerDmgMul(power) { return POWER_DMG_MUL[Math.max(1, Math.min(3, power | 0))] || 1; }
 const BASE_DMG_BEFORE = { yeonhwa: 3.4, cheongpung: 4.4, heukyeong: 2.6, hwaryeon: 7.4, baekseol: 2.4, noejeon: 3.9, geumgang: 8.6, wolha: 3.0, dokgo: 3.7, cheonseong: 4.1 };
 
-/* ── boss armor: +1000% defense (defBonus 10) ────────────
+/* ── boss armor: +100% defense (defBonus 1) · v15 전면 완화 ──────────
    Effective damage a boss takes:
-     normal shots → Math.max(1, Math.round(raw / (1 + defBonus)))  = raw / 11
-     charge arts  → pierces 45% of the armor → raw / (1 + defBonus * 0.55) = raw / 6
-     bombs        → pierces 55% of the armor → raw / (1 + defBonus * 0.45) = raw / 5
-   Boss HP below is the armored value: old raw HP × 3.0 effective durability ÷ 11, so the
-   armored fight lasts clearly longer than the v4 raw-HP fight (≈1.3–2.5× TTK in practice,
-   because the defBonus floor of 1 dmg per small hit softens the 11× divisor). */
+     normal shots → Math.max(1, Math.round(raw / normalDiv))  = raw / 2
+     charge arts  → pierces part of the armor → raw / 1.6
+     bombs        → pierces a little better   → raw / 1.4
+   v13까지의 +1000%(raw/11·/6·/5)에서 크게 낮춰 기본탄·차지·필살 모두 보스를 시원하게 깎는다.
+   난이도별 방어 프로필은 아래 DIFFS.bossDef에서 조정(쉬움 +50% < 보통 +100% < 어려움 +250% < 수라 +400%). */
+const MAX_BOMBS = 5;               // v15 · 보유 가능한 필살기 최대 5개
 const BOSS_DEF = {
-  defBonus: 10,                    // +1000% defense
-  normalDiv: 11,                   // 100% + 1000%
-  chargeDiv: 6,                    // charge shots pierce part of the armor
-  bombDiv: 5,                      // bombs pierce a little better
+  defBonus: 1,                     // +100% defense
+  normalDiv: 2,                    // 100% + 100%
+  chargeDiv: 1.6,                  // charge shots pierce part of the armor
+  bombDiv: 1.4,                    // bombs pierce a little better
 };
 function diffDef(d) { return (d && d.bossDef) || BOSS_DEF; }
 function bossDmgTaken(rawDmg, cls, diff) {
@@ -2500,7 +2501,7 @@ function bossDmgTaken(rawDmg, cls, diff) {
 }
 
 /* ── difficulty select (arcade cabinet · 4 profiles) ─────
-   보통(normal) = the original hardcore arcade tuning (×1.0) exactly.
+   v15: 보통(normal) = 완화된 표준 기준(×1.0)이며, 모든 난이도가 쉬움<보통<어려움<수라 서열을 유지.
    Every other difficulty scales the whole run on top of that baseline:
      hp / bossHp   → regular mob health / boss health
      bossDef       → armor profile (defBonus % + damage divisors for normal/charge/bomb)
@@ -2510,26 +2511,27 @@ function bossDmgTaken(rawDmg, cls, diff) {
      volley        → 2 = fast follow-up volley     drops     → power-up drop chance
      invuln        → i-frames after a hit (seconds) lives / bombs → starting stock
      mul           → final score multiplier */
+/* v15 전체 난이도 하향 — 4단계 서열(쉬움 < 보통 < 어려움 < 수라) 유지, 모든 수치를 한 단계 이상 여유롭게 조정 */
 const DIFFS = [
-  { id: 'easy',   name: '쉬움',   tag: '입문', mul: 0.8, hp: 0.55, bossHp: 0.55,
-    bossDef: { defBonus: 3, normalDiv: 4, chargeDiv: 2.4, bombDiv: 2 },
-    spawnCount: 0.78, spawnTime: 1.25, fire: 0.72, bossRate: 1.35,
-    bulletSpd: 0.72, bulletCount: 0.38, drops: 1.8, invuln: 2.8,
+  { id: 'easy',   name: '쉬움',   tag: '입문', mul: 0.8, hp: 0.35, bossHp: 0.35,
+    bossDef: { defBonus: 0.5, normalDiv: 1.5, chargeDiv: 1.3, bombDiv: 1.2 },
+    spawnCount: 0.62, spawnTime: 1.30, fire: 0.58, bossRate: 1.55,
+    bulletSpd: 0.65, bulletCount: 0.30, drops: 2.0, invuln: 3.2,
     lives: 5, bombs: 5, color: '#7dffc4', blurb: '물량·탄막 모두 여유' },
-  { id: 'normal', name: '보통',   tag: '표준', mul: 1,   hp: 1,    bossHp: 1,
+  { id: 'normal', name: '보통',   tag: '표준', mul: 1,   hp: 0.55, bossHp: 0.55,
     bossDef: BOSS_DEF,
-    spawnCount: 1, spawnTime: 1, fire: 1, bossRate: 1,
-    bulletSpd: 1, bulletCount: 0.72, drops: 1, invuln: 2.4,
-    lives: 3, bombs: 3, color: '#ffd24a', blurb: '하드코어 표준' },
-  { id: 'hard',   name: '어려움', tag: '숙련', mul: 1.5, hp: 1.6,  bossHp: 1.6,
-    bossDef: { defBonus: 14, normalDiv: 15, chargeDiv: 8, bombDiv: 6.5 },
-    spawnCount: 1.35, spawnTime: 0.86, fire: 1.18, bossRate: 0.78,
-    bulletSpd: 1.28, bulletCount: 1.0, drops: 0.85, invuln: 2.1,
+    spawnCount: 0.82, spawnTime: 1.12, fire: 0.80, bossRate: 1.20,
+    bulletSpd: 0.85, bulletCount: 0.52, drops: 1.25, invuln: 2.9,
+    lives: 3, bombs: 3, color: '#ffd24a', blurb: '여유로운 표준' },
+  { id: 'hard',   name: '어려움', tag: '숙련', mul: 1.5, hp: 0.85, bossHp: 0.85,
+    bossDef: { defBonus: 2.5, normalDiv: 3.5, chargeDiv: 2.6, bombDiv: 2.2 },
+    spawnCount: 1.05, spawnTime: 1.0, fire: 0.95, bossRate: 0.98,
+    bulletSpd: 1.05, bulletCount: 0.76, drops: 1.0, invuln: 2.6,
     lives: 3, bombs: 2, color: '#ff9440', blurb: '탄속·물량·탄막 증가' },
-  { id: 'shura',  name: '수라',   tag: '극한', mul: 2.5, hp: 2.6,  bossHp: 2.6,
-    bossDef: { defBonus: 20, normalDiv: 21, chargeDiv: 11, bombDiv: 9 },
-    spawnCount: 1.7, spawnTime: 0.76, fire: 1.3, bossRate: 0.6,
-    bulletSpd: 1.52, bulletCount: 1.4, volley: 2, drops: 0.72, invuln: 1.7,
+  { id: 'shura',  name: '수라',   tag: '극한', mul: 2.5, hp: 1.25, bossHp: 1.25,
+    bossDef: { defBonus: 4, normalDiv: 5, chargeDiv: 3.4, bombDiv: 2.8 },
+    spawnCount: 1.32, spawnTime: 0.90, fire: 1.08, bossRate: 0.80,
+    bulletSpd: 1.24, bulletCount: 1.05, volley: 2, drops: 0.85, invuln: 2.1,
     lives: 2, bombs: 2, color: '#ff4a5e', blurb: '격렬한 탄막·물량 공세' },
 ];
 function diffById(id) { return DIFFS.find(d => d.id === id) || DIFFS[1]; }
@@ -2537,7 +2539,7 @@ function currentDiff() { return diffById(Store.settings.diff); }
 function diffSummaryHTML(d) {
   const def = diffDef(d);
   const items = [
-    ['목숨', d.lives], ['필살', d.bombs], ['적 체력', '×' + d.hp], ['탄속', '×' + d.bulletSpd],
+    ['목숨', d.lives], ['필살', d.bombs + '/' + MAX_BOMBS], ['적 체력', '×' + d.hp], ['탄속', '×' + d.bulletSpd],
     ['탄막', Math.round(d.bulletCount * 100) + '%'], ['물량', '×' + d.spawnCount], ['간격', '×' + d.spawnTime],
     ['보스 방어', '+' + def.defBonus * 100 + '%'], ['점수', '×' + d.mul],
   ];
@@ -2562,21 +2564,21 @@ function paintDiffBadge() {
   }
 }
 
-/* ── difficulty tuning: hardcore arcade ─────────────────── */
+/* ── difficulty tuning: v15 전체 완화 (이전 hardcore 기준에서 한 단계 이상 여유) ── */
 const DIFF = {
   // regular mobs
-  mobHpBase: 1.9, mobHpStage: 0.55, mobHpCurve: 0.12,      // hpScale = base + stage*step + stage^1.3*curve
-  mobSpdBase: 1.08, mobSpdStage: 0.035,
-  mobFireMul: 0.72, mobFireStage: 0.065, mobFireMin: 0.34,
-  mobBulletBase: 1.22, mobBulletStage: 0.055,
+  mobHpBase: 1.45, mobHpStage: 0.42, mobHpCurve: 0.09,     // hpScale = base + stage*step + stage^1.3*curve
+  mobSpdBase: 1.02, mobSpdStage: 0.03,
+  mobFireMul: 0.86, mobFireStage: 0.05, mobFireMin: 0.42,
+  mobBulletBase: 1.08, mobBulletStage: 0.045,
   // waves
-  waveCountMul: 1.35, waveDensDiv: 1.55,
+  waveCountMul: 1.10, waveDensDiv: 1.8,
   waveTimeBase: 0.88, waveTimeStage: 0.036, waveTimeMaxStage: 0.34,
-  waveGapStage: 0.042, waveGapMax: 0.44,
+  waveGapStage: 0.032, waveGapMax: 0.34,
   // bosses
-  bossBulletBase: 1.22, bossBulletStage: 0.045, bossPhase2Spd: 0.18,
-  bossFireP1: 0.72, bossFireP2: 0.52,
-  bossCycleP1: 2.5, bossCycleP2: 1.7,
+  bossBulletBase: 1.08, bossBulletStage: 0.036, bossPhase2Spd: 0.14,
+  bossFireP1: 0.90, bossFireP2: 0.68,
+  bossCycleP1: 2.8, bossCycleP2: 2.1,
 };
 
 /* ── bosses (10 · 6–10 use 2-frame sheets sprites/boss_6..10.png) ── */
@@ -3109,7 +3111,7 @@ const G = {
   diff: DIFFS[1], startStage: 0,
   charge: 0, charged: false, bombT: 0, chargeP: [], chargeSpawn: 0,
   orbit: [], barrier: 0, time: 0,
-  vfx: [], callout: null, ult: null, p2Cut: null, frags: [], trails: [],
+  vfx: [], ult: null, p2Cut: null, frags: [], trails: [],
   stats: { bombs: 0, charges: 0, bossKills: 0 },
   waveIdx: 0, waves: [], bossSpawned: false,
 };
@@ -3444,7 +3446,7 @@ function startGame(mode, opts) {
   G.stats = { bombs: 0, charges: 0, bossKills: 0 };
   G.diff = currentDiff();
   G.p = newPlayer();
-  G.p.bombs = G.diff.bombs != null ? G.diff.bombs : 2;
+  G.p.bombs = Math.min(MAX_BOMBS, G.diff.bombs != null ? G.diff.bombs : 2);
   if (Store.settings.musin) { G.p.power = 3; }
   if (mode === 'bossrush') { G.p.lives = 5; G.p.power = Math.max(G.p.power, 2); }
   else { G.p.lives = G.diff.lives; }
@@ -3458,7 +3460,7 @@ function startGame(mode, opts) {
   G.boss = null; G.bossSpawned = false; G.bossWarn = 0; G.bossDefeated = 0;
   G.orbit = []; G.barrier = 0;
   G.beams = []; G.nova = []; G.strikes = []; G.rushIdx = 0;
-  G.vfx = []; G.callout = null; G.chargeP.length = 0; G.chargeSpawn = 0;
+  G.vfx = []; G.chargeP.length = 0; G.chargeSpawn = 0;
   G.bombT = 0; G.charge = 0; G.flash = 0; G.hitFlash = 0; G.shake = 0; G.charged = false;
   if (G.frags) recycleArr(G.frags, FRAG_POOL, 96);
   if (G.trails) recycleArr(G.trails, TRAIL_POOL, 96);
@@ -3478,7 +3480,7 @@ function startStage(i) {
   G.boss = null; G.bossSpawned = false; G.bossWarn = 0;
   G.bossDefeated = 0;
   G.foes.length = 0; recycleArr(G.eb, EB_POOL, EB_POOL_CAP); G.items.length = 0;
-  if (G.vfx) G.vfx.length = 0; G.callout = null;
+  if (G.vfx) G.vfx.length = 0;
   G.waveIdx = 0;
   G.waves = makeWaves(i);
   initAmbient(i);
@@ -3504,7 +3506,7 @@ function makeWaves(stage) {
   const A = (t, fn) => w.push({ t, fn });
   const dfc = G.diff || DIFFS[1];
   const dens = 1 + Math.floor(stage / DIFF.waveDensDiv);      // extra foes per group (1..6)
-  const cntMul = DIFF.waveCountMul * (dfc.spawnCount || 1);    // difficulty density × base +35% per group
+  const cntMul = DIFF.waveCountMul * (dfc.spawnCount || 1);    // difficulty density × base 1.10 per group (v15 완화)
   const sp = (DIFF.waveTimeBase - Math.min(DIFF.waveTimeMaxStage, stage * DIFF.waveTimeStage)) * (dfc.spawnTime || 1); // wave cadence compressed per stage & difficulty
   const gk = Math.max(0.5, (1 - Math.min(DIFF.waveGapMax, stage * DIFF.waveGapStage)) / Math.sqrt(dfc.spawnCount || 1)); // spacing compression
   const line = (kind, n, y, gap, extra = {}) => () => {
@@ -3749,7 +3751,6 @@ function fireCharge() {
   const ax = ch.aura, col = ch.color;
   G.stats.charges++;
   Snd.charge();
-  showCallout(ch.charge, ch);
   G.shake = Math.max(G.shake, 5);
   if (id === 'yeonhwa') {
     /* 퇴마 식신 여우령 6기 — 부채꼴로 흩어져 추적·폭발 */
@@ -4001,86 +4002,6 @@ const NOVA_LOOP = { shadow_in: 1, poison_bloom: 1, poison_gas: 1, ignite: 1 };
 const BEAM_SHEET = { cheongpung: 'beam_cyan', hwaryeon: 'beam_fire', dokgo: 'beam_poison', cheonseong: 'beam_star' };
 const MUZZLE_SHEET = { cheongpung: 'slash_sharp', hwaryeon: 'slash_fire', dokgo: 'poison_gas', cheonseong: 'purify_star' };
 
-/* ── 모아쏘기(차지샷) 스킬명 배너 ─────────────────────────────
-   초상화 아틀라스 + 한자 명칭 + 한글 스킬명을 스킬당 1회 오프스크린에 베이킹하고
-   프레임에는 슬라이드·페이드 블릿 1회만 수행한다(프레임당 그라데이션/그림자 0). */
-const CALLOUT_CACHE = {};
-let CALLOUT_KEYS = [];
-function bakeCallout(obj, ch) {
-  const text = (obj && obj.name) || '';
-  const hanja = (obj && obj.hanja) || ch.hanja;
-  const key = text + '|' + ch.id;
-  const hit = CALLOUT_CACHE[key];
-  if (hit) return hit;
-  const W = VW;
-  const bandH = 60;
-  const H = bandH + 18;
-  const m = mk(W * SS, H * SS);
-  const x = m.x;
-  x.scale(SS, SS);
-  const top = 6, cy = top + bandH / 2;
-  // ① 사선 컷인 밴드
-  const bg = x.createLinearGradient(0, 0, W, 0);
-  bg.addColorStop(0, 'rgba(8,6,13,0)'); bg.addColorStop(.10, 'rgba(8,6,13,.92)'); bg.addColorStop(.86, 'rgba(8,6,13,.92)'); bg.addColorStop(1, 'rgba(8,6,13,0)');
-  x.fillStyle = bg; x.fillRect(0, top, W, bandH);
-  // ② 속도선 (캐릭터 컬러)
-  x.save(); x.beginPath(); x.rect(10, top, W - 20, bandH); x.clip();
-  const sl = x.createLinearGradient(0, 0, W, 0);
-  sl.addColorStop(0, ch.color); sl.addColorStop(1, ch.aura);
-  x.strokeStyle = sl; x.globalAlpha = .30; x.lineWidth = 1;
-  for (let i = 0; i < 14; i++) {
-    const yy = top + 3 + ((i * 37) % (bandH - 6));
-    const ln = 26 + ((i * 53) % 90);
-    const xx = W - ((i * 97) % W);
-    x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx - ln, yy); x.stroke();
-  }
-  x.globalAlpha = 1; x.restore();
-  // ③ 상·하 트림 라인
-  x.fillStyle = ch.color; x.globalAlpha = .9; x.fillRect(16, top, W - 32, 1.4); x.fillRect(16, top + bandH - 1.4, W - 32, 1.4);
-  x.globalAlpha = .35; x.fillStyle = ch.aura; x.fillRect(16, top + bandH + 2.5, W - 32, 1);
-  x.globalAlpha = 1;
-  // ④ 초상화 컷인 (portraits_atlas 5열×2행 · 420×560 칸)
-  const pw = 58, ph = 72;
-  const px = 18, py = cy - ph / 2;
-  const pim = PORTRAIT_CANVAS || PORTRAIT_IMG;
-  if (pim && (pim.naturalWidth || pim.width)) {
-    const idx = ((G.charIdx | 0) % 10 + 10) % 10, col = idx % 5, row = (idx / 5) | 0;
-    const sx = col * 420, sy = row * 560;
-    x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip();
-    x.drawImage(pim, sx + 50, sy + 20, 320, 400, px, py, pw, ph);
-    x.restore();
-    x.strokeStyle = ch.aura; x.lineWidth = 1.8; x.strokeRect(px, py, pw, ph);
-    x.strokeStyle = 'rgba(8,6,13,.9)'; x.lineWidth = 1; x.strokeRect(px - 2, py - 2, pw + 4, ph + 4);
-  }
-  // ⑤ 한자 명칭 + 한글 스킬명 + 무사명
-  const cx = px + pw + (W - px - pw) / 2 + 4;
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  const hSize = 18;
-  const hy = cy - 9;
-  x.font = '400 ' + hSize + 'px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
-  x.lineJoin = 'round';
-  x.shadowColor = ch.color; x.shadowBlur = 12 * SS;
-  x.strokeStyle = 'rgba(8,6,13,.92)'; x.lineWidth = 5;
-  x.strokeText(hanja, cx, hy);
-  const tg = x.createLinearGradient(0, hy - hSize * .6, 0, hy + hSize * .6);
-  tg.addColorStop(0, '#ffffff'); tg.addColorStop(.5, ch.aura); tg.addColorStop(1, ch.color);
-  x.fillStyle = tg; x.fillText(hanja, cx, hy);
-  x.shadowBlur = 0;
-  x.font = '700 10px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
-  x.fillStyle = '#fff8e8';
-  x.fillText(text, cx, cy + 9);
-  x.font = '700 8px "Galmuri11", "Noto Sans CJK KR", monospace';
-  x.fillStyle = ch.aura;
-  x.fillText('✧ 蓄氣 · ' + ch.name + ' ' + ch.hanja, cx, cy + 22);
-  const res = { c: m.c, w: W, h: H };
-  if (CALLOUT_KEYS.length >= 6) { delete CALLOUT_CACHE[CALLOUT_KEYS.shift()]; }
-  CALLOUT_CACHE[key] = res; CALLOUT_KEYS.push(key);
-  return res;
-}
-function showCallout(obj, ch) {
-  const img = bakeCallout(obj, ch);
-  G.callout = { text: obj.name, hanja: obj.hanja, color: ch.color, aura: ch.aura, t: 0, life: 1.1, img: img.c, w: img.w, h: img.h, y: 34 };
-}
 /* 지연 스폰 VFX (히트 스파크 연쇄 등) — t<0 동안은 그리지 않고 대기 */
 function fxInstD(name, x, y, o, delay) {
   const v = fxInst(name, x, y, o);
@@ -4635,24 +4556,6 @@ function drawChargeFx(P, ch) {
   xfReset(); setComp('source-over'); setSmooth(false); setAlpha(1);
 }
 
-/* blits the baked callout canvas; only alpha / y-offset / widen scale animate */
-function drawCallout() {
-  const c = G.callout;
-  if (!c || !c.img || c.t < 0 || c.t >= c.life) return;
-  const p = c.t / c.life;
-  const inP = Math.min(1, c.t / 0.14);
-  const outP = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
-  const a = Math.min(inP * 1.4, 1) * outP;
-  if (a <= 0) return;
-  const ease = 1 - (1 - inP) * (1 - inP);
-  const slide = Math.round((1 - ease) * 44);
-  setAlpha(a); setComp('source-over'); setSmooth(true);
-  ctx.setTransform(SS, 0, 0, SS, slide * SS, (c.y || 34) * SS);
-  ctx.drawImage(c.img, 0, 0, c.w, c.h);
-  setAlpha(1); setSmooth(false);
-  xfReset();
-}
-
 /* ── damage ─────────────────────────────────────────────── */
 function addScore(n) {
   const mult = (1 + Math.min(50, G.combo) * 0.02) * ((G.diff || DIFFS[1]).mul || 1);
@@ -4760,7 +4663,7 @@ function stageCleared() {
     if (G.rushIdx >= BOSSES.length) { showResult(true); return; }
     G.boss = null; G.bossSpawned = false;
     G.stage = G.rushIdx; initAmbient(G.stage); BGM.playStage(G.stage);
-    G.p.bombs = Math.min(5, G.p.bombs + 1);
+    G.p.bombs = Math.min(MAX_BOMBS, G.p.bombs + 1);
     G.p.power = Math.min(3, G.p.power + 1);
     $('#hud-stage').textContent = STAGES[G.stage].name.split(' · ')[0];
     banner('다음 마왕', 'NEXT', '');
@@ -5471,8 +5374,13 @@ function update(dt) {
           addText(it.x, it.y, 'POWER ' + P.power, '#b6ffe9');
           Snd.item();
         } else if (it.kind === 'B') {
-          P.bombs = Math.min(9, P.bombs + 1);
-          addText(it.x, it.y, 'BOMB', '#9fd6ff');
+          if (P.bombs < MAX_BOMBS) {
+            P.bombs = Math.min(MAX_BOMBS, P.bombs + 1);
+            addText(it.x, it.y, 'BOMB ' + P.bombs + '/' + MAX_BOMBS, '#9fd6ff');
+          } else {
+            addScore(500);
+            addText(it.x, it.y, 'BOMB MAX +500', '#ffe08a');
+          }
           Snd.item();
         } else if (it.kind === 'gem') { addScore(320); Snd.item(); }
         else { addScore(60); Snd.item(); }
@@ -5495,7 +5403,7 @@ function update(dt) {
     for (let i = 0; i < G.texts.length; i++) { const t = G.texts[i]; t.life -= dt; t.y -= 26 * dt; }
   }
 
-  /* skill vfx & callout */
+  /* skill vfx */
   if (G.vfx && G.vfx.length) {
     const vfx = G.vfx;
     let vw = 0;
@@ -5516,8 +5424,6 @@ function update(dt) {
     }
     vfx.length = vw;
   }
-  if (G.callout) { G.callout.t += dt; if (G.callout.t >= G.callout.life) G.callout = null; }
-
   /* v11: 격파 파편·돌진 잔상 (풀링) */
   if (G.frags && G.frags.length) {
     const frs = G.frags;
@@ -6061,10 +5967,10 @@ function paintHUDLight() {
     let h = ''; for (let i = 0, n = Math.max(0, G.p.lives); i < n; i++) h += '<i class="on"></i>';
     HUD.lives.innerHTML = h;
   }
-  const bombs = Store.settings.musin ? 9 : G.p.bombs;
+  const bombs = Store.settings.musin ? MAX_BOMBS : Math.min(MAX_BOMBS, G.p.bombs);
   if (bombs !== lastBombs && HUD.bombs) {
     lastBombs = bombs;
-    let h = ''; for (let i = 0, n = Math.min(9, bombs); i < n; i++) h += '<i class="on"></i>';
+    let h = ''; for (let i = 0, n = Math.min(MAX_BOMBS, bombs); i < n; i++) h += '<i class="on"></i>';
     HUD.bombs.innerHTML = h;
   }
   if (G.p.power !== lastPower && HUD.power) {
@@ -6074,7 +5980,7 @@ function paintHUDLight() {
   // 필살기 메달리온: 사용 가능 발광 / 잔여 횟수 / 사용 직후 2초 쿨타임 스위프
   const canBomb = Store.settings.musin || G.p.bombs > 0;
   if (canBomb !== HUD.canBomb) { HUD.canBomb = canBomb; HUD.bomb.classList.toggle('off', !canBomb); }
-  const bt = Store.settings.musin ? '∞' : 'x' + G.p.bombs;
+  const bt = Store.settings.musin ? '∞' : 'x' + Math.min(MAX_BOMBS, G.p.bombs);
   if (bt !== HUD.bombTxt) { HUD.bombTxt = bt; HUD.bombCount.textContent = bt; }
   const cool = G.bombT > 0 ? Math.round(360 * Math.min(1, G.bombT / 2.0)) : 0;
   if (cool !== HUD.cool) { HUD.cool = cool; HUD.bomb.classList.toggle('cool', cool > 0); HUD.bomb.style.setProperty('--cool', cool + 'deg'); }
@@ -6399,8 +6305,6 @@ function render() {
     setAlpha(1); setSmooth(false); setComp('source-over');
   }
 
-  // skill name callout (baked banner canvas)
-  drawCallout();
 }
 
 /* ── screens / flow ─────────────────────────────────────── */
@@ -6841,7 +6745,7 @@ window.__SKY_FX = () => Object.keys(FXS).map(k => ({ n: k, w: FXIMG[k] ? (FXIMG[
 
 /* debug hooks for automated checks */
 window.SKY = {
-  G, CHARS, BOSSES, STAGES, Store, BGM, BOSS_DEF, DIFF, bossDmgTaken,
+  G, CHARS, BOSSES, STAGES, Store, BGM, BOSS_DEF, MAX_BOMBS, DIFF, bossDmgTaken,
   start: startGame,
   bgInfo() { return { map: MAP_IMG[G.stage] ? MAP_IMG[G.stage].naturalWidth : 0, fg: FG_IMG[G.stage] ? FG_IMG[G.stage].naturalWidth : 0, layers: !!STAGE_LAYERS.far, stage: STAGE_LAYERS.st, scale: STAGE_LAYERS.scale }; },
   mapInfo() {
