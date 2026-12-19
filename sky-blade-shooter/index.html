@@ -2948,6 +2948,8 @@ function drawHero(x, y, frame, alpha) {
   const im = IMG[`hero_${ch._spr2 || (ch._spr2 = String(ch.spr).padStart(2, '0'))}_${frame ? 'b' : 'a'}`];
   if (!im) return;
   if (alpha == null) alpha = 1;
+  /* fxCore 는 마지막 transform 을 남기므로(예: 금강 육각 결계 회전) 항상 기본 변환에서 그린다 */
+  xfReset();
   setAlpha(alpha); setSmooth(true);
   ctx.drawImage(im, x - 30, y - 26, 60, 52);
   setSmooth(false); setAlpha(1);
@@ -5553,6 +5555,7 @@ function render() {
     // barrier — 육각 결계 (zuujis hex_shield 루프)
     if (G.barrier && ch.sub.kind === 'barrier') {
       fxCore('hex_shield', P.x, P.y, 96 + Math.sin(G.time * 6) * 5, fxFrameOf(FXS.hex_shield, G.time, true), G.time * .25, .55 + Math.sin(G.time * 8) * .15, 0, true, false);
+      xfReset(); /* 회전 변환을 되돌려야 글로우·무사 스프라이트가 제자리에 그려진다 */
       drawGlow(ch.color, P.x, P.y, 58, .18);
     }
     // orbit orbs
@@ -5564,6 +5567,7 @@ function render() {
         ctx.drawImage(orbSpr, ox - 12, oy - 12, 24, 24);
       }
     }
+    xfReset();
     setComp('source-over'); setSmooth(false); setAlpha(1);
     const blink = P.invuln > 0 && Math.floor(G.time * 12) % 2 === 0;
     drawHero(P.x, P.y, P.frame, blink ? .45 : 1);
