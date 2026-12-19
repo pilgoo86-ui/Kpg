@@ -1741,6 +1741,13 @@ NEED.push('boss_p2_atlas'); /* 전 보스 10종 제2형태(각성·폭주) 전�
    모든 스킬·차지·필살 이펙트를 WebP 아틀라스 2장에 패킹(파일 수·요청·디코딩 최소화).
    fw/fh=프레임 크기, cols=열 수, n=프레임 수, fps=재생 속도, ax/ay=아틀라스 좌표, at=아틀라스 번호 */
 const FX_ATLAS_SRC = ['fx/fx_atlas_a.webp', 'fx/fx_atlas_b.webp', 'fx/fx_atlas_c.webp'];
+/* ── v12 10인 비오의 고해상도 아트 아틀라스 (5×1 · 셀 640² RGBA · images 생성 오리지널 아트 · CREDITS.md) ──
+   검은 배경 스크린 키(가법 합성 시 원화 그대로) — 첫 출격 때 오프스크린에 1회 베이킹해 drawImage만 한다. */
+const ULT_ART_SRC = ['fx/ult_art_atlas_a.webp', 'fx/ult_art_atlas_b.webp'];
+const ULT_CELL = 640, ULT_COLS = 5;
+const ULT_ART_IMG = [];
+const ULT_ART_BAKED = [];
+const ULT_CELLS = [];   /* 무사별 640² 셀 캔버스(아틀라스에서 1회 크롭 베이킹) */
 const FXS = {
   shield_gold: { fw:112, fh:112, cols:5, n:15, fps:24, ax:2, ay:2, at:0 },
   bolt_arc: { fw:160, fh:160, cols:6, n:12, fps:24, ax:564, ay:2, at:0 },
@@ -1890,6 +1897,11 @@ const loadPromise = Promise.all(NEED.map(n => new Promise(res => {
   im.onload = () => { FX_ATLAS[ai] = im; loadDone++; res(); };
   im.onerror = () => { FX_ATLAS[ai] = null; loadDone++; res(); };
   im.src = src;
+}))).concat(ULT_ART_SRC.map((src, ai) => new Promise(res => {
+  const im = new Image();
+  im.onload = () => { ULT_ART_IMG[ai] = im; loadDone++; res(); };
+  im.onerror = () => { ULT_ART_IMG[ai] = null; loadDone++; res(); };
+  im.src = src;
 }))).concat([new Promise(res => {
   const im = new Image();
   im.onload = () => { PORTRAIT_IMG = im; loadDone++; res(); };
@@ -1921,7 +1933,40 @@ function ensureFxReady() {
     c.getContext('2d').drawImage(im, 0, 0);
     FX_ATLAS[ai] = c;
   }
-  Object.keys(FXS).forEach(k => { FXIMG[k] = FX_ATLAS[FXS[k].at] || null; });
+  /* v12: 시트별 개별 소형 캔버스로 크롭 베이킹 — 큰 아틀라스에서 소스 렉트를 뜨던 비용(캐시 미스)을 없애고
+     원본 아틀라스 캔버스는 해제한다(메모리 절약). fxCore 는 ax/ay=0 기준으로 같은 방식으로 블릿한다. */
+  const fxKeys = Object.keys(FXS);
+  for (let ki = 0; ki < fxKeys.length; ki++) {
+    const fk = fxKeys[ki], fd = FXS[fk];
+    const src = FX_ATLAS[fd.at];
+    if (!src || !(src.width || src.naturalWidth)) { FXIMG[fk] = null; continue; }
+    const rows = Math.ceil(fd.n / fd.cols);
+    const sw = fd.cols * fd.fw, sh = rows * fd.fh;
+    const sc = document.createElement('canvas');
+    sc.width = sw; sc.height = sh;
+    sc.getContext('2d', { willReadFrequently: false }).drawImage(src, fd.ax, fd.ay, sw, sh, 0, 0, sw, sh);
+    FXIMG[fk] = sc;
+    fd.ax = 0; fd.ay = 0;
+  }
+  for (let ai = 0; ai < FX_ATLAS.length; ai++) FX_ATLAS[ai] = null;
+  /* v12 비오의 고해상도 아트 아틀라스 2장도 1회 오프스크린에 굽는다 */
+  for (let ai = 0; ai < ULT_ART_IMG.length; ai++) {
+    const im = ULT_ART_IMG[ai];
+    if (!im || !(im.naturalWidth || im.width)) { ULT_ART_BAKED[ai] = null; continue; }
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+    c.getContext('2d').drawImage(im, 0, 0);
+    ULT_ART_BAKED[ai] = c;
+    /* 무사별 640² 셀을 잘라 개별 캔버스로 — 프레임당 소스 렉트 없는 1블릿 */
+    for (let col = 0; col < ULT_COLS; col++) {
+      const idx = ai * ULT_COLS + col;
+      if (idx >= 10) break;
+      const cc = document.createElement('canvas');
+      cc.width = ULT_CELL; cc.height = ULT_CELL;
+      cc.getContext('2d').drawImage(c, col * ULT_CELL, 0, ULT_CELL, ULT_CELL, 0, 0, ULT_CELL, ULT_CELL);
+      ULT_CELLS[idx] = cc;
+    }
+  }
 }
 
 /* ── stage definitions (10 stages) ──────────────────────── */
@@ -3619,55 +3664,136 @@ function fireSub() {
   }
 }
 
-/* ── charge shots ───────────────────────────────────────── */
+/* ── charge shots (v12 · 무사별 소환수·특수 탄막 대공세) ──
+   단발 투사체 대신 무사마다 고유한 소환수/연쇄 탄막이 화면을 쓸고 지나간다.
+   모든 투사체는 기존 G.pb 구조(homing·pierce·boom·trail·fx)만 쓴다(프레임당 할당 없음). */
+function chargeBolt(ch, P, o) {
+  const b = {
+    x: o.x != null ? o.x : P.x + 16, y: o.y != null ? o.y : P.y,
+    vx: o.vx || 0, vy: o.vy || 0, dmg: o.dmg, shape: o.shape || ch.shot.shape, color: o.color || ch.color,
+    r: o.r || 8, kind: 'charge', pierce: !!o.pierce, t: 0, life: o.life || 1.8,
+    style: ch.id, hb: G.charIdx, rot: o.rot != null ? o.rot : Math.atan2(o.vy || 0, o.vx || 0),
+    homing: !!o.homing, spd: o.spd || 0, delay: o.delay || 0,
+    boom: o.boom || null, trail: o.trail || 0, fx: o.fx || 0, fxw: o.fxw || 0, fxrot: o.fxrot || 0,
+    hitFoes: o.pierce ? [] : null,
+  };
+  G.pb.push(b);
+  return b;
+}
+function chargeBoom(b) {
+  if (b.boomed) return;
+  b.boomed = true;
+  const bo = b.boom;
+  G.nova = G.nova || [];
+  G.nova.push({ x: b.x, y: b.y, r: 6, max: bo.r || 40, life: bo.life || .42, dmg: bo.dmg || 0, color: b.color, char: 'none', hit: new Set(), ring: 1 });
+  if (G.fx.length < FX_CAP) addFx(b.x, b.y, 6, { color: b.color, sp: 130, life: .32, size: 3 });
+  if (G.vfx.length < 220) fxInst('hit_sparks', b.x, b.y, { w: 40, life: .22 });
+}
 function fireCharge() {
-  const ch = charDef(), P = G.p, c = ch.charge;
+  const ch = charDef(), P = G.p, id = ch.id;
+  const ax = ch.aura, col = ch.color;
   G.stats.charges++;
   Snd.charge();
-  showCallout(c, ch, false);
-  let struckTargets = null;
-  if (c.kind === 'burst' || c.kind === 'spread') {
-    const n = c.count || 14;
-    const spin = c.spin ? rnd(TAU) : 0;
-    const arc = c.kind === 'spread' ? 1.1 : TAU;
-    for (let i = 0; i < n; i++) {
-      const a = spin + (arc === TAU ? (i / n) * TAU : -arc / 2 + (i / (n - 1)) * arc);
-      G.pb.push({
-        x: P.x + 16, y: P.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
-        dmg: c.dmg, shape: ch.shot.shape, color: ch.color, r: 8, kind: 'charge',
-        t: 0, life: 1.8, pierce: true, style: ch.id, hb: G.charIdx, rot: a,
-      });
+  showCallout(ch.charge, ch, false);
+  G.shake = Math.max(G.shake, 5);
+  if (id === 'yeonhwa') {
+    /* 퇴마 식신 여우령 6기 — 부채꼴로 흩어져 추적·폭발 */
+    for (let i = 0; i < 6; i++) {
+      const a0 = -0.62 + i * 0.248;
+      chargeBolt(ch, P, { y: P.y + (i - 2.5) * 14, vx: Math.cos(a0) * 330, vy: Math.sin(a0) * 330, dmg: 12, r: 11, life: 2.8, homing: true, spd: 390 + (i % 2) * 40, delay: i * 0.05, boom: { r: 42, dmg: 6 }, trail: 1, fx: 'purify_gold', fxw: 42 });
     }
-    addFx(P.x + 20, P.y, 22, { color: ch.color, sp: 150, life: .5, size: 4 });
-  } else if (c.kind === 'beam') {
-    G.beams = G.beams || [];
-    G.beams.push({ x: P.x + 22, y: P.y, w: 10, life: .5, max: .5, dmg: c.dmg / 5, color: ch.color, char: ch.id, tick: 0 });
-    G.shake = Math.max(G.shake, 6);
-    addFx(P.x + 24, P.y, 26, { color: ch.color, sp: 200, life: .45, size: 5 });
+    addFx(P.x + 20, P.y, 20, { color: ax, sp: 170, life: .5, size: 4 });
+  } else if (id === 'cheongpung') {
+    /* 거대 초승달 검기 일섬 + 궤적 따라 쇄도하는 소검 4자루 */
+    chargeBolt(ch, P, { x: P.x + 26, y: P.y, vx: 520, vy: 0, dmg: 44, r: 26, life: 1.5, pierce: true, trail: 1, fx: 'crescent_slash', fxw: 112 });
+    for (let i = 0; i < 4; i++) {
+      chargeBolt(ch, P, { x: P.x + 10, y: P.y + (i - 1.5) * 22, vx: 560, vy: (i - 1.5) * 26, dmg: 12, r: 8, life: 1.5, pierce: true, delay: 0.05 + i * 0.05, trail: 1, fx: 'thin_slash', fxw: 44 });
+    }
+    addFx(P.x + 22, P.y, 16, { color: ax, sp: 210, life: .4, size: 3.4 });
+  } else if (id === 'heukyeong') {
+    /* 그림자 분신 3기 돌진 참격 + 폭발 쿠나이 */
+    for (let i = 0; i < 3; i++) {
+      const oy = (i - 1) * 46;
+      vfxAdd({ type: 'clone', x: P.x, y: P.y + oy, vx: 640, vy: -oy * 0.6, life: .5, rot: 0, alpha: .86, ci: G.charIdx });
+      chargeBolt(ch, P, { x: P.x + 12, y: P.y + oy, vx: 560, vy: -oy * 0.5, dmg: 24, r: 13, life: 1.5, boom: { r: 46, dmg: 10 }, delay: 0.05 + i * 0.05, trail: 1, fx: 'slash_shadow', fxw: 58 });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a0 = -0.42 + i * 0.28;
+      chargeBolt(ch, P, { vx: Math.cos(a0) * 500, vy: Math.sin(a0) * 500, dmg: 6, r: 6, life: 1.5, shape: 'shuriken', delay: 0.02 + i * 0.02 });
+    }
+    addFx(P.x + 20, P.y, 16, { color: col, sp: 190, life: .45, size: 3.6 });
+  } else if (id === 'hwaryeon') {
+    /* 고화력 유도 화염 미사일 5발 + 화룡 포격탄 */
+    for (let i = 0; i < 5; i++) {
+      const a0 = -0.5 + i * 0.25;
+      chargeBolt(ch, P, { y: P.y + (i - 2) * 16, vx: Math.cos(a0) * 300, vy: Math.sin(a0) * 300, dmg: 14, r: 11, life: 2.6, homing: true, spd: 360 + i * 14, delay: i * 0.06, boom: { r: 38, dmg: 6 }, trail: 1, fx: 'fiery_bloom', fxw: 44 });
+    }
+    chargeBolt(ch, P, { x: P.x + 24, y: P.y, vx: 480, vy: 0, dmg: 12, r: 17, life: 1.5, pierce: true, trail: 1, fx: 'large_fireball', fxw: 66 });
+    addFx(P.x + 24, P.y, 20, { color: col, sp: 200, life: .5, size: 4.2 });
     Snd.boom();
-  } else if (c.kind === 'nova') {
-    G.nova = G.nova || [];
-    G.nova.push({ x: P.x, y: P.y, r: 8, max: 240, life: .7, dmg: c.dmg / 3, color: ch.color, char: ch.id, hit: new Set() });
-    Snd.boom();
-  } else if (c.kind === 'strikes') {
-    const targets = G.foes.slice(0, 8);
+  } else if (id === 'baekseol') {
+    /* 빙결 창 3연 관통 + 얼음 정령 3기 추적 */
+    for (let i = 0; i < 3; i++) {
+      chargeBolt(ch, P, { x: P.x + 18, y: P.y + (i - 1) * 26, vx: 580, vy: (i - 1) * 20, dmg: 16, r: 12, life: 1.5, pierce: true, delay: i * 0.06, trail: 1, fx: 'ice_slash', fxw: 60 });
+    }
+    for (let i = 0; i < 3; i++) {
+      chargeBolt(ch, P, { y: P.y + (i - 1) * 20, vx: Math.cos(-0.5 + i * 0.5) * 300, vy: Math.sin(-0.5 + i * 0.5) * 300, dmg: 8, r: 10, life: 2.6, homing: true, spd: 400, delay: 0.06 + i * 0.06, trail: 1, fx: 'crystal_deton', fxw: 40 });
+    }
+    addFx(P.x + 20, P.y, 16, { color: ax, sp: 180, life: .45, size: 3.4 });
+  } else if (id === 'noejeon') {
+    /* 연쇄 낙뢰(최대 6표적) + 전격 구슬 6기 쇄도 */
+    const targets = G.foes.slice(0, 6);
     if (G.boss && !G.boss.dead) targets.push(G.boss);
     if (!targets.length) targets.push({ x: VW * 0.68, y: VH * 0.42 });
-    struckTargets = targets;
     G.strikes = G.strikes || [];
     for (let i = 0; i < targets.length; i++) {
       const f = targets[i];
-      G.strikes.push({ x: f.x, y: f.y, life: .4, dmg: c.dmg, color: ch.color, thunder: true, seed: rnd(999) });
+      G.strikes.push({ x: f.x, y: f.y, life: .4 + i * 0.04, dmg: 64, color: col, thunder: true, seed: rnd(999) });
     }
+    for (let i = 0; i < 6; i++) {
+      const a0 = -0.55 + i * 0.22;
+      chargeBolt(ch, P, { y: P.y + (i - 2.5) * 12, vx: Math.cos(a0) * 420, vy: Math.sin(a0) * 420, dmg: 10, r: 9, life: 1.7, homing: true, spd: 470, delay: i * 0.04, trail: 1, fx: 'bolt_short', fxw: 38 });
+    }
+    addFx(P.x + 22, P.y, 18, { color: col, sp: 230, life: .4, size: 3.6 });
     G.shake = Math.max(G.shake, 8);
     Snd.boom();
-  } else if (c.kind === 'bigorb') {
-    G.pb.push({
-      x: P.x + 20, y: P.y, vx: 400, vy: 0, dmg: c.dmg, shape: 'bead', color: ch.color,
-      r: 14, kind: 'charge', pierce: true, t: 0, life: 2.4, style: ch.id, hb: G.charIdx, rot: 0,
-    });
+  } else if (id === 'geumgang') {
+    /* 거대 회전 금강저 + 파동 충격파 2중 + 염주 4기 */
+    chargeBolt(ch, P, { x: P.x + 22, y: P.y, vx: 380, vy: 0, dmg: 36, r: 21, life: 2.0, pierce: true, shape: 'bead', trail: 1, fx: 'blunt_smash', fxw: 84 });
+    G.nova = G.nova || [];
+    for (let i = 0; i < 2; i++) G.nova.push({ x: P.x + 12 + i * 26, y: P.y, r: 10, max: 108 + i * 22, life: .55 + i * .12, dmg: 12, color: col, char: id, hit: new Set(), ring: 1 });
+    for (let i = 0; i < 4; i++) {
+      const a0 = -0.6 + i * 0.4;
+      chargeBolt(ch, P, { vx: Math.cos(a0) * 440, vy: Math.sin(a0) * 440, dmg: 6, r: 7, life: 1.6, shape: 'bead', delay: 0.04 * i });
+    }
+    addFx(P.x + 16, P.y, 16, { color: ax, sp: 170, life: .45, size: 3.4 });
+  } else if (id === 'wolha') {
+    /* 구미호 영혼 8기 떼 돌진·추적 폭발 + 여우불 */
+    for (let i = 0; i < 8; i++) {
+      const a0 = -0.72 + i * 0.206;
+      chargeBolt(ch, P, { y: P.y + (i - 3.5) * 12, vx: Math.cos(a0) * 320, vy: Math.sin(a0) * 320, dmg: 13, r: 10, life: 2.8, homing: true, spd: 400 + (i % 3) * 30, delay: i * 0.045, boom: { r: 36, dmg: 5 }, trail: 1, fx: 'star_burst', fxw: 34 });
+    }
+    addFx(P.x + 20, P.y, 18, { color: col, sp: 180, life: .5, size: 3.8 });
+  } else if (id === 'dokgo') {
+    /* 만독 비수 9자루 부채꼴 일제사 + 확산 독안개 */
+    for (let i = 0; i < 9; i++) {
+      const a0 = -0.5 + i * 0.125;
+      chargeBolt(ch, P, { vx: Math.cos(a0) * 560, vy: Math.sin(a0) * 560, dmg: 10, r: 8, life: 1.5, pierce: true, shape: 'needle', delay: i * 0.018, trail: 1 });
+    }
+    G.nova = G.nova || [];
+    G.nova.push({ x: P.x + 40, y: P.y, r: 12, max: 130, life: .85, dmg: 22, color: col, char: id, hit: new Set(), ring: 1 });
+    addFx(P.x + 24, P.y, 16, { color: col, sp: 160, life: .55, size: 4 });
+  } else if (id === 'cheonseong') {
+    /* 성광 대궁 관통 레이저 + 유도 화살비 6발 */
+    G.beams = G.beams || [];
+    G.beams.push({ x: P.x + 22, y: P.y, w: 10, life: .34, max: .34, dmg: 15, color: col, char: id, tick: 0 });
+    for (let i = 0; i < 6; i++) {
+      chargeBolt(ch, P, { x: P.x + rnd(110, 30), y: rnd(40, -20), vx: 160, vy: 330, dmg: 9, r: 8, life: 2.6, homing: true, spd: 470, delay: 0.04 + i * 0.04, trail: 1, fx: 'fairy_sparkles', fxw: 36 });
+    }
+    addFx(P.x + 22, P.y, 18, { color: ax, sp: 190, life: .45, size: 3.4 });
+    Snd.boom();
   }
-  spawnSkillVfx(ch, P, false, struckTargets);
+  spawnSkillVfx(ch, P, false);
 }
 
 function useBomb() {
@@ -3679,8 +3805,8 @@ function useBomb() {
   const ch = charDef();
   G.bombT = 2.0;
   G.p.invuln = Math.max(G.p.invuln, 2.0);
-  G.flash = .9;
-  G.shake = 24;
+  G.flash = .5;
+  G.shake = 22;
   Snd.bomb();
   showCallout(ch.bomb, ch, true);
   startUlt(ch);
@@ -3695,8 +3821,8 @@ function useBomb() {
   if (G.boss && !G.boss.dead) damageBoss(G.boss, dmg * .55, 'bomb');
   G.nova = G.nova || [];
   G.nova.push({ x: P.x, y: P.y, r: 10, max: 420, life: 1.0, dmg: 26, color: ch.color, char: ch.id, hit: new Set(), big: true });
-  addFx(P.x, P.y, 46, { color: ch.color, sp: 330, life: .9, size: 7 });
-  addFx(P.x, P.y, 20, { color: '#fff8e0', sp: 190, life: 1.1, size: 6 });
+  addFx(P.x, P.y, 26, { color: ch.color, sp: 300, life: .8, size: 6 });
+  addFx(P.x, P.y, 12, { color: '#fff8e0', sp: 180, life: .9, size: 5 });
   // 뇌전 bomb: sky-wide thunder judgment strikes
   if (ch.id === 'noejeon') {
     G.strikes = G.strikes || [];
@@ -3797,7 +3923,7 @@ function fxInst(name, x, y, o = {}) {
   const d = FXS[name];
   if (!d) return null;
   return vfxAdd({
-    type: 'spr', name, x, y,
+    type: 'spr', name, x, y, keepV: !!o.keepV,
     vx: o.vx || 0, vy: o.vy || 0,
     w0: Math.min(184, o.w != null ? o.w : d.fw),
     w1: Math.min(184, o.w1 != null ? o.w1 : (o.w != null ? o.w : d.fw)),
@@ -3912,174 +4038,116 @@ function spawnSkillVfx(ch, P, isBomb, targets) {
   const id = ch.id, x = P.x, y = P.y, big = !!isBomb;
   const mc = 'magic_' + id;
   const aura = ch.aura, col = ch.color;
-  /* ① 기폭 마법진 — 모든 차지샷·비오의 공통 (확산 + 역회전 이중 마법진) */
-  fxInst(mc, x + 10, y, { w: big ? 150 : 100, w1: big ? 470 : 240, life: big ? 1.3 : .52, loop: true, vr: big ? 2.4 : 3.8, alpha: big ? .95 : .88 });
-  if (big) fxInst(mc, x, y, { w: 90, w1: 220, life: 1.05, loop: true, vr: -3.4, alpha: .5 });
+  /* ① 기폭 마법진 — 차지샷·비오의 공통 (확산 + 역회전 이중 마법진) */
+  fxInst(mc, x + 10, y, { w: big ? 116 : 100, w1: big ? 210 : 240, life: big ? .85 : .52, loop: true, vr: big ? 2.4 : 3.8, alpha: big ? .78 : .88 });
+  if (big) fxInst(mc, x, y, { w: 84, w1: 140, life: .75, loop: true, vr: -3.4, alpha: .42 });
   /* ② 화면 잔광·섬광 */
-  vfxAdd({ type: 'flash', x, y, r: big ? 170 : 100, life: big ? .4 : .25, color: aura });
-  if (big) vfxAdd({ type: 'flash', x: VW * .5, y: VH * .4, r: 210, life: .38, color: col });
+  vfxAdd({ type: 'flash', x, y, r: big ? 118 : 100, life: big ? .3 : .25, color: aura });
+  if (big) vfxAdd({ type: 'flash', x: ULT_CX, y: ULT_CY, r: 96, life: .22, color: col });
   /* ③ 파티클 폭발 */
-  addFx(x, y, big ? 20 : 10, { color: col, sp: big ? 330 : 200, life: big ? 1.05 : .5, size: big ? 5 : 4 });
-  addFx(x, y, big ? 10 : 6, { color: '#fff8e0', sp: big ? 210 : 140, life: big ? 1.2 : .6, size: big ? 4 : 3 });
-  if (big) addFx(VW * .55, VH * .45, 10, { color: aura, sp: 440, life: .9, size: 4 });
+  addFx(x, y, big ? 18 : 10, { color: col, sp: big ? 250 : 200, life: big ? .8 : .5, size: big ? 5 : 4 });
+  addFx(x, y, big ? 8 : 6, { color: '#fff8e0', sp: big ? 170 : 140, life: big ? .9 : .6, size: big ? 4 : 3 });
   /* ④ 히트 스파크 연쇄 (지연 스폰) */
-  const chainN = big ? 4 : 2;
+  const chainN = big ? 3 : 2;
   for (let i = 0; i < chainN; i++) {
-    fxInstD('blunt_hit', x + rnd(big ? 130 : 70, 24), y + rnd(96, -96), { w: big ? rnd(112, 72) : rnd(66, 44), life: .26, alpha: .95 }, .05 + i * .07);
+    fxInstD('blunt_hit', x + rnd(big ? 100 : 70, 24), y + rnd(96, -96), { w: big ? rnd(80, 56) : rnd(66, 44), life: .26, alpha: .95 }, .05 + i * .07);
   }
-  /* ⑤ 캐릭터별 컨셉 레이어 */
+  /* v12: 비오의(big)의 대형 연출은 고해상도 비오의 아트(drawUltArt) + 횡단 대공세(spawnUltChain·ultBeatFx)가 담당.
+     저해상도 도트를 크게 확대해 화면을 덮던 예전 레이어는 걷어내고, 차지샷 컨셉 레이어만 작은 크기로 그린다. */
+  if (big) return;
   if (id === 'yeonhwa') {
-    /* 정화 — 빛의 파동과 금빛 결계진 */
-    fxInst('purify_gold', x + (big ? 18 : 12), y, { w: big ? 160 : 96, w1: big ? 450 : 240, life: big ? 1.15 : .62 });
-    fxInst('moon_seal', x, y, { w: big ? 120 : 74, w1: big ? 300 : 130, life: big ? 1.25 : .45, loop: true, vr: 1.4, alpha: .85 });
-    if (big) {
-      fxInst('purify_gold', x, y, { w: 110, w1: 290, life: 1.3, tOff: .28, alpha: .8 });
-      fxInst('shockwave', x, y, { w: 110, w1: 320, life: .85, alpha: .75 });
-      for (let i = 0; i < 4; i++) fxInstD('star_burst', rnd(VW - 40, 40), rnd(VH * .3, 40), { w: 60, life: .75, loop: true }, i * .09);
-    }
+    fxInst('purify_gold', x + 12, y, { w: 84, w1: 150, life: .56, alpha: .85 });
+    fxInst('moon_seal', x, y, { w: 74, w1: 130, life: .45, loop: true, vr: 1.4, alpha: .85 });
   } else if (id === 'cheongpung') {
-    /* 비천 검객 — 공간을 가르는 연속 참격과 회오리 */
-    if (!big) {
-      fxInst('slash_sharp', x + 30, y, { w: 120, w1: 170, life: .4, rot: rnd(.2, -.2) });
-      fxInst('thin_slash', x + 26, y, { w: 100, life: .3, rot: rnd(.4, -.4) });
-      fxInst('wind_spiral', x + 14, y, { w: 84, w1: 130, life: .42 });
-    } else {
-      fxInst('slash_cluster', x + 22, y, { w: 170, w1: 300, life: .7, alpha: .7 });
-      fxInst('slash_cluster', x + 10, y + 20, { w: 130, w1: 240, life: .75, rot: -1.05, tOff: .06, alpha: .45 });
-      fxInst('wind_spiral', x, y, { w: 116, w1: 270, life: 1.1, loop: true, vr: 2.2, alpha: .6 });
-      for (let i = 0; i < 3; i++) fxInstD('slash_sharp', x + 36, y + rnd(80, -80), { w: rnd(150, 110), vx: rnd(420, 240), life: .55, rot: rnd(.3, -.3), alpha: .9 }, i * .08);
-      for (let i = 0; i < 2; i++) fxInstD('thin_slash', x + 26, y + rnd(110, -110), { w: rnd(120, 90), vx: rnd(360, 200), life: .4, rot: rnd(.5, -.5) }, .1 + i * .1);
-    }
+    fxInst('slash_sharp', x + 30, y, { w: 120, w1: 170, life: .4, rot: rnd(.2, -.2) });
+    fxInst('thin_slash', x + 26, y, { w: 100, life: .3, rot: rnd(.4, -.4) });
+    fxInst('wind_spiral', x + 14, y, { w: 84, w1: 130, life: .42 });
   } else if (id === 'heukyeong') {
-    /* 암흑 — 소용돌이와 그림자 참격 */
-    fxInst('shadow_in', x + (big ? 10 : 14), y, { w: big ? 150 : 96, w1: big ? 420 : 190, life: big ? 1.2 : .55, loop: true, vr: big ? 2 : 3 });
-    if (big) {
-      fxInst('shadow_in', x, y, { w: 100, w1: 240, life: 1.25, loop: true, vr: -2.6, alpha: .5 });
-      for (let i = 0; i < 4; i++) fxInstD('slash_shadow', x + rnd(50, -20), y + rnd(90, -90), { w: rnd(170, 110), life: .5, rot: rnd(TAU), vr: rnd(2.4, -2.4), tOff: i * .03 }, i * .06);
-      fxInst('slash_shadow', x + 28, y, { w: 180, w1: 220, life: .5, rot: 0 });
-    } else {
-      fxInst('slash_shadow', x + 26, y, { w: 110, life: .38, rot: rnd(.5, -.5) });
-      fxInst('slash_shadow', x + 14, y + 18, { w: 90, life: .4, rot: rnd(.9, .3) });
-    }
+    fxInst('shadow_in', x + 14, y, { w: 92, w1: 150, life: .55, loop: true, vr: 3, alpha: .88 });
+    fxInst('slash_shadow', x + 26, y, { w: 110, life: .38, rot: rnd(.5, -.5) });
+    fxInst('slash_shadow', x + 14, y + 18, { w: 90, life: .4, rot: rnd(.9, .3) });
   } else if (id === 'hwaryeon') {
-    /* 천화 — 불기둥과 대폭발 */
-    fxInst('ignite', x + 20, y, { w: big ? 160 : 100, w1: big ? 400 : 170, life: big ? 1.25 : .6 });
-    fxInst('slash_fire', x + (big ? 30 : 26), y, { w: big ? 190 : 120, life: big ? .5 : .38 });
-    if (big) {
-      fxInst('fireball', x + 10, y, { w: 130, w1: 300, life: 1.1 });
-      fxInstD('explosion', x + 60, y + 60, { w: 70, w1: 170, life: .6, alpha: .9 }, .14);
-    }
+    fxInst('ignite', x + 20, y, { w: 96, w1: 140, life: .58, alpha: .9 });
+    fxInst('slash_fire', x + 26, y, { w: 120, life: .38 });
+    fxInst('large_fireball', x + 22, y, { w: 92, w1: 126, life: .5, alpha: .95 });
   } else if (id === 'baekseol') {
-    /* 빙결 — 얼음 파쇄와 만개하는 빙정 */
-    fxInst('ice_shatter', x, y, { w: big ? 160 : 96, w1: big ? 430 : 240, life: big ? 1.2 : .7 });
-    if (big) {
-      fxInst('ice_shatter', x + 44, y + 22, { w: 120, w1: 270, life: 1.05, tOff: .2, alpha: .85 });
-      for (let i = 0; i < 3; i++) fxInstD('ice_slash', x + rnd(40, -10), y + rnd(90, -90), { w: rnd(190, 130), rot: rnd(TAU), vr: rnd(1.6, -1.6) }, i * .09);
-      fxInst('shockwave', x, y, { w: 100, w1: 300, life: .8, alpha: .55 });
-    } else {
-      fxInst('ice_slash', x + 28, y, { w: 130 });
-    }
+    fxInst('ice_shatter', x, y, { w: 88, w1: 150, life: .62, alpha: .9 });
+    fxInst('ice_slash', x + 28, y, { w: 130 });
+    fxInst('ice_burst', x + 18, y, { w: 88, w1: 132, life: .5, alpha: .95 });
   } else if (id === 'noejeon') {
-    /* 천벌 — 뇌운 낙뢰와 연쇄 방전 */
-    if (big) {
-      fxInst('sky_thunder', x + 20, y, { w: 180, w1: 420, life: 1.25 });
-      fxInstD('sky_thunder', rnd(VW - 60, 70), rnd(VH * .7, VH * .3), { w: 170, w1: 360, life: 1.1 }, .12);
-      fxInst('bolt_arc', x + 30, y, { w: 170, w1: 300, life: .7 });
-      fxInst('bolt_arc', x + 20, y - 30, { w: 150, w1: 260, life: .7, rot: .6, alpha: .75, tOff: .12 });
-      for (let i = 0; i < 2; i++) fxInstD('plasma_beam', rnd(VW - 60, 60), rnd(VH * .6, VH * .25), { w: 70, h: rnd(VH * .6, VH * .35), life: 1.0, alpha: .8, loop: true }, i * .12);
-      for (let i = 0; i < 3; i++) fxInstD('bolt_short', x + rnd(150, -40), y + rnd(120, -120), { w: rnd(130, 80), life: .4 }, .1 + i * .07);
-    } else {
-      fxInst('bolt_short', x + 26, y, { w: 120, life: .4 });
-      fxInst('bolt_arc', x + 34, y, { w: 130, w1: 190, life: .4, alpha: .85 });
-      if (targets) for (let i = 0; i < targets.length; i++) fxInst('bolt_short', targets[i].x, targets[i].y, { w: 100, life: .4 });
-    }
+    fxInst('bolt_short', x + 26, y, { w: 120, life: .4 });
+    fxInst('bolt_arc', x + 34, y, { w: 130, w1: 190, life: .4, alpha: .85 });
+    if (targets) for (let i = 0; i < targets.length; i++) fxInst('bolt_short', targets[i].x, targets[i].y, { w: 100, life: .4 });
   } else if (id === 'geumgang') {
-    /* 금강 — 충격파와 육각 결계 */
-    fxInst('shockwave', x, y, { w: big ? 170 : 110, w1: big ? 470 : 250, life: big ? 1.1 : .55 });
-    fxInst('blunt_smash', x + (big ? 20 : 14), y, { w: big ? 170 : 100, w1: big ? 300 : 160, life: big ? .55 : .38 });
-    if (big) {
-      fxInst('shield_gold', x, y, { w: 120, w1: 290, life: 1.0, alpha: .7 });
-      fxInst('hex_shield', x, y, { w: 140, w1: 320, life: 1.25, loop: true, alpha: .9 });
-      fxInstD('blunt_smash', x + 60, y + 70, { w: 140, w1: 200, life: .4 }, .18);
-    } else {
-      fxInst('hex_shield', x + 14, y, { w: 104, w1: 140, life: .42, alpha: .85 });
-    }
+    fxInst('shockwave', x, y, { w: 100, w1: 156, life: .52, alpha: .85 });
+    fxInst('blunt_smash', x + 14, y, { w: 94, w1: 128, life: .38, alpha: .9 });
+    fxInst('hex_shield', x + 14, y, { w: 104, w1: 140, life: .42, alpha: .85 });
+    fxInst('shield_gold', x + 14, y, { w: 92, w1: 128, life: .5, alpha: .8 });
   } else if (id === 'wolha') {
-    /* 구미 — 여우불 영혼 소용돌이와 월인 */
-    fxInst('spirit_pink', x, y, { w: big ? 140 : 96, w1: big ? 430 : 200, life: big ? 1.3 : .6, loop: true, vr: big ? 1.8 : 2.6 });
-    fxInst('purify_pink', x + (big ? 16 : 10), y, { w: big ? 140 : 88, w1: big ? 390 : 210, life: big ? 1.15 : .58 });
-    fxInst('moon_seal', x, y, { w: big ? 130 : 70, w1: big ? 340 : 120, life: big ? 1.25 : .45, loop: true, vr: 1.2, alpha: .9 });
-    if (big) {
-      fxInst('spirit_pink', x, y, { w: 100, w1: 240, life: 1.2, loop: true, vr: -2.1, alpha: .5 });
-      for (let i = 0; i < 3; i++) fxInstD('star_burst', rnd(VW - 40, 40), rnd(VH * .7, VH * .2), { w: 96, life: .8, loop: true }, i * .1);
-      for (let i = 0; i < 3; i++) fxInstD('fairy_sparkles', x + rnd(150, -70), y + rnd(110, -110), { w: 80, life: 1.0, loop: true }, i * .09);
-    } else {
-      fxInst('fairy_sparkles', x + 14, y, { w: 70, life: .7, loop: true });
-      fxInst('star_burst', x + 24, y, { w: 70, life: .6, loop: true });
-    }
+    fxInst('spirit_pink', x, y, { w: 92, w1: 150, life: .56, loop: true, vr: 2.6, alpha: .9 });
+    fxInst('purify_pink', x + 10, y, { w: 84, w1: 148, life: .54, alpha: .88 });
+    fxInst('moon_seal', x, y, { w: 70, w1: 120, life: .45, loop: true, vr: 1.2, alpha: .9 });
+    fxInst('fairy_sparkles', x + 14, y, { w: 70, life: .7, loop: true });
+    fxInst('star_burst', x + 24, y, { w: 70, life: .6, loop: true });
   } else if (id === 'dokgo') {
-    /* 만독 — 분출하는 독구름과 안개 확산 */
-    fxInst('poison_bloom', x, y, { w: big ? 160 : 100, w1: big ? 420 : 210, life: big ? 1.3 : .7, loop: true, vr: big ? 1.2 : 2 });
-    fxInst('poison_gas', x + (big ? 26 : 14), y, { w: big ? 150 : 92, w1: big ? 400 : 200, life: big ? 1.2 : .65, loop: true });
-    if (big) {
-      for (let i = 0; i < 3; i++) fxInstD('mist_plume', rnd(VW - 80, 60), rnd(VH * .75, VH * .25), { w: rnd(220, 150), life: rnd(1.3, .95), vx: rnd(140, 50), loop: true, alpha: .85 }, i * .1);
-      fxInstD('poison_bloom', x + 40, y - 70, { w: 110, w1: 240, life: 1.1, loop: true, alpha: .8 }, .22);
-    } else {
-      fxInst('mist_plume', x + 30, y, { w: 170, w1: 230, life: .65, vx: 160, alpha: .85 });
-    }
+    fxInst('poison_bloom', x, y, { w: 96, w1: 150, life: .66, loop: true, vr: 2, alpha: .9 });
+    fxInst('poison_gas', x + 14, y, { w: 90, w1: 146, life: .62, loop: true, alpha: .85 });
+    fxInst('mist_plume', x + 30, y, { w: 150, w1: 184, life: .62, vx: 160, alpha: .82 });
   } else if (id === 'cheonseong') {
-    /* 은하 — 별빛 폭발과 쏟아지는 유성 */
-    fxInst('purify_star', x + (big ? 16 : 10), y, { w: big ? 150 : 92, w1: big ? 430 : 220, life: big ? 1.15 : .6 });
-    fxInst('moon_seal', x, y, { w: big ? 130 : 80, w1: big ? 340 : 130, life: big ? 1.25 : .45, loop: true, vr: 1.5, alpha: .9 });
-    if (big) {
-      fxInst('shockwave', x, y, { w: 110, w1: 300, life: .9, alpha: .7 });
-      for (let i = 0; i < 2; i++) fxInstD('beam_star', rnd(VW - 70, 70), rnd(VH * .5, VH * .22), { w: 64, h: rnd(VH * .7, VH * .4), life: 1.0, tOff: i * .1, alpha: .8, loop: true }, i * .1);
-      for (let i = 0; i < 6; i++) fxInstD('star_burst', rnd(VW - 30, 30), rnd(-30, -120), { w: rnd(64, 40), life: rnd(1.2, .8), vx: rnd(-80, -200), vy: rnd(340, 200), tOff: i * .02, loop: true, alpha: .95 }, i * .07);
-      for (let i = 0; i < 4; i++) fxInstD('fairy_sparkles', rnd(VW - 20, 20), rnd(VH * .7, VH * .2), { w: 60, life: .9, loop: true }, i * .1);
-    } else {
-      fxInst('star_burst', x + 22, y, { w: 76, life: .6, loop: true });
-      fxInst('fairy_sparkles', x + 24, y, { w: 64, life: .6, loop: true });
-    }
+    fxInst('purify_star', x + 10, y, { w: 84, w1: 148, life: .56, alpha: .88 });
+    fxInst('moon_seal', x, y, { w: 80, w1: 130, life: .45, loop: true, vr: 1.5, alpha: .9 });
+    fxInst('star_burst', x + 22, y, { w: 76, life: .6, loop: true });
+    fxInst('fairy_sparkles', x + 24, y, { w: 64, life: .6, loop: true });
   }
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v11 비오의(필살기) 전면 연출
-   배경 암전 → 캐릭터 컬러 잔광 → 방사 집중선 → 대형 컷인 배너
-   → 다단 CC0 연쇄 폭발(비트 4회) → 충격파 링 → 잔류 마법진 → 카메라 쉐이크
+   v12 비오의(필살기) 전면 연출
+   배경 암전 + 컬러 잔광 + 집중선 → 고해상도 비오의 아트(640² · 가법 1블릿)
+   → 왼→오로 화면을 쓸고 가는 캐릭터별 횡단 대공세(비트 3회) → 슬림 컷인 배너
    모든 레이어는 1회 베이킹 캔버스 블릿 / 풀링된 fxInst 로만 구성한다.
    ══════════════════════════════════════════════════════════════ */
-const ULT_BEATS = [0.16, 0.44, 0.76];
+const ULT_BEATS = [0.14, 0.42, 0.72];
 const ULT_BACK_CACHE = [null, null, null, null, null, null, null, null, null, null];
 const ULT_BACK_ORDER = [];
 const ULT_CUT_CACHE = [];
-/* 비오의 배경 — 배경 암전 + 캐릭터 컬러 잔광 + 방사 집중선을 캐릭터별 1장 캔버스에 미리 합성해
-   프레임에는 RGBA 풀스크린 블릿 1회만 수행한다(기존 3-pass: fillRect + 가법 글로우 + 회전 집중선 → 1-pass). */
+const ULT_CX = VW * 0.58, ULT_CY = VH * 0.47, ULT_ART_W = 300;
+/* 비오의 배경 — 배경 암전 + 캐릭터 컬러 잔광 + 방사 집중선 + 횡단 궤적선을 캐릭터별 1장에 미리 합성해
+   프레임에는 RGBA 풀스크린 블릿 1회만 수행한다. */
 function bakeUltBack(ch, idx) {
-  const W = VW, H = VH, RS = 2;
+  const W = VW, H = VH, RS = 1.5;   /* v12: SS 1.5와 1:1 매칭 — 프레임마다 2배 캔버스를 줄여 그리던 리샘플 제거 */
   const m = mk(W * RS, H * RS);
   const x = m.x; x.scale(RS, RS);
   /* ① 배경 암전 */
-  x.fillStyle = 'rgba(4,2,10,0.60)'; x.fillRect(0, 0, W, H);
-  /* ② 캐릭터 컬러 잔광 (중앙 우측 라디얼) */
+  x.fillStyle = 'rgba(4,2,10,0.56)'; x.fillRect(0, 0, W, H);
+  /* ② 캐릭터 컬러 잔광 (비오의 아트 중심) */
   x.globalCompositeOperation = 'lighter';
-  const gr = Math.max(W, H) * 0.78;
-  const g = x.createRadialGradient(W * 0.56, H * 0.42, 0, W * 0.56, H * 0.42, gr);
+  const gr = Math.max(W, H) * 0.80;
+  const g = x.createRadialGradient(ULT_CX, ULT_CY, 0, ULT_CX, ULT_CY, gr);
   g.addColorStop(0, ch.color + '66'); g.addColorStop(0.42, ch.color + '26'); g.addColorStop(1, ch.color + '00');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  /* ③ 방사 집중선 */
+  /* ③ 방사 집중선 — 비오의 아트 중심에서 뻗는다 */
   let seed = 20261219 + idx * 977;
   const r2 = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   x.lineCap = 'round';
-  for (let i = 0; i < 84; i++) {
+  for (let i = 0; i < 64; i++) {
     const a = r2() * TAU;
-    const rOut = 440, rIn = 96 + r2() * 170;
-    x.strokeStyle = 'rgba(255,255,255,' + (0.20 + r2() * 0.5).toFixed(3) + ')';
-    x.lineWidth = 0.6 + r2() * 2.4;
+    const rOut = 480, rIn = 122 + r2() * 150;
+    x.strokeStyle = 'rgba(255,255,255,' + (0.12 + r2() * 0.34).toFixed(3) + ')';
+    x.lineWidth = 0.5 + r2() * 1.8;
     x.beginPath();
-    x.moveTo(W / 2 + Math.cos(a) * rOut, H / 2 + Math.sin(a) * rOut);
-    x.lineTo(W / 2 + Math.cos(a) * rIn, H / 2 + Math.sin(a) * rIn);
+    x.moveTo(ULT_CX + Math.cos(a) * rOut, ULT_CY + Math.sin(a) * rOut);
+    x.lineTo(ULT_CX + Math.cos(a) * rIn, ULT_CY + Math.sin(a) * rIn);
     x.stroke();
+  }
+  /* ④ 횡단 궤적선 — 왼쪽→오른쪽으로 쓸고 가는 대공세를 암시 */
+  for (let i = 0; i < 26; i++) {
+    const yy = 28 + r2() * (H - 56);
+    const ln = 50 + r2() * 150;
+    const xx = r2() * W;
+    x.strokeStyle = (i & 1 ? ch.color : ch.aura) + '55';
+    x.lineWidth = 0.6 + r2() * 1.4;
+    x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + ln, yy); x.stroke();
   }
   x.globalCompositeOperation = 'source-over';
   return m.c;
@@ -4094,63 +4162,110 @@ function ultBackdrop(ch, idx) {
   }
   return c;
 }
-/* 대형 컷인 배너 — 사선 밴드 + 초상화 클립 + 한자 비오의 명칭 (무사별 1회 베이킹) */
+/* 비오의 메인 아트 — 640² 고해상도 아트를 가법(lighter) 1블릿. 프레임당 객체 할당·그라데이션 0 */
+function drawUltArt() {
+  const u = G.ult;
+  if (!u) return;
+  const t = u.t;
+  if (t > 1.62) return;
+  const idx = u.idx;
+  const cell = ULT_CELLS[idx];
+  if (!cell) return;
+  /* 0.02~0.22초 살짝 튀어오르며 등장 / 1.10~1.62초 잔광처럼 옅어지며 사라짐 */
+  let sc, al;
+  if (t < 0.22) {
+    const e = Math.max(0, t - 0.02) / 0.20;
+    const bb = 1 - (1 - e) * (1 - e);
+    sc = 0.66 + 0.40 * bb - 0.06 * Math.sin(e * Math.PI);
+    al = Math.min(1, Math.max(0, (t - 0.02) / 0.07));
+  } else if (t < 1.10) { sc = 1.0 + 0.018 * Math.sin(t * 13.5); al = 1; }
+  else { const e = (t - 1.10) / 0.52; sc = 1.0 + 0.05 * e; al = Math.max(0, 1 - e * e); }
+  if (al <= 0.004) return;
+  const w = ULT_ART_W * sc;
+  const rot = 0;   /* v12: 매 프레임 회전 리샘플 제거 — 축 정렬 블릿으로 가법 합성 비용 절감 */
+  ctx.setTransform(SS, 0, 0, SS, 0, 0);
+  setComp('lighter'); setSmooth(true);
+  /* 아트 자체가 발광을 품고 있어 별도 잔광 블릿은 생략(프레임당 대형 블릿 1회 절약) */
+  setAlpha(al * 0.96);
+  if (rot) {
+    const cr = Math.cos(rot) * SS, sr = Math.sin(rot) * SS;
+    ctx.setTransform(cr, sr, -sr, cr, ULT_CX * SS, ULT_CY * SS);
+    ctx.drawImage(cell, -w / 2, -w / 2, w, w);
+    ctx.setTransform(SS, 0, 0, SS, 0, 0);
+  } else {
+    ctx.drawImage(cell, ULT_CX - w / 2, ULT_CY - w / 2, w, w);
+  }
+  setAlpha(1); setSmooth(false); setComp('source-over');
+}
+/* 슬림 컷인 배너 — 사선 밴드 + 초상화 + 비오의 아트 메달 + 한자 명칭 (무사별 1회 베이킹) */
 function bakeUltCut(ch) {
   const idx = Math.max(0, CHARS.indexOf(ch));
   if (ULT_CUT_CACHE[idx]) return ULT_CUT_CACHE[idx];
-  const W = VW, H = 132, RS = 2;
+  const W = VW, H = 108, RS = 2;
   const m = mk(W * RS, H * RS);
   const x = m.x; x.scale(RS, RS);
+  /* ① 사선 밴드 */
   x.save();
   x.beginPath();
-  x.moveTo(0, 26); x.lineTo(W, 2); x.lineTo(W, H - 30); x.lineTo(0, H - 4); x.closePath();
+  x.moveTo(0, 18); x.lineTo(W, 2); x.lineTo(W, H - 16); x.lineTo(0, H - 2); x.closePath();
   x.clip();
   const bg = x.createLinearGradient(0, 0, W, 0);
-  bg.addColorStop(0, 'rgba(6,4,11,.97)'); bg.addColorStop(.55, 'rgba(14,8,22,.92)'); bg.addColorStop(1, 'rgba(6,4,11,.42)');
+  bg.addColorStop(0, 'rgba(6,4,11,.96)'); bg.addColorStop(.55, 'rgba(16,10,26,.92)'); bg.addColorStop(1, 'rgba(6,4,11,.55)');
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
   /* 속도선 */
   const sl = x.createLinearGradient(0, 0, W, 0);
   sl.addColorStop(0, ch.color); sl.addColorStop(1, ch.aura);
-  x.strokeStyle = sl; x.globalAlpha = .30; x.lineWidth = 1;
-  for (let i = 0; i < 16; i++) {
-    const yy = 6 + ((i * 31) % (H - 12));
-    const ln = 24 + ((i * 53) % 100);
-    const xx = W - ((i * 97) % W);
+  x.strokeStyle = sl; x.globalAlpha = .26; x.lineWidth = 1;
+  for (let i = 0; i < 12; i++) {
+    const yy = 6 + ((i * 29) % (H - 12));
+    const ln = 22 + ((i * 47) % 84);
+    const xx = W - ((i * 79) % W);
     x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx - ln, yy); x.stroke();
   }
   x.globalAlpha = 1;
-  /* 초상화 크게 (portraits_atlas 5열×2행 · 420×560 칸) */
+  x.restore();
+  /* ② 초상화 컷인 (portraits_atlas 5열×2행 · 420×560 칸) — 사선 프레임 */
   const pim = PORTRAIT_CANVAS || PORTRAIT_IMG;
   if (pim && (pim.naturalWidth || pim.width)) {
     const col = idx % 5, row = (idx / 5) | 0;
     const sx = col * 420, sy = row * 560;
     x.save();
-    x.beginPath();
-    x.moveTo(58, H + 8); x.lineTo(58 + 40, -8); x.lineTo(58 + 40 + 122, -8); x.lineTo(58 + 122, H + 8); x.closePath();
-    x.clip();
-    x.drawImage(pim, sx + 40, sy + 10, 340, 430, 44, -8, 190, 152);
+    x.beginPath(); x.moveTo(26, H - 6); x.lineTo(38, 4); x.lineTo(112, 4); x.lineTo(100, H - 6); x.closePath(); x.clip();
+    x.drawImage(pim, sx + 68, sy + 16, 290, 384, 26, 4, 86, 98);
     x.restore();
+    x.strokeStyle = ch.aura; x.lineWidth = 1.6;
+    x.beginPath(); x.moveTo(26, H - 6); x.lineTo(38, 4); x.lineTo(112, 4); x.lineTo(100, H - 6); x.closePath(); x.stroke();
   }
-  x.restore();
-  /* 사선 슬래시 트림 */
-  x.strokeStyle = ch.color; x.lineWidth = 2.6; x.beginPath(); x.moveTo(0, 26); x.lineTo(W, 2); x.stroke();
-  x.strokeStyle = ch.aura; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, H - 4); x.lineTo(W, H - 30); x.stroke();
-  /* 한자 대형 명칭 + 한글 스킬명 */
+  /* ③ 비오의 아트 메달 (원형 클립) */
+  const artCell = ULT_CELLS[idx];
+  const mx = 152, my = 54, mr = 38;
+  if (artCell) {
+    x.save(); x.beginPath(); x.arc(mx, my, mr, 0, TAU); x.clip();
+    x.fillStyle = 'rgba(4,3,9,.9)'; x.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+    x.drawImage(artCell, mx - mr, my - mr, mr * 2, mr * 2);
+    x.restore();
+    x.strokeStyle = ch.color; x.lineWidth = 2.2; x.beginPath(); x.arc(mx, my, mr, 0, TAU); x.stroke();
+    x.strokeStyle = 'rgba(6,4,11,.9)'; x.lineWidth = 1; x.beginPath(); x.arc(mx, my, mr + 2.4, 0, TAU); x.stroke();
+  }
+  /* ④ 트림 라인 */
+  x.strokeStyle = ch.color; x.lineWidth = 2.2; x.beginPath(); x.moveTo(0, 18); x.lineTo(W, 2); x.stroke();
+  x.strokeStyle = ch.aura; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, H - 2); x.lineTo(W, H - 16); x.stroke();
+  /* ⑤ 한자 대형 명칭 + 한글 스킬명 */
   const bomb = ch.bomb || {}, hanja = bomb.hanja || ch.hanja || '', text = bomb.name || '';
   x.textAlign = 'right'; x.textBaseline = 'middle';
-  const rx = W - 14;
-  x.font = '400 42px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
+  const rx = W - 12;
+  x.font = '400 33px "Black Han Sans", "Do Hyeon", "Pretendard", "Noto Sans CJK KR", sans-serif';
   x.lineJoin = 'round';
-  x.shadowColor = ch.color; x.shadowBlur = 16 * RS;
-  x.strokeStyle = 'rgba(6,4,11,.95)'; x.lineWidth = 7; x.strokeText(hanja, rx, 48);
-  const tg = x.createLinearGradient(0, 20, 0, 80);
+  x.shadowColor = ch.color; x.shadowBlur = 12 * RS;
+  x.strokeStyle = 'rgba(6,4,11,.95)'; x.lineWidth = 6; x.strokeText(hanja, rx, 44);
+  const tg = x.createLinearGradient(0, 18, 0, 70);
   tg.addColorStop(0, '#ffffff'); tg.addColorStop(.45, ch.aura); tg.addColorStop(1, ch.color);
-  x.fillStyle = tg; x.fillText(hanja, rx, 48);
+  x.fillStyle = tg; x.fillText(hanja, rx, 44);
   x.shadowBlur = 0;
-  x.font = '700 14px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
-  x.fillStyle = '#fff8e8'; x.fillText('✦ 飛奧義 · ' + text, rx, 92);
-  x.font = '700 9.5px "Galmuri11", "Noto Sans CJK KR", monospace';
-  x.fillStyle = ch.aura; x.fillText(ch.name + ' ' + ch.hanja + ' · 必殺', rx, 114);
+  x.font = '700 12.5px "Galmuri11", "Press Start 2P", "Noto Sans CJK KR", monospace';
+  x.fillStyle = '#fff8e8'; x.fillText('✦ 飛奧義 · ' + text, rx, 76);
+  x.font = '700 9px "Galmuri11", "Noto Sans CJK KR", monospace';
+  x.fillStyle = ch.aura; x.fillText(ch.name + ' ' + ch.hanja + ' · 必殺', rx, 89);
   const res = { c: m.c, w: W, h: H };
   ULT_CUT_CACHE[idx] = res;
   return res;
@@ -4177,78 +4292,146 @@ function startUlt(ch) {
   ultBackdrop(ch, idx);
   bakeUltCut(ch);
 }
-/* 비트 타격 — 충격파 링 + 섬광 + 캐릭터별 연쇄 폭발 */
+/* 왼→오 횡단 대공세 헬퍼 — 화면 왼쪽 밖에서 등속으로 쓸고 지나간다 */
+function sweepFx(name, y, w, delay, o) {
+  const d = FXS[name]; if (!d) return null;
+  o = o || EMPTY_OBJ;
+  return fxInstD(name, -w * 0.5, y, {
+    w, w1: w * 1.12, vx: o.vx || 920, vy: o.vy || 0, keepV: true, loop: true,
+    alpha: o.alpha != null ? o.alpha : .92, rot: o.rot || 0, vr: o.vr || 0,
+    life: o.life != null ? o.life : Math.max(.48, d.n / d.fps * 1.25), tOff: o.tOff || 0,
+  }, delay || 0);
+}
+/* 비트 타격 — 충격파 링 + 섬광 + 캐릭터별 횡단 대공세 2·3차 */
 function ultBeatFx(u, bi) {
   const id = u.id, ch = u.ch;
-  const cx = VW * (0.62 - bi * 0.03), cy = VH * (0.30 + bi * 0.10);
-  G.shake = Math.max(G.shake, 11 + (bi % 2) * 5);
-  if (bi !== 1) vfxAdd({ type: 'flash', x: cx, y: cy, r: 82, life: .18, color: ch.aura });
-  fxInst('shockwave', cx, cy, { w: 70 + bi * 10, w1: 150 + bi * 12, life: .46, alpha: .8 });
-  /* 세 비트 중 한 번씩만 캐릭터 원소 타격(작게) — 대형 연출은 발동 순간 체인이 담당 */
-  if (bi !== 1) return;
-  const dx = rnd(VW - 80, 90), dy = rnd(VH - 130, 80);
-  if (id === 'yeonhwa') fxInstD('purify_gold', dx, dy, { w: 110, w1: 150, life: .55, alpha: .95 }, .02);
-  else if (id === 'cheongpung') fxInstD('crescent_slash', dx, dy, { w: 140, w1: 160, life: .32, rot: rnd(.5, -.5), alpha: .95 }, .02);
-  else if (id === 'heukyeong') fxInstD('slash_shadow', dx, dy, { w: 130, w1: 150, life: .38, rot: rnd(TAU), alpha: .95 }, .02);
-  else if (id === 'hwaryeon') fxInstD('fiery_bloom', dx, dy, { w: 110, w1: 150, life: .55, alpha: .95 }, .02);
-  else if (id === 'baekseol') fxInstD('crystal_deton', dx, dy, { w: 100, w1: 140, life: .5, alpha: .95 }, .02);
-  else if (id === 'noejeon') fxInstD('bolt_blue', dx, dy, { w: 100, w1: 125, life: .35, alpha: .95 }, .02);
-  else if (id === 'geumgang') fxInstD('energy_ring', dx, dy, { w: 100, w1: 150, life: .55, alpha: .9 }, .02);
-  else if (id === 'wolha') fxInstD('energy_ring', dx, dy, { w: 95, w1: 140, life: .55, alpha: .9 }, .02);
-  else if (id === 'dokgo') fxInstD('smoke_rise', dx, dy, { w: 95, w1: 125, life: .7, alpha: .9 }, .02);
-  else if (id === 'cheonseong') fxInstD('plasma_burst', dx, dy, { w: 95, w1: 130, life: .45, alpha: .95 }, .02);
-}
-/* 비오의 발동 순간 — 캐릭터 컨셉에 맞춘 화면 전면 연쇄 폭발 체인 */
-function spawnUltChain(ch, P) {
-  const id = ch.id;
-  const cx = VW * 0.58, cy = VH * 0.40;
+  G.shake = Math.max(G.shake, 10 + (bi & 1) * 4);
+  if (bi !== 1) vfxAdd({ type: 'flash', x: ULT_CX, y: ULT_CY, r: 90, life: .15, color: ch.aura });
+  fxInst('shockwave', ULT_CX, ULT_CY, { w: 70 + bi * 12, w1: 150 + bi * 14, life: .42, alpha: .6 });
+  const yA = 92 + bi * 118, d = 0.02;
   if (id === 'yeonhwa') {
-    fxInstD('purify_gold', cx, cy, { w: 120, w1: 160, life: .7, alpha: .9 }, .02);
-    fxInstD('healing_cross', rnd(VW - 70, 70), rnd(VH - 110, 100), { w: 80, w1: 105, life: .45, alpha: .92 }, .10);
-    fxInstD('reactor_burst', P.x + 30, P.y, { w: 100, w1: 145, life: .55, alpha: .95 }, .06);
+    sweepFx('purify_gold', yA, 110, d, { vx: 860 });
+    sweepFx('healing_cross', yA - 30, 66, d + .05, { vx: 940 });
+    sweepFx('star_burst', yA + 34, 46, d + .1, { vx: 900, tOff: bi * .1 });
   } else if (id === 'cheongpung') {
-    for (let i = 0; i < 2; i++) fxInstD('crescent_slash', rnd(VW - 90, 120), rnd(VH - 100, 70), { w: rnd(150, 120), vx: -rnd(520, 320), life: .38, rot: rnd(.4, -.4), alpha: .95 }, .04 + i * .1);
-    fxInstD('slash_cluster', cx, cy, { w: 130, w1: 160, life: .45, rot: rnd(TAU), alpha: .85 }, .08);
+    sweepFx('crescent_slash', yA, 134, d, { vx: 940, rot: -0.06 });
+    sweepFx('thin_slash', yA + 16, 98, d + .05, { vx: 1020, rot: -0.04 });
+    sweepFx('slash_sharp', yA - 30, 100, d + .1, { vx: 960, rot: 0.1 });
   } else if (id === 'heukyeong') {
-    fxInstD('warp_jump', rnd(VW - 80, 100), rnd(VH - 120, 100), { w: 85, w1: 115, life: .45, alpha: .9 }, .04);
-    for (let i = 0; i < 2; i++) fxInstD('slash_shadow', rnd(VW - 80, 80), rnd(VH - 90, 80), { w: rnd(140, 110), life: .36, rot: rnd(TAU), vr: rnd(2, -2), alpha: .95 }, .08 + i * .1);
-    for (let i = 0; i < 3; i++) vfxAdd({ type: 'clone', x: -30 - i * 26, y: VH * (0.25 + i * 0.25) + rnd(20, -20), vx: rnd(760, 560), vy: rnd(40, -40), life: .42 + i * 0.04, rot: 0, alpha: .8 });
+    vfxAdd({ type: 'clone', x: -28, y: yA, vx: 880, vy: 0, life: .46, rot: 0, alpha: .85, ci: u.idx });
+    sweepFx('slash_shadow', yA, 132, d, { vx: 880, rot: bi % 2 ? 0.5 : -0.5 });
+    sweepFx('warp_jump', yA - 24, 84, d + .08, { vx: 840 });
   } else if (id === 'hwaryeon') {
-    fxInstD('large_fireball', cx, cy, { w: 110, w1: 150, life: .65, alpha: .95 }, .02);
-    fxInstD('fiery_bloom', rnd(VW - 70, 60), rnd(VH - 100, 80), { w: 110, w1: 140, life: .55, alpha: .95 }, .10);
-    fxInstD('mushroom_cloud', VW * .64, VH * .36, { w: 110, w1: 160, life: .8, alpha: .95 }, .20);
+    sweepFx('large_fireball', yA, 112, d, { vx: 800 });
+    sweepFx('fiery_bloom', yA + 26, 104, d + .06, { vx: 820 });
+    sweepFx('explosion', yA - 12, 76, d + .12, { vx: 900 });
   } else if (id === 'baekseol') {
-    fxInstD('ice_burst', cx, cy, { w: 110, w1: 150, life: .6, alpha: .95 }, .02);
-    fxInstD('crystal_deton', rnd(VW - 70, 60), rnd(VH - 110, 90), { w: 100, w1: 135, life: .55, alpha: .95 }, .10);
-    fxInstD('ice_ground', VW * .64, VH - 90, { w: 95, w1: 125, life: .6, alpha: .9 }, .14);
+    sweepFx('ice_slash', yA, 136, d, { vx: 940, rot: -0.05 });
+    sweepFx('crystal_deton', yA + 24, 100, d + .07, { vx: 860 });
+    sweepFx('ice_slash', yA - 28, 114, d + .13, { vx: 980, rot: 0.07 });
   } else if (id === 'noejeon') {
-    fxInstD('storm_cloud', VW * .56, 76, { w: 140, w1: 175, life: 1.1, loop: true, alpha: .95 }, .02);
-    fxInstD('bolt_blue', rnd(VW - 70, 40), rnd(VH - 90, 70), { w: 100, w1: 125, life: .38, alpha: .95 }, .08);
-    fxInstD('bolt_charge', cx, cy, { w: 85, w1: 120, life: .45, alpha: .95 }, .05);
+    sweepFx('bolt_blue', yA, 100, d, { vx: 900 });
+    sweepFx('sky_thunder', yA - 14, 136, d + .05, { vx: 820 });
+    sweepFx('bolt_short', yA + 24, 90, d + .1, { vx: 980 });
   } else if (id === 'geumgang') {
-    fxInstD('heavy_stomp', cx, cy, { w: 115, w1: 155, life: .6, alpha: .95 }, .02);
-    fxInstD('energy_ring', rnd(VW - 60, 60), rnd(VH - 100, 80), { w: 105, w1: 150, life: .6, alpha: .85 }, .12);
+    sweepFx('energy_ring', yA, 114, d, { vx: 760 });
+    sweepFx('heavy_stomp', yA + 16, 104, d + .07, { vx: 680 });
+    sweepFx('blunt_smash', yA - 24, 96, d + .01, { vx: 860 });
   } else if (id === 'wolha') {
-    fxInstD('teleport_gate', rnd(VW - 70, 70), rnd(VH - 110, 90), { w: 90, w1: 125, life: .65, alpha: .85 }, .05);
-    fxInstD('energy_ring', rnd(VW - 60, 60), rnd(VH - 100, 80), { w: 100, w1: 145, life: .6, alpha: .9 }, .12);
-    fxInstD('spirit_pink', cx, cy, { w: 100, w1: 155, life: .85, loop: true, vr: 2, alpha: .85 }, .05);
+    sweepFx('purify_pink', yA, 114, d, { vx: 900 });
+    sweepFx('star_burst', yA - 24, 54, d + .05, { vx: 940, tOff: bi * .09 });
+    sweepFx('fairy_sparkles', yA + 24, 56, d + .09, { vx: 980, tOff: bi * .07 });
   } else if (id === 'dokgo') {
-    fxInstD('poison_bloom', cx, cy, { w: 115, w1: 155, life: .75, loop: true, alpha: .95 }, .02);
-    fxInstD('slime_splat', rnd(VW - 70, 60), rnd(VH - 100, 90), { w: 95, w1: 130, life: .55, alpha: .95 }, .10);
-    fxInstD('smoke_rise', rnd(VW - 70, 70), rnd(VH - 110, 90), { w: 90, w1: 120, life: .8, alpha: .85 }, .18);
+    sweepFx('poison_bloom', yA, 120, d, { vx: 740, life: .68 });
+    sweepFx('smoke_rise', yA + 22, 94, d + .06, { vx: 800 });
+    sweepFx('slime_splat', yA - 16, 76, d + .1, { vx: 860 });
   } else if (id === 'cheonseong') {
-    fxInstD('reactor_burst', cx, cy, { w: 110, w1: 155, life: .65, alpha: .95 }, .02);
-    fxInstD('plasma_burst', rnd(VW - 70, 60), rnd(VH - 100, 80), { w: 95, w1: 125, life: .5, alpha: .95 }, .10);
-    fxInstD('energy_ring', rnd(VW - 60, 60), rnd(VH - 100, 80), { w: 100, w1: 145, life: .6, alpha: .9 }, .18);
+    sweepFx('plasma_burst', yA, 96, d, { vx: 900 });
+    sweepFx('star_burst', yA - 30, 52, d + .05, { vx: 860, vy: 170 });
+    sweepFx('energy_ring', yA + 22, 98, d + .09, { vx: 840 });
+  }
+}
+/* 비오의 발동 순간 — 고해상도 비오의 아트 + 캐릭터별 전면 대공세(왼→오 횡단) */
+function spawnUltChain(ch, P) {
+  const id = ch.id, idx = Math.max(0, CHARS.indexOf(ch));
+  const cx = ULT_CX, cy = ULT_CY;
+  fxInst('shockwave', cx, cy, { w: 90, w1: 186, life: .55, alpha: .62 });
+  addFx(cx, cy, 24, { color: ch.color, sp: 340, life: .8, size: 5 });
+  addFx(cx, cy, 10, { color: '#fff8e0', sp: 210, life: .9, size: 4 });
+  if (id === 'yeonhwa') {
+    fxInst('magic_yeonhwa', cx, cy, { w: 118, w1: 176, life: .95, loop: true, vr: 2.2, alpha: .82 });
+    fxInst('purify_gold', cx, cy, { w: 104, w1: 150, life: .5, alpha: .9 });
+    sweepFx('purify_gold', VH * 0.24, 100, .02, { vx: 800 });
+    sweepFx('purify_gold', VH * 0.66, 94, .1, { vx: 800 });
+    sweepFx('healing_cross', VH * 0.44, 56, .16, { vx: 900 });
+  } else if (id === 'cheongpung') {
+    fxInst('slash_cluster', cx, cy, { w: 140, w1: 178, life: .5, alpha: .8 });
+    sweepFx('crescent_slash', VH * 0.3, 140, .02, { vx: 980, rot: -0.07 });
+    sweepFx('slash_sharp', VH * 0.56, 108, .09, { vx: 1020, rot: 0.08 });
+    sweepFx('thin_slash', VH * 0.43, 100, .14, { vx: 1080 });
+  } else if (id === 'heukyeong') {
+    for (let i = 0; i < 3; i++) vfxAdd({ type: 'clone', x: -28 - i * 30, y: VH * (0.24 + i * 0.24), vx: 880 + i * 40, vy: rnd(30, -30), life: .5, rot: 0, alpha: .86, ci: idx });
+    fxInstD('slash_shadow', cx, cy, { w: 140, w1: 168, life: .42, rot: 0.78, alpha: .95 }, .04);
+    fxInstD('slash_shadow', cx, cy, { w: 140, w1: 168, life: .42, rot: -0.78, alpha: .95 }, .07);
+    fxInstD('warp_jump', cx, cy, { w: 78, w1: 112, life: .46, alpha: .85 }, .1);
+    sweepFx('slash_shadow', VH * 0.36, 124, .02, { vx: 900, rot: 0.2 });
+    sweepFx('slash_shadow', VH * 0.62, 116, .12, { vx: 900, rot: -0.2 });
+  } else if (id === 'hwaryeon') {
+    fxInst('large_fireball', cx, cy, { w: 118, w1: 164, life: .55, alpha: .95 });
+    fxInstD('mushroom_cloud', cx + 20, cy - 46, { w: 116, w1: 156, life: .7, alpha: .9 }, .16);
+    sweepFx('fiery_bloom', VH * 0.35, 118, .03, { vx: 760 });
+    sweepFx('large_fireball', VH * 0.58, 106, .1, { vx: 760 });
+    sweepFx('explosion', VH * 0.46, 76, .16, { vx: 850 });
+  } else if (id === 'baekseol') {
+    fxInst('ice_burst', cx, cy, { w: 118, w1: 164, life: .55, alpha: .95 });
+    sweepFx('ice_slash', VH * 0.3, 138, .02, { vx: 980, rot: -0.05 });
+    sweepFx('ice_slash', VH * 0.63, 126, .1, { vx: 980, rot: 0.06 });
+    sweepFx('crystal_deton', VH * 0.46, 102, .07, { vx: 880 });
+    fxInstD('ice_ground', VW * 0.52, VH - 66, { w: 104, w1: 138, life: .6, alpha: .88 }, .08);
+  } else if (id === 'noejeon') {
+    fxInst('storm_cloud', VW * 0.5, 74, { w: 134, w1: 172, life: 1.25, loop: true, alpha: .92 });
+    fxInst('sky_thunder', cx, cy, { w: 146, w1: 184, life: 1.0, alpha: .95 });
+    fxInst('bolt_arc', cx, cy, { w: 132, w1: 174, life: .6, alpha: .9 });
+    sweepFx('bolt_blue', VH * 0.3, 102, .06, { vx: 920 });
+    sweepFx('bolt_blue', VH * 0.64, 102, .14, { vx: 920 });
+    fxInstD('plasma_beam', VW * 0.74, VH * 0.42, { w: 60, h: VH * 0.5, life: .9, loop: true, alpha: .8 }, .1);
+  } else if (id === 'geumgang') {
+    fxInst('heavy_stomp', cx, cy, { w: 120, w1: 164, life: .55, alpha: .92 });
+    fxInst('shield_gold', cx, cy, { w: 110, w1: 150, life: .7, alpha: .82 });
+    fxInst('hex_shield', cx, cy, { w: 118, w1: 166, life: 1.0, loop: true, alpha: .86 });
+    sweepFx('energy_ring', VH * 0.42, 122, .02, { vx: 700 });
+    sweepFx('blunt_smash', VH * 0.28, 96, .08, { vx: 840 });
+    sweepFx('blunt_smash', VH * 0.62, 96, .16, { vx: 840 });
+  } else if (id === 'wolha') {
+    fxInst('spirit_pink', cx, cy, { w: 118, w1: 166, life: 1.0, loop: true, vr: 2, alpha: .86 });
+    fxInst('moon_seal', cx, cy, { w: 108, w1: 158, life: 1.0, loop: true, vr: 1.3, alpha: .88 });
+    sweepFx('purify_pink', VH * 0.35, 122, .03, { vx: 860 });
+    sweepFx('purify_pink', VH * 0.6, 112, .1, { vx: 860 });
+    sweepFx('star_burst', VH * 0.46, 52, .06, { vx: 900 });
+    sweepFx('fairy_sparkles', VH * 0.26, 54, .14, { vx: 960 });
+  } else if (id === 'dokgo') {
+    fxInst('poison_bloom', cx, cy, { w: 124, w1: 172, life: .95, loop: true, vr: 1.8, alpha: .9 });
+    sweepFx('poison_gas', VH * 0.4, 130, .02, { vx: 620, life: .66 });
+    sweepFx('mist_plume', VH * 0.27, 128, .08, { vx: 560, life: .7 });
+    sweepFx('mist_plume', VH * 0.64, 124, .14, { vx: 560, life: .7 });
+    sweepFx('smoke_rise', VH * 0.5, 108, .1, { vx: 700, life: .62 });
+  } else if (id === 'cheonseong') {
+    fxInst('reactor_burst', cx, cy, { w: 118, w1: 164, life: .55, alpha: .95 });
+    fxInst('energy_ring', cx, cy, { w: 106, w1: 146, life: .55, alpha: .85 });
+    fxInstD('beam_star', VW * 0.56, VH * 0.42, { w: 62, h: VH * 0.56, life: .9, loop: true, alpha: .8 }, .06);
+    sweepFx('plasma_burst', VH * 0.4, 108, .04, { vx: 880 });
+    for (let i = 0; i < 5; i++) fxInstD('star_burst', rnd(VW - 30, 30), -30, { w: rnd(56, 42), vx: rnd(-90, -30), vy: rnd(360, 260), keepV: true, life: .95, loop: true, alpha: .95 }, .05 + i * .07);
+    sweepFx('energy_ring', VH * 0.62, 100, .14, { vx: 740 });
+    sweepFx('fairy_sparkles', VH * 0.28, 54, .2, { vx: 900 });
   }
 }
 function drawUltBack() {
   const u = G.ult;
   if (!u) return;
   const t = u.t;
-  /* 암전·집중선은 발동 1.2초까지만 — 이후 0.6초는 잔류 이펙트·컷인 아웃만 */
-  if (t >= 1.2) return;
-  const k = t < 0.10 ? t / 0.10 : t > 0.92 ? Math.max(0, (1.2 - t) / 0.28) : 1;
+  /* 암전·집중선은 발동 1.25초까지만 — 이후는 비오의 아트 잔광·횡단 이펙트 아웃만 */
+  if (t >= 1.25) return;
+  const k = t < 0.10 ? t / 0.10 : t > 0.95 ? Math.max(0, (1.25 - t) / 0.30) : 1;
   if (k <= 0) return;
   const c = ultBackdrop(u.ch, u.idx);
   ctx.setTransform(SS, 0, 0, SS, 0, 0);
@@ -4277,14 +4460,14 @@ function drawP2CutBack() {
 function drawUltFront() {
   const u = G.ult;
   if (!u) return;
-  const ct = u.t - 0.02, cin = 0.13, hold = 0.70, cout = 0.16;
+  const ct = u.t - 0.02, cin = 0.12, hold = 0.68, cout = 0.16;
   if (ct < 0 || ct >= cin + hold + cout) return;
   const cut = bakeUltCut(u.ch);
   let x;
   if (ct < cin) { const e = ct / cin; x = -(1 - e * e * (3 - 2 * e)) * VW; }
   else if (ct < cin + hold) x = 0;
   else { const e = (ct - cin - hold) / cout; x = (e * e * (3 - 2 * e)) * VW; }
-  const y = 140 + Math.sin(ct * 3.2) * 5 - (1 - Math.min(1, ct / cin)) * 16;
+  const y = 36 + Math.sin(ct * 3.2) * 3 - (1 - Math.min(1, ct / cin)) * 14;
   ctx.setTransform(SS, 0, 0, SS, Math.round(x) * SS, Math.round(y) * SS);
   setAlpha(1); setComp('source-over'); setSmooth(true);
   ctx.drawImage(cut.c, 0, 0, VW, cut.h);
@@ -4299,6 +4482,19 @@ function drawNova(n) {
   if (a <= 0.004) return;
   const big = !!n.big;
   setComp('lighter'); setSmooth(true);
+  /* v12: 큰 원형 도트 폭발은 걷어낸다 — 비오의/충격파 노바는 얇은 링 + 컬러 잔광만 (메인 연출은 drawUltArt) */
+  if (big || n.ring) {
+    const d = FXS.shockwave;
+    const fr = Math.min(d.n - 1, Math.round(p * (d.n - 1)));
+    const w = Math.min(n.r * (big ? 0.9 : 1.15), 196);
+    if (w > 6) {
+      fxCore('shockwave', n.x, n.y, w, fr, 0, a * (big ? .5 : .7), 0, true, false);
+      drawGlow(n.color, n.x, n.y, w * .5, a * .16);
+      xfReset();
+    }
+    setAlpha(1); setSmooth(false); setComp('source-over');
+    return;
+  }
   if (n.char === 'cheongpung') {
     /* 만검귀종 — 세 방향에서 교차하는 거대 검기 */
     const d = FXS.slash_cluster;
@@ -4383,6 +4579,8 @@ function drawVfx() {
       case 'spr': {
         const d = FXS[v.name];
         if (!d) break;
+        /* 무대 밖(화면 완전히 밖)으로 빠진 스프라이트는 블릿 생략 */
+        if (v.x + 190 < 0 || v.x - 190 > VW || v.y + 190 < 0 || v.y - 190 > VH) break;
         const e = 1 - (1 - p) * (1 - p);
         const w = v.w0 + (v.w1 - v.w0) * e;
         let a = v.alpha;
@@ -5137,6 +5335,11 @@ function update(dt) {
   for (let i = 0; i < pbArr.length; i++) {
     const b = pbArr[i];
     b.t += dt;
+    if (b.delay && b.t < b.delay) continue;
+    if (b.trail) {
+      b.trT = (b.trT || 0) - dt;
+      if (b.trT <= 0) { b.trT = 0.075; if (G.fx.length < FX_CAP) addFx(b.x, b.y, 1, { color: b.color, sp: 24, life: .28, size: b.r * 0.32 }); }
+    }
     if (b.homing) {
       let tgt = null, bdst = 1e9;
       for (let j = 0; j < foesArr.length; j++) { const f = foesArr[j]; if (f.dead) continue; const d = (f.x - b.x) * (f.x - b.x) + (f.y - b.y) * (f.y - b.y); if (d < bdst) { bdst = d; tgt = f; } }
@@ -5152,13 +5355,16 @@ function update(dt) {
       }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.x < -30 || b.x > VW + 60 || b.y < -40 || b.y > VH + 40 || b.t > b.life) b.dead = true;
+    if (b.x < -30 || b.x > VW + 60 || b.y < -40 || b.y > VH + 40 || b.t > b.life) {
+      if (b.boom && !b.boomed && b.x > -10 && b.x < VW + 10 && b.y > -10 && b.y < VH + 10) chargeBoom(b);
+      b.dead = true;
+    }
   }
 
   /* collisions: player bullets → foes */
   for (let i = 0; i < pbArr.length; i++) {
     const b = pbArr[i];
-    if (b.dead) continue;
+    if (b.dead || (b.delay && b.t < b.delay)) continue;
     const br = b.r;
     for (let j = 0; j < foesArr.length; j++) {
       const f = foesArr[j];
@@ -5166,9 +5372,10 @@ function update(dt) {
       const rr = br + f.r;
       const dx = b.x - f.x, dy = b.y - f.y;
       if (dx * dx + dy * dy < rr * rr) {
+        if (b.hitFoes) { let seen = false; for (let q = 0; q < b.hitFoes.length; q++) if (b.hitFoes[q] === f) { seen = true; break; } if (seen) continue; b.hitFoes.push(f); }
         damageFoe(f, b.dmg);
         hitSpark(b);
-        if (!b.pierce) { b.dead = true; break; }
+        if (!b.pierce) { if (b.boom) chargeBoom(b); b.dead = true; break; }
       }
     }
     if (b.dead) continue;
@@ -5178,7 +5385,7 @@ function update(dt) {
         if (!b.pierce || !b.bossHit) {
           damageBoss(G.boss, b.dmg, b.kind === 'charge' ? 'charge' : 'normal');
           hitSpark(b);
-          if (!b.pierce) b.dead = true; else b.bossHit = true;
+          if (!b.pierce) { if (b.boom) chargeBoom(b); b.dead = true; } else b.bossHit = true;
         }
       } else if (b.pierce && b.bossHit) b.bossHit = false;
     }
@@ -5368,9 +5575,9 @@ function update(dt) {
     for (let i = 0; i < vfx.length; i++) {
       const v = vfx[i];
       v.t += dt;
-      if (v.vx) {
+      if (v.vx || v.vy) {
         v.x += v.vx * dt; v.y += v.vy * dt;
-        v.vx *= 0.965; v.vy *= 0.965;
+        if (!v.keepV) { v.vx *= 0.965; v.vy *= 0.965; }
       }
       if (v.vr) v.rot += v.vr * dt;
       if (v.type === 'shootstar') {
@@ -6005,8 +6212,9 @@ function render() {
     setAlpha(1); setComp('source-over'); setSmooth(false);
   }
 
-  // v11 비오의 배경 암전·집중선 / 보스 2페이즈 전환 암전
+  // v12 비오의 배경 암전·집중선 + 고해상도 비오의 아트(전장 위·적 아래 레이어) / 보스 2페이즈 전환 암전
   drawUltBack();
+  drawUltArt();
   drawP2CutBack();
 
   // items (cached pickup sprites)
@@ -6081,17 +6289,23 @@ function render() {
     setSmooth(true); setComp('source-over'); setAlpha(1);
     for (let i = 0; i < pb.length; i++) {
       const b = pb[i];
+      if (b.delay && b.t < b.delay) continue;
       /* ── 아틀라스 탄환: 기본탄 · 차지 · 같은 무기 계열 서브탄 ── */
       const hb = b.hb;
       if (hb >= 0 && HB_MIP_IMG) {
         const meta = HERO_BULLET[hb];
         const charge = b.kind === 'charge';
-        const s = b.r * 2.55 * meta.s * (charge ? 1.14 : 1);
+        const s = b.r * 2.55 * meta.s * (charge ? 1.42 : 1);
         const big = s * SS >= 46;                       /* 기기 픽셀 기준: 128px 원본 vs 40px 밉 */
         const cell = big ? HB_CELL : HB_MIP;
         const sx = (hb % HB_COLS) * cell, sy = ((hb / HB_COLS) | 0) * cell;
-        if (charge) {                                    /* 차지탄은 뒤에 가산 발광 1장만 */
-          setComp('lighter');
+        if (charge) {                                    /* 차지탄은 뒤에 소환수 fx 1장 + 가산 발광 1장 */
+          setComp('lighter'); setSmooth(true);
+          if (b.fx && FXS[b.fx]) {
+            const fd = FXS[b.fx];
+            fxCore(b.fx, b.x, b.y, b.fxw || b.r * 4.4, fxFrameOf(fd, b.t * 1.15, true), b.fxrot || 0, .82, 0, true, false);
+            xfReset();
+          }
           drawGlow(b.color, b.x, b.y, b.r * 2.6, .5);
           if (b.style === 'geumgang') {
             fxCore('blunt_smash', b.x, b.y, b.r * 4.4, fxFrameOf(FXS.blunt_smash, b.t, false), b.t * 2.2, .85, 0, true, false);
@@ -6780,7 +6994,8 @@ window.SKY = {
   killBoss() { if (G.boss) { G.boss.entering = 0; damageBoss(G.boss, 999999); } },
   hitBoss(raw, cls) { return G.boss ? damageBoss(G.boss, raw, cls) : 0; },
   dmgInfo() { return CHARS.map(c => ({ id: c.id, name: c.name, before: BASE_DMG_BEFORE[c.id], base: c.shot.dmg, pct: +(c.shot.dmg / BASE_DMG_BEFORE[c.id] * 100 - 100).toFixed(1), dmgLv: [1, 2, 3].map(p => +(c.shot.dmg * POWER_DMG_MUL[p]).toFixed(2)), rate: c.shot.rate })); },
-  ultInfo() { return { active: !!G.ult, t: G.ult ? +G.ult.t.toFixed(2) : 0, life: G.ult ? G.ult.life : 0, id: G.ult ? G.ult.id : null, vfx: G.vfx.length, backs: ULT_BACK_CACHE.filter(Boolean).length, cuts: ULT_CUT_CACHE.filter(Boolean).length }; },
+  ultInfo() { return { active: !!G.ult, t: G.ult ? +G.ult.t.toFixed(2) : 0, life: G.ult ? G.ult.life : 0, id: G.ult ? G.ult.id : null, vfx: G.vfx.length, backs: ULT_BACK_CACHE.filter(Boolean).length, cuts: ULT_CUT_CACHE.filter(Boolean).length, art: ULT_ART_BAKED.filter(Boolean).length }; },
+  ultArtInfo() { return { imgs: ULT_ART_IMG.map(i => i ? i.naturalWidth : 0), baked: ULT_ART_BAKED.map(c => c ? c.width : 0), cells: ULT_CELLS.filter(Boolean).length, cell: ULT_CELL, cols: ULT_COLS }; },
   p2Info() { const im = IMG['boss_p2_atlas']; return { w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, arts: Object.keys(BOSS_P2_ART).length, phase: G.boss ? G.boss.phase : 0, cut: !!G.p2Cut }; },
   foeFxInfo() { let tele = 0, sq = 0, hs = 0; for (const f of G.foes) { if (f.tele > 0.02) tele++; if ((f.squash || 0) > 0.05) sq++; if (f.hitStop > 0) hs++; } return { live: G.foes.length, tele, squash: sq, hitstop: hs, frags: G.frags ? G.frags.length : 0, trails: G.trails ? G.trails.length : 0 }; },
   power(n) { if (G.p) { G.p.power = n; paintHUD(); } },
